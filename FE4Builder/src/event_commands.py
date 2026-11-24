@@ -44,6 +44,14 @@ FIELDS={'remove_chapter_struct':[('Chapter',2,1,0,11)],'set_unit_castle':[('Char
         'character_sprite':[('Prepare map sprite for',2,2,1,696)]}
 # Follow shares the coordinate operands, without the Disappear offscreen control.
 FIELDS[0x25] = FIELDS[0x22][:-1]
+FIELDS['change_unit_faction'] = [('Character',2,2,1,65535),('Destination faction slot',4,1,0,6)]
+FIELDS['subtract_unit_money'] = [('Recipient',2,2,1,65535),('Gold amount',4,2,0,65535)]
+ITEM_GRANT_COMMANDS = ('give_item','give_item_equip','give_item_forced')
+FIELDS['give_item_equip'] = FIELDS['give_item']
+FIELDS['give_item_forced'] = FIELDS['give_item']
+FIELDS['modify_love_points'] = [('Female character',2,2,1,696),('Male character',4,2,1,65535),
+                                ('Love point change',6,1,-128,127)]
+FIELDS['send_inventory_supply'] = [('Character',2,2,1,65535)]
 FIELDS['add_unit_money'] = [('Recipient',2,2,1,65535),('Gold amount',4,2,0,65535)]
 
 FIELDS['register_group_sprites'] = [('Unit group',2,1,0,57)]
@@ -54,8 +62,51 @@ def stat_recipients(rom):
     return {**{key:name for key,name in undeploy_options(rom).items() if key<255},
             255:'Event Unit Slot 1'}
 
+FIELDS['set_unit_position'] = [('Character',2,2,1,696),('Castle or map position',4,1,0,255),
+                               ('Map X',5,1,0,63),('Map Y',6,1,0,63)]
+FIELDS['replace_unit'] = [('Original character',2,2,1,696),('Replacement character',4,2,1,696)]
+
+FIELDS['location_takeover'] = [('New owner faction slot',2,1,0,6),('Location',3,1,0,255)]
+FIELDS['talk_unmarried'] = [('Primary initiator',2,1,1,255),('Primary target',3,1,1,255),
+                            ('Fallback initiator',4,1,1,255),('Fallback target',5,1,1,255)]
+
+FIELDS['child_talk_target'] = FIELDS['talk_unmarried']
+FIELDS['open_village'] = [('Village',2,1,0,255)]
+
+def village_options(rom,chapter):
+    from villages import entries,VillageLocation
+    options={}
+    for index,entry in enumerate(entries()):
+        if entry['chapter']==chapter and entry.get('location'):
+            location=VillageLocation(rom,index)
+            options[location.location['id']]=entry['label']
+    return options
+
+def unmarried_options(rom,index):
+    names=talk_options(rom,0)
+    if index>=2:names={**names,255:'None (no fallback)'}
+    return names
+
+FACTION_AI_COMMANDS = ('delete_faction_ai','revive_faction_ai')
+for command in FACTION_AI_COMMANDS:
+    FIELDS[command] = [('Faction slot',2,1,0,6),('AI setting',3,1,0,255)]
+
+FIELDS['remove_area_restriction'] = [('Restriction index',2,1,1,6)]
+
+FACTION_HOSTILITY = {1:'Enemies',2:'Allies',3:'Neutral'}
+FIELDS['set_faction_hostility'] = [('Relationship',2,1,1,3),('Faction slot A',4,1,0,6),('Faction slot B',3,1,0,6)]
+FIELDS['deploy_group_child'] = [('Unit group',2,1,0,57),('Permanent flag',3,1,0,255),
+                                ('Original character',4,2,1,696),('Replacement character',6,2,1,696)]
+
+FACTION_GROUP_COMMANDS = ('load_faction_group','set_faction_group')
+for command in FACTION_GROUP_COMMANDS:
+    FIELDS[command] = [('Faction slot',2,1,0,6),('Faction group',3,1,0,255)]
+
+def faction_groups():
+    return dict(enumerate(catalogue()['faction_groups']))
+
 def schema(command):
-    if command['opcode']==0x4a:return {0x34:'remove_chapter_struct',0x6d:'add_castle_money',0x78:'save_chapter_turncount',0x49:'character_sprite',0x4a:'register_group_sprites',0x70:'add_unit_stat',0x54:'add_unit_money',0x57:'give_item',0x36:'set_permanent_flag',0x61:'set_unit_castle',0x65:'remove_unit',0x66:'undeploy_unit',0x4e:'deploy_group',0x5c:'update_locations_map_changes',0x68:'talk_target'}.get(command.get('condition'),command['opcode'])
+    if command['opcode']==0x4a:return {0x34:'remove_chapter_struct',0x6d:'add_castle_money',0x78:'save_chapter_turncount',0x49:'character_sprite',0x4a:'register_group_sprites',0x4b:'load_faction_group',0x4c:'set_faction_group',0x4d:'set_faction_hostility',0x4f:'deploy_group_child',0x50:'set_unit_position',0x76:'replace_unit',0x70:'add_unit_stat',0x53:'change_unit_faction',0x54:'add_unit_money',0x55:'subtract_unit_money',0x57:'give_item',0x58:'give_item_equip',0x5a:'send_inventory_supply',0x5b:'give_item_forced',0x60:'modify_love_points',0x36:'set_permanent_flag',0x61:'set_unit_castle',0x62:'location_takeover',0x63:'delete_faction_ai',0x64:'revive_faction_ai',0x69:'talk_unmarried',0x6a:'child_talk_target',0x6f:'open_village',0x71:'remove_area_restriction',0x65:'remove_unit',0x66:'undeploy_unit',0x4e:'deploy_group',0x5c:'update_locations_map_changes',0x68:'talk_target'}.get(command.get('condition'),command['opcode'])
     return command['opcode']
 
 def audio_kind(command):return {0x0e:'music',0x11:'byte',0x12:'word'}.get(command['opcode'])
@@ -91,6 +142,35 @@ HELP={'give_item':'Give the recipient a persistent Player Item ID (PID), not a g
 
 
 HELP.update({
+    'remove_area_restriction':'Unlock the selected predefined no-entry area in the current chapter. Indices 1–6 refer to chapter-specific area definitions. The command sets its unlocked bit and repeating it has no additional effect. Area boundaries are defined separately. Existing values outside 1–6 do nothing and may be preserved. Native instruction 4A 71.',
+
+    'child_talk_target':'Set a directional talk target using the first existing primary or fallback on each side. Each side is resolved independently. None disables a fallback. This command works regardless of marriage status. Configure the conversation trigger and dialogue separately. Native instruction 4A 6A.',
+    'open_village':'Clear the selected village’s closed flag and apply its open-door tiles. Select a village in this event’s chapter. Its reward and visit event are configured separately. Chapter 2 uses this when Lewyn and Silvia emerge from Village 1. Native instruction 4A 6F.',
+
+    'delete_faction_ai':'Undeploy and delete the loaded records of all units in the selected faction whose current AI setting exactly matches this value. AI 255 is an exact value too. Revive Faction’s AI requires existing records and cannot restore records deleted here. Slot 0 is the player faction. Native instruction 4A 63.',
+    'revive_faction_ai':'Revive matching dead units whose records remain loaded in the selected faction. Restore full HP, clear death, moved and status effects, and place them inside their faction’s home castle. Use a faction with a valid home castle. AI setting is an exact match. Deleted records require separate loading. Native instruction 4A 64.',
+
+    'location_takeover':'Transfer the selected castle location to a chapter faction slot, clear its guarded state and refresh the location. If it is the previous owner faction’s main location, that entire faction slot is unloaded. Ordinary loaded units are deleted and dynamic units become factionless. Slot 0 is the player faction. Native instruction 4A 62.',
+    'talk_unmarried':'Set a directional talk target only when both selected characters are unmarried. Each side independently uses its fallback if the primary character is missing. A married primary causes the command to skip rather than select the fallback. None disables that fallback. Configure the conversation dialogue and trigger separately. Native instruction 4A 69.',
+
+    'give_item_forced':'Give a persistent Player Item ID to the recipient. If the inventory already holds seven items, send its seventh item to that unit’s personal storage first. The handler adds the new item without explicitly equipping it. Each PID retains its individual durability and kill history. Review indexed uses before reusing a PID. Fill Event Unit Slot 1 earlier if it is the recipient. Native instruction 4A 5B.',
+    'modify_love_points':'Adjust love points for the selected female and male characters. Enter a signed change from -128 to +127. Deductions stop at zero. Reaching 500 makes the pair lovers. The female must be unmarried and the pair must have a valid love-data entry. The male may use Event Unit Slot 1 if filled earlier. Character names alone do not guarantee a compatible pairing. Native instruction 4A 60.',
+
+    'give_item_equip':'Give the recipient a persistent Player Item ID and attempt to equip the received item. Equipping requires the unit to be able to use it. Each PID has its own durability and kill history. Review indexed uses before choosing a PID already assigned elsewhere. Fill Event Unit Slot 1 earlier if it is the recipient. Full-inventory behavior needs in-game verification. Native instruction 4A 58.',
+    'send_inventory_supply':'Move every inventory item into the selected unit’s personal storage. Items retain their individual identities, durability and kill counts. Choose a loaded character or fill Event Unit Slot 1 earlier and select it here. If a named character cannot be found, the command is skipped. Native instruction 4A 5A.',
+
+    'change_unit_faction':'Transfer a loaded unit to the selected chapter faction slot. Slot 0 is the player faction. A fielded unit’s deployment allegiance is updated as well. Changing factions clears its group-leader flag. Choose a character or fill Event Unit Slot 1 earlier and select it here. If a named character cannot be found, the command is skipped. Native instruction 4A 53.',
+    'subtract_unit_money':'Subtract gold from the recipient’s personal funds. The balance stops at zero when the amount exceeds the available gold. Events requiring payment must check affordability separately. Choose a character or fill Event Unit Slot 1 earlier and select it here. If a named character cannot be found, the deduction is skipped. Native instruction 4A 55.',
+
+    'set_unit_position':'Place a gameplay unit immediately at a map tile or inside a castle. Map position uses X/Y. A selected castle takes precedence over those coordinates. A missing character is loaded into the player faction. An already deployed character keeps its faction. Walking animations are handled by separate commands. Native instruction 4A 50.',
+    'replace_unit':'Load the replacement character with the original unit’s deployment and personal state, including position, faction, AI, status and current HP. The replacement supplies its own character data and inventory. The original loaded record is removed. If the original is missing, the command is skipped. Test replacements in-game, especially when the characters have different HP or classes. Native instruction 4A 76.',
+
+    'set_faction_hostility':'Set two chapter faction slots to Enemies, Allies or Neutral. The relationship changes in both directions. Slot 0 is the player faction. Select two distinct slots. Native instruction 4A 4D.',
+    'deploy_group_child':'Deploy the selected Army group. If the permanent flag is set, use the replacement character for every entry matching the original character. When the flag is clear, deploy the original group. The replacement uses the same deployment record for faction, destination and AI. Check that earlier sprite preparation and later commands account for both characters. Native instruction 4A 4F.',
+
+    'load_faction_group':'Initialize the selected faction slot from a faction group. The engine applies the group’s location ownership, loads or assigns its listed units, and sets castle residence for units in the slot. Slot 0 is the player faction. Native instruction 4A 4B.',
+    'set_faction_group':'Change the faction definition referenced by an existing slot. Later game logic can use the new definition for the faction name, battle banner and group AI. The slot keeps its units and location ownership. Slot 0 is the player faction. Native instruction 4A 4C.',
+
     'register_group_sprites':'Prepare map-sprite graphics for every character in the selected Army group. Use the same group in the later unit loading or deployment commands that need these graphics. Native instruction 4A 4A.',
     'add_unit_stat':'Add points to a loaded unit’s personal stat. Fill Event Unit Slot 1 first if it is the recipient. The engine applies this to static and dynamic unit records and caps the stored stat at 80 HP, 30 Luck, or 15 for the other stats. New amounts are limited to 80 to avoid byte overflow on normal stats. The stat-up popup is a separate event command. Native instruction 4A 70.',
 
@@ -195,7 +275,7 @@ class EventCommands:
         if len(self.pointer)!=3 or pc_address(int.from_bytes(self.pointer,'little'))!=self.profile['start']:
             raise ValueError('This event has moved. Editing requires its verified original location.')
         self.snapshot=checked(rom,self.profile);self.commands=self.entry['commands']
-        self.castle_snapshot=castle_context(rom,self.entry['chapter'])[1] if any(c['editable'] and schema(c)=='set_unit_castle' for c in self.commands) else None
+        self.castle_snapshot=castle_context(rom,self.entry['chapter'])[1] if any(c['editable'] and schema(c) in ('set_unit_castle','set_unit_position','location_takeover') for c in self.commands) else None
         self.group_snapshot=bytes(rom.data[0x1c000+rom.header:0x20000+rom.header])
         self.item_snapshot=player_item_snapshot(rom)
     def dialogues(self):
@@ -205,7 +285,15 @@ class EventCommands:
         return self._dialogues
     def values(self,index):
         command=self.commands[index];at=command['offset']
-        return [(int.from_bytes(self.snapshot[at+offset:at+offset+size],'little') & field_bits(command,i)[0]) >> field_bits(command,i)[1] for i,(_,offset,size,_,_) in enumerate(FIELDS.get(schema(command),[]))]
+        values=[]
+        for i,(_,offset,size,low,_) in enumerate(FIELDS.get(schema(command),[])):
+            raw=self.snapshot[at+offset:at+offset+size]
+            if low<0:
+                values.append(int.from_bytes(raw,'little',signed=True))
+            else:
+                mask,shift=field_bits(command,i)
+                values.append((int.from_bytes(raw,'little') & mask) >> shift)
+        return values
     def describe(self,index):
         try:return self._describe(index)
         except (ValueError,KeyError,IndexError):return self.commands[index]['name'].replace('_',' ').title()+' (parameters unavailable)'
@@ -217,6 +305,20 @@ class EventCommands:
         if command['opcode']==0x3b:
             value=self.snapshot[command['offset']+1]
             return f'Map Transition (Event 3B) - ${value:02X}, fade interval {value & 63}'
+        if schema(command)=='set_faction_hostility':
+            relationship,slot_a,slot_b=values
+            return f'Set Faction Hostility · Slot {slot_a} and Slot {slot_b} · '+FACTION_HOSTILITY.get(relationship,str(relationship))
+        if schema(command)=='deploy_group_child':
+            group,flag,original,replacement=values
+            names=undeploy_options(self.rom)
+            return (f'Deploy Unit Group Child · {unit_groups(self.rom).get(group,str(group))}'
+                    f' · {names.get(original,str(original))} → {names.get(replacement,str(replacement))}'
+                    f' if {permanent_flag_options().get(flag,f"flag ${flag:02X}")}')
+        if schema(command) in FACTION_GROUP_COMMANDS:
+            slot,group=values
+            name='Load Faction Group' if schema(command)=='load_faction_group' else 'Set Faction Group'
+            label=faction_groups().get(group,f'Group ${group:02X}')
+            return f'{name} · Slot {slot} · {label}'
         if schema(command)=='register_group_sprites':
             group=unit_groups(self.rom).get(values[0],str(values[0]))
             return 'Register Unit Group Map Sprites · '+group
@@ -224,13 +326,49 @@ class EventCommands:
             recipient=stat_recipients(self.rom).get(values[0],f'Character ${values[0]:02X}')
             stat=UNIT_STATS.get(values[1],f'Stat ${values[1]:02X}')
             return f'Add Unit Stat · {recipient} · {stat} +{values[2]}'
-        if schema(command)=='add_unit_money':
+        if schema(command)=='change_unit_faction':
             recipient=give_recipients(self.rom).get(values[0],f'Character ${values[0]:04X}')
-            return f'Add Unit Money · {recipient} · {values[1]:,} gold'
-        if schema(command)=='give_item':
-            return 'Give Player Item - '+give_recipients(self.rom).get(values[0],f'Unknown recipient ${values[0]:04X}')+' / '+player_item_options(self.rom).get(values[1],f'Unknown PID ${values[1]:02X}')+f' [PID ${values[1]:02X}]'
+            target='Player (slot 0)' if values[1]==0 else f'Faction slot {values[1]}'
+            return f'Change Unit’s Faction Slot · {recipient} → {target}'
+        if schema(command) in ('add_unit_money','subtract_unit_money'):
+            recipient=give_recipients(self.rom).get(values[0],f'Character ${values[0]:04X}')
+            name='Add Unit Money' if schema(command)=='add_unit_money' else 'Subtract Unit Money'
+            return f'{name} · {recipient} · {values[1]:,} gold'
+        if schema(command)=='modify_love_points':
+            female,male,amount=values
+            women=undeploy_options(self.rom)
+            men=give_recipients(self.rom)
+            return f'Modify Love Points · {women.get(female,str(female))} / {men.get(male,str(male))} · {amount:+d}'
+        if schema(command)=='send_inventory_supply':
+            return 'Send Inventory to Supply · '+give_recipients(self.rom).get(values[0],f'Character ${values[0]:04X}')
+        if schema(command) in ITEM_GRANT_COMMANDS:
+            name={'give_item_equip':'Give Unit PID and Equip','give_item_forced':'Give Unit PID (Forced)'}.get(schema(command),'Give Player Item')
+            return name+' - '+give_recipients(self.rom).get(values[0],f'Unknown recipient ${values[0]:04X}')+' / '+player_item_options(self.rom).get(values[1],f'Unknown PID ${values[1]:02X}')+f' [PID ${values[1]:02X}]'
         if schema(command)=='set_permanent_flag':
             return 'Set Permanent Flag - '+permanent_flag_options().get(values[0],f'Unknown flag ${values[0]:02X}')
+        if schema(command)=='remove_area_restriction':
+            return f'Remove Area Restriction · Area {values[0]}'
+        if schema(command) in FACTION_AI_COMMANDS:
+            name='Delete Faction’s AI' if schema(command)=='delete_faction_ai' else 'Revive Faction’s AI'
+            return f'{name} · Faction slot {values[0]} · AI {values[1]}'
+        if schema(command)=='location_takeover':
+            slot,location=values
+            label=castle_context(self.rom,self.entry['chapter'])[0].get(location,f'Location {location}')
+            return f'Set Location Takeover · {label} → Faction slot {slot}'
+        if schema(command)=='open_village':
+            location=values[0]
+            return 'Open Village · '+village_options(self.rom,self.entry['chapter']).get(location,f'Location {location}')
+        if schema(command) in ('talk_unmarried','child_talk_target'):
+            labels=[unmarried_options(self.rom,i).get(value,str(value)) for i,value in enumerate(values)]
+            name='Set Child Talk Target' if schema(command)=='child_talk_target' else 'Set Talk Target if Unmarried'
+            return f'{name} · {labels[0]} → {labels[1]} · Fallbacks {labels[2]} / {labels[3]}'
+        if schema(command)=='set_unit_position':
+            character,castle,x,y=values
+            destination=f'Map ({x}, {y})' if castle==255 else castle_context(self.rom,self.entry['chapter'])[0].get(castle,f'Castle {castle}')
+            return 'Set Unit Position · '+undeploy_options(self.rom).get(character,str(character))+' · '+destination
+        if schema(command)=='replace_unit':
+            names=undeploy_options(self.rom)
+            return 'Replace Unit · '+names.get(values[0],str(values[0]))+' → '+names.get(values[1],str(values[1]))
         if schema(command)=='set_unit_castle':
             names=castle_context(self.rom,self.entry['chapter'])[0]
             return 'Set Unit in Castle - '+undeploy_options(self.rom).get(values[0],str(values[0]))+' / '+names.get(values[1],f'Unknown castle {values[1]}')
@@ -267,11 +405,11 @@ class EventCommands:
         current=EventCommands(self.rom,self.index)
         if current.pointer!=self.pointer or current.snapshot!=self.snapshot:
             raise ValueError('Event bytes changed while this editor was open. Reload before writing.')
-        if any(type(i) is int and 0<=i<len(self.commands) and (self.commands[i]['opcode'] in (0x23,0x28) or schema(self.commands[i]) in ('deploy_group','register_group_sprites')) for i in updates) and current.group_snapshot!=self.group_snapshot:
+        if any(type(i) is int and 0<=i<len(self.commands) and (self.commands[i]['opcode'] in (0x23,0x28) or schema(self.commands[i]) in ('deploy_group','register_group_sprites','deploy_group_child')) for i in updates) and current.group_snapshot!=self.group_snapshot:
             raise ValueError('Army deployment data changed. Reload before editing group loads.')
-        if any(type(i) is int and 0<=i<len(self.commands) and schema(self.commands[i])=='give_item' for i in updates) and current.item_snapshot!=self.item_snapshot:
+        if any(type(i) is int and 0<=i<len(self.commands) and schema(self.commands[i]) in ITEM_GRANT_COMMANDS for i in updates) and current.item_snapshot!=self.item_snapshot:
             raise ValueError('Player item identities changed. Reload before editing item grants.')
-        if any(type(i) is int and 0<=i<len(self.commands) and schema(self.commands[i])=='set_unit_castle' for i in updates) and current.castle_snapshot!=self.castle_snapshot:
+        if any(type(i) is int and 0<=i<len(self.commands) and schema(self.commands[i]) in ('set_unit_castle','set_unit_position','location_takeover') for i in updates) and current.castle_snapshot!=self.castle_snapshot:
             raise ValueError('Castle data changed while this editor was open. Reload before writing.')
         edits={};details=[]
         for index,values in updates.items():
@@ -291,17 +429,52 @@ class EventCommands:
                 mode=values[6]
                 explicit=values[3:5] if mode in (1,3) else values[1:3] if mode==2 else values[1:5]
                 if mode!=self.values(index)[6] and any(not 0<=v<64 for v in explicit):raise ValueError('Set valid explicit coordinates (0-63) for the selected coordinate source.')
+            if schema(command)=='set_unit_position' and values[1]==255:
+                if any(value!=old for value,old in zip(values,self.values(index))) and any(type(v) is not int or not 0<=v<64 for v in values[2:]):
+                    raise ValueError('Map coordinates must be 0–63.')
+            if schema(command)=='replace_unit' and values[0]==values[1] and list(values)!=self.values(index):
+                raise ValueError('Choose two different characters.')
+            if schema(command)=='set_faction_hostility' and values[1]==values[2] and list(values)!=self.values(index):
+                raise ValueError('Choose two distinct faction slots.')
+            if schema(command)=='deploy_group_child' and list(values)!=self.values(index):
+                units=group_units(self.rom,values[0])
+                if values[2] not in {unit['character'] for unit in units.values() if unit['character']}:
+                    raise ValueError('Choose an original character present in the selected Army group.')
             for field_index,((label,offset,size,low,high),value,old) in enumerate(zip(fields,values,self.values(index))):
                 if type(value) is not int or (not low<=value<=high and value!=old):raise ValueError(f'{label} must be {low}–{high}.')
+                if schema(command)=='location_takeover' and field_index==1 and value!=old and value not in castle_context(self.rom,self.entry['chapter'])[0]:
+                    raise ValueError('Choose a castle location in this chapter.')
+                if schema(command)=='open_village' and value!=old and value not in village_options(self.rom,self.entry['chapter']):
+                    raise ValueError('Choose a verified village in this chapter.')
+                if schema(command) in ('talk_unmarried','child_talk_target') and value!=old and value not in unmarried_options(self.rom,field_index):
+                    raise ValueError('Choose a named byte-sized character or None for a fallback.')
+                if schema(command)=='set_unit_position' and value!=old:
+                    if field_index==0 and value not in undeploy_options(self.rom):
+                        raise ValueError('Choose a listed character.')
+                    if field_index==1 and value!=255 and value not in castle_context(self.rom,self.entry['chapter'])[0]:
+                        raise ValueError('Choose a castle in this chapter or Map position.')
+                if schema(command)=='replace_unit' and value!=old and value not in undeploy_options(self.rom):
+                    raise ValueError('Choose a listed character.')
                 if schema(command)=='set_unit_castle' and value!=old and value not in (undeploy_options(self.rom) if field_index==0 else castle_context(self.rom,self.entry['chapter'])[0]):
                     raise ValueError(f'{label}: choose a listed character or castle in this chapter.')
                 if command['opcode']==0x44 and field_index==2 and value!=old and value!=65535 and value not in undeploy_options(self.rom):
                     raise ValueError('Choose a listed character or Any character.')
+                if schema(command) in FACTION_GROUP_COMMANDS and field_index==1 and value!=old and value not in faction_groups():
+                    raise ValueError('Choose a listed faction group.')
+                if schema(command)=='deploy_group_child' and value!=old:
+                    if field_index==1 and value not in permanent_flag_options():
+                        raise ValueError('Choose a named permanent flag.')
+                    if field_index==3 and value not in undeploy_options(self.rom):
+                        raise ValueError('Choose a listed replacement character.')
                 if schema(command)=='add_unit_stat' and field_index==0 and value!=old and value not in stat_recipients(self.rom):
                     raise ValueError('Choose a listed recipient or Event Unit Slot 1.')
-                if schema(command)=='add_unit_money' and field_index==0 and value!=old and value not in give_recipients(self.rom):
+                if schema(command) in ('add_unit_money','subtract_unit_money','change_unit_faction','send_inventory_supply') and field_index==0 and value!=old and value not in give_recipients(self.rom):
                     raise ValueError('Choose a listed recipient or Event Unit Slot 1.')
-                if schema(command)=='give_item' and value!=old and value not in (give_recipients(self.rom) if field_index==0 else player_item_options(self.rom)):
+                if schema(command)=='modify_love_points' and field_index<2 and value!=old:
+                    choices=undeploy_options(self.rom) if field_index==0 else give_recipients(self.rom)
+                    if value not in choices:
+                        raise ValueError('Choose a listed character or Event Unit Slot 1 for the male.')
+                if schema(command) in ITEM_GRANT_COMMANDS and value!=old and value not in (give_recipients(self.rom) if field_index==0 else player_item_options(self.rom)):
                     raise ValueError(f'{label}: choose a listed recipient or persistent item slot.')
                 if command['opcode'] in (0x22,0x25) and value!=old and coordinate_move_options(self.rom,field_index) and value not in coordinate_move_options(self.rom,field_index):
                     raise ValueError(f'{label}: choose a listed option.')
@@ -332,7 +505,7 @@ class EventCommands:
                     address=self.profile['start']+command['offset']+offset+self.rom.header
                     mask,shift=field_bits(command,field_index)
                     previous=int.from_bytes(edits.get(address,self.rom.data[address:address+size]),'little')
-                    edits[address]=((previous & ~mask) | (value << shift)).to_bytes(size,'little')
+                    edits[address]=((previous & ~mask) | ((value << shift) & mask)).to_bytes(size,'little')
                     details.append(f'Command {index+1}: {label} {old} → {value}')
         # Validate the entire draft before touching memory; only write the selected operands.
         for address,data in edits.items():self.rom.data[address:address+len(data)]=data

@@ -36,7 +36,8 @@ class Conversation:
             for marker in e['markers']:
                 at=marker['address']+rom.header
                 if tuple(rom.data[at:at+2])!=self.pair:raise ValueError('A linked Talk target disagrees with the conversation condition.')
-        self.enabled=[bytes(rom.data[r['address']+rom.header:r['address']+rom.header+5])==bytes.fromhex(r['original']) for r in e['recruits']]
+        self.recruit_commands=[bytes(rom.data[r['address']+rom.header:r['address']+rom.header+5]) for r in e['recruits']]
+        self.enabled=[command!=b'\xfd'*5 for command in self.recruit_commands]
 
     def write(self,initiator,target,enabled):
         e=self.entry;rom=self.rom
@@ -63,6 +64,8 @@ class Conversation:
             words=initiator.to_bytes(2,'little')+target.to_bytes(2,'little')
             edits.extend((at+2,words) for at in e['checks']);edits.extend((at+3,words) for at in e['tables'])
             edits.extend((m['address'],bytes([initiator,target])) for m in e['markers'])
-        for r,on in zip(e['recruits'],enabled):edits.append((r['address'],bytes.fromhex(r['original']) if on else b'\xfd'*5))
+        for r,on,command in zip(e['recruits'],enabled,self.recruit_commands):
+            active=command if command!=b'\xfd'*5 else bytes.fromhex(r['original'])
+            edits.append((r['address'],active if on else b'\xfd'*5))
         for at,raw in edits:rom.data[at+rom.header:at+rom.header+len(raw)]=raw
         return [f'Conversation participants {self.pair} → {pair}; recruitment {self.enabled} → {enabled}.']

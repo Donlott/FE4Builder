@@ -22,7 +22,10 @@ def checked(rom,profile):
         if raw[address-profile['start']] not in (2,0x0f):raise ValueError('An objective command has an unsupported opcode.')
     for switch in profile.get('switches',[]):
         at=switch['address']-profile['start'];command=raw[at:at+5]
-        if command not in (bytes.fromhex(switch['original']),b'\xfd'*5):
+        original=bytes.fromhex(switch['original'])
+        editable_faction=(original[:2]==b'\x4a\x53' and command[:2]==original[:2]
+                          and all(any(offset<=at+i and at+i<offset+size for offset,size in profile['masks']) for i in (2,3,4)))
+        if command not in (original,b'\xfd'*5) and not editable_faction:
             raise ValueError('A recruitment command was changed by another tool. Its layout is unsupported.')
     changed_dialogues=[]
     for address,reference in profile.get('dialogues',[]):

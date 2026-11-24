@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk,messagebox
 from rom import number
 from events import hex_dump,CHAPTERS
-from event_commands import EventCommands,catalogue,FIELDS,HELP,schema,character_options,audio_kind,audio_options,deployment_options,talk_options,BACKGROUNDS,CASTLE_NAMES,CASTLE_NAME_COLORS,unit_groups,group_units
+from event_commands import EventCommands,catalogue,FIELDS,HELP,schema,character_options,audio_kind,audio_options,deployment_options,talk_options,BACKGROUNDS,CASTLE_NAMES,CASTLE_NAME_COLORS,ITEM_GRANT_COMMANDS,FACTION_GROUP_COMMANDS,FACTION_AI_COMMANDS,FACTION_HOSTILITY,faction_groups,unit_groups,group_units
 from ui_common import ask_unsaved,scrollable_frame
 
 class EventCommandWindow(tk.Toplevel):
@@ -192,13 +192,57 @@ class EventCommandWindow(tk.Toplevel):
         for i,(label,offset,size,low,high) in enumerate(FIELDS.get(schema(c),[])):
             ttk.Label(self.fields,text=label if (c['opcode']==0x42 and i==1) or (c['opcode']==0x0d and i<2) else label+f' ({low}–{high})').grid(row=i,column=0,sticky='w',padx=(0,12),pady=4)
             options={f'{name} (0x{value:04X})':value for value,name in self.names.items()} if schema(c)=='character_sprite' else {}
+            if schema(c)=='set_faction_hostility' and i==0:
+                options={name:value for value,name in FACTION_HOSTILITY.items()}
+                old=self.model.values(index)[i]
+                if old not in FACTION_HOSTILITY:options[f'Existing value (${old:02X})']=old
+            if schema(c)=='remove_area_restriction':
+                options={f'Area {value}':value for value in range(1,7)}
+                old=self.model.values(index)[i]
+                if old not in options.values():options[f'Existing inactive index {old}']=old
+            if schema(c) in FACTION_AI_COMMANDS and i==1:
+                options={f'AI {value}':value for value in range(256)}
+            if schema(c)=='open_village':
+                from event_commands import village_options
+                known=village_options(self.rom,self.model.entry['chapter'])
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown village'
+                options={f'{name} [ID {value}]':value for value,name in known.items()}
+            if schema(c) in ('talk_unmarried','child_talk_target'):
+                from event_commands import unmarried_options
+                known=unmarried_options(self.rom,i)
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown character'
+                options={f'{name} [ID ${value:02X}]':value for value,name in known.items()}
+            if schema(c)=='location_takeover' and i==1:
+                from event_commands import castle_context
+                known=castle_context(self.rom,self.model.entry['chapter'])[0]
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown location'
+                options={f'{name} [ID {value}]':value for value,name in known.items()}
+            if (schema(c)=='change_unit_faction' and i==1) or (schema(c)=='location_takeover' and i==0) or (schema(c) in FACTION_AI_COMMANDS and i==0):
+                known={slot:'Player' if slot==0 else f'Faction slot {slot}' for slot in range(7)}
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown faction slot'
+                options={f'{name} [ID {value}]':value for value,name in known.items()}
+            if schema(c) in FACTION_GROUP_COMMANDS or (schema(c)=='set_faction_hostility' and i>0):
+                known={slot:'Player' if slot==0 else f'Slot {slot}' for slot in range(7)} if i==0 or schema(c)=='set_faction_hostility' else faction_groups()
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown value'
+                options={f'{name} [${value:02X}]':value for value,name in known.items()}
             if schema(c)=='add_unit_stat' and i<2:
                 from event_commands import stat_recipients,UNIT_STATS
                 known=dict(stat_recipients(self.rom) if i==0 else UNIT_STATS)
                 old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown value'
                 options={f'{name} (${value:02X})':value for value,name in known.items()}
-            if schema(c)=='give_item' or (schema(c)=='add_unit_money' and i==0):
+            if schema(c)=='modify_love_points' and i<2:
+                from event_commands import undeploy_options,give_recipients
+                known=undeploy_options(self.rom) if i==0 else give_recipients(self.rom)
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown character'
+                options={f'{name} [ID ${value:04X}]':value for value,name in known.items()}
+            if schema(c) in ITEM_GRANT_COMMANDS or (schema(c) in ('add_unit_money','subtract_unit_money','change_unit_faction','send_inventory_supply') and i==0):
                 from event_commands import give_recipients,player_item_options
                 known=give_recipients(self.rom) if i==0 else player_item_options(self.rom)
                 old=self.model.values(index)[i]
@@ -209,7 +253,7 @@ class EventCommandWindow(tk.Toplevel):
                 known=dict(TRANSITION_MODES);old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing combined mode (preserve only)'
                 options={name:value for value,name in known.items()}
-            if schema(c) in ('set_permanent_flag',0x07):
+            if schema(c) in ('set_permanent_flag',0x07) or (schema(c)=='deploy_group_child' and i==1):
                 from event_commands import permanent_flag_options
                 known=permanent_flag_options();old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unnamed flag (preserve only)'
@@ -219,13 +263,14 @@ class EventCommandWindow(tk.Toplevel):
                 known=dict(enumerate(CHAPTERS));old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unsupported chapter (preserve only)'
                 options={f'{name} [ID {value}]':value for value,name in known.items()}
-            if schema(c)=='set_unit_castle':
+            if schema(c)=='set_unit_castle' or (schema(c)=='set_unit_position' and i<2):
                 from event_commands import undeploy_options,castle_context
                 known=undeploy_options(self.rom) if i==0 else castle_context(self.rom,self.model.entry['chapter'])[0]
+                if schema(c)=='set_unit_position' and i==1:known={255:'Map position (use X/Y)',**known}
                 old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown value (preserve only)'
                 options={f'{name} [ID {value}]':value for value,name in known.items()}
-            if schema(c) in ('undeploy_unit','remove_unit'):
+            if schema(c) in ('undeploy_unit','remove_unit','replace_unit') or (schema(c)=='deploy_group_child' and i in (2,3)):
                 from event_commands import undeploy_options
                 known=undeploy_options(self.rom);old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown character (preserve only)'
@@ -238,7 +283,7 @@ class EventCommandWindow(tk.Toplevel):
                 old=number(self.drafts[index][i])
                 if old not in known:known[old]='Existing unsupported value (preserve only)'
                 options={f'{name} [ID {value}]':value for value,name in known.items()}
-            if (c['opcode'] in (0x23,0x28) and i in (0,1)) or schema(c) in ('deploy_group','register_group_sprites'):
+            if (c['opcode'] in (0x23,0x28) and i in (0,1)) or schema(c) in ('deploy_group','register_group_sprites') or (schema(c)=='deploy_group_child' and i==0):
                 if i==0:known=unit_groups(self.rom)
                 else:
                     group=number(self.drafts[index][0]);known={k:v['label'] for k,v in group_units(self.rom,group).items()}
@@ -311,6 +356,13 @@ class EventCommandWindow(tk.Toplevel):
                     except ValueError:self.help.set(HELP[0x12]);return
                     self.help.set(HELP[0x12]+'\n\n'+describe_word(value))
                 var.trace_add('write',explain_word);explain_word()
+        if schema(c)=='set_unit_position':
+            def update_position_fields(*_):
+                castle=self.field_options[1].get(self.variables[1].get())
+                for row in (2,3):
+                    self.fields.grid_slaves(row=row,column=1)[0].config(state='normal' if castle==255 else 'disabled')
+            self.variables[1].trace_add('write',update_position_fields)
+            update_position_fields()
         if c['opcode'] in (0x08,0x4b,0x4c):
             def update_flags(*_):
                 from event_commands import chapter_flag_options
@@ -328,7 +380,7 @@ class EventCommandWindow(tk.Toplevel):
                 self.variables[1].set(next(label for label,key in options.items() if key==value))
                 self.remember_command()
             self.variables[0].trace_add('write',update_flags)
-        if schema(c)=='give_item':
+        if schema(c) in ITEM_GRANT_COMMANDS:
             from player_items import SlotLocations
             if not hasattr(self.model,'_item_locations'):
                 try:self.model._item_locations=SlotLocations(self.rom)
@@ -339,10 +391,10 @@ class EventCommandWindow(tk.Toplevel):
                 if slot is None:return
                 locations=self.model._item_locations
                 if locations is None or slot not in locations.rows:
-                    self.help.set(HELP['give_item']+'\n\nIndexed appearances unavailable for this slot.');return
+                    self.help.set(HELP[schema(c)]+'\n\nIndexed appearances unavailable for this slot.');return
                 rows=locations.rows[slot]
                 uses='\n'.join(row.title for row in rows) or 'No indexed appearances found; custom ASM or unindexed paths may still use it.'
-                self.help.set(HELP['give_item']+f'\n\nSelected PID ${slot:02X} - indexed appearances:\n'+uses+'\n\n'+locations.summary(slot)+f'\nIndex coverage: {len(locations.warnings)} unresolved/partial paths. Review the source events before reusing a slot.')
+                self.help.set(HELP[schema(c)]+f'\n\nSelected PID ${slot:02X} - indexed appearances:\n'+uses+'\n\n'+locations.summary(slot)+f'\nIndex coverage: {len(locations.warnings)} unresolved/partial paths. Review the source events before reusing a slot.')
             self.variables[1].trace_add('write',explain_item_grant);explain_item_grant()
         if c['opcode']==0x3b:
             def explain_transition(*_):

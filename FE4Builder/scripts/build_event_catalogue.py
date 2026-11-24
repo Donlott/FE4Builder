@@ -130,6 +130,9 @@ def build(rom,source):
         profile['masks']=masks;raw=bytearray(rom[start:end])
         for at,n in masks:raw[at:at+n]=bytes(n)
         profile['hash']=hashlib.sha256(raw).hexdigest();e['profile']=profile;profiles.append(profile)
+    faction_table=source/'TABLES/CHAPTER/FactionGroupPointers.csv'
+    if faction_table.is_file():
+        existing['faction_groups']=[row.split(',',1)[0] for row in faction_table.read_text().splitlines() if row.startswith('FG_')]
     existing.update(version=2,entries=entries,profiles=profiles,skipped=skipped)
     (B/'data/event_commands.json').write_text(json.dumps(existing,indent=2)+'\n',encoding='utf-8')
     print(len(entries),'scripts;',sum(bool(e['commands']) for e in entries),'decoded;',sum(c['editable'] for e in entries for c in e['commands']),'editable commands;',len(skipped),'read-only layouts')

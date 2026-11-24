@@ -25,6 +25,7 @@ class EventCommandTests(unittest.TestCase):
                 if schema(c)=='give_item':values=[next(v for v in give_recipients(self.rom) if v!=model.values(command)[0]),next(v for v in player_item_options(self.rom) if v!=model.values(command)[1])]
                 if c['opcode']==0x3b:values[1]=next(v for v in TRANSITION_MODES if v!=model.values(command)[1])
                 if schema(c)=='set_permanent_flag':values=[next(v for v in permanent_flag_options() if v!=model.values(command)[0])]
+                if schema(c)=='set_unit_position':values=[1,255,10,11]
                 if schema(c)=='set_unit_castle':values=[1,next(k for k in castle_context(self.rom,e['chapter'])[0] if k!=model.values(command)[1])]
                 if c['opcode']==0x22:values=[1,10,11,12,13,3,0,2,0]
                 if c['opcode']==0x27:
@@ -37,7 +38,7 @@ class EventCommandTests(unittest.TestCase):
                 self.assertTrue(changed);self.assertTrue(changed<=allowed)
                 self.assertEqual(EventCommands(self.rom,index).values(command),values)
                 self.rom.data[start:start+len(baseline)]=baseline;count+=1
-        self.assertEqual(count,260);self.assertEqual(bytes(self.rom.data),original)
+        self.assertEqual(count,263);self.assertEqual(bytes(self.rom.data),original)
     def test_direct_deployment_packed_fields_and_ui(self):
         from FE4Builder import App
         original=bytes(self.rom.data)
