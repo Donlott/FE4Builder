@@ -7187,14 +7187,831 @@
       "id": 2,
       "chapter": 0,
       "label": "Prologue Edain Abduction",
-      "commands": [],
+      "commands": [
+        {
+          "offset": 0,
+          "opcode": 14,
+          "size": 2,
+          "name": "PLAY_SONG",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 2,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 3,
+          "opcode": 64,
+          "size": 4,
+          "name": "MAP_SCROLL",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 7,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 8,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 11,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 12,
+          "opcode": 12,
+          "size": 4,
+          "name": "DIALOGUE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 16,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 17,
+          "opcode": 77,
+          "size": 11,
+          "name": "RUN_EVENT_CONDITION_UNSKIPPABLE / SET_SCRIPTED_ACTION",
+          "condition": 95,
+          "editable": false
+        },
+        {
+          "offset": 28,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 29,
+          "opcode": 69,
+          "size": 4,
+          "name": "RUN_ASM",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 33,
+          "opcode": 14,
+          "size": 2,
+          "name": "PLAY_SONG",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 35,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 36,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 39,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 40,
+          "opcode": 12,
+          "size": 4,
+          "name": "DIALOGUE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 44,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 45,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 48,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 49,
+          "opcode": 39,
+          "size": 10,
+          "name": "MOVE_TEMPORARY_BY_SCRIPT",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 59,
+          "opcode": 41,
+          "size": 1,
+          "name": "WAIT_UNIT_SPRITE_DECOMPRESSED",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 60,
+          "opcode": 39,
+          "size": 10,
+          "name": "MOVE_TEMPORARY_BY_SCRIPT",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 70,
+          "opcode": 41,
+          "size": 1,
+          "name": "WAIT_UNIT_SPRITE_DECOMPRESSED",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 71,
+          "opcode": 41,
+          "size": 1,
+          "name": "WAIT_UNIT_SPRITE_DECOMPRESSED",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 72,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 75,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 76,
+          "opcode": 74,
+          "size": 4,
+          "name": "RUN_EVENT_CONDITION / REMOVE_UNIT",
+          "condition": 101,
+          "editable": true
+        },
+        {
+          "offset": 80,
+          "opcode": 39,
+          "size": 10,
+          "name": "MOVE_TEMPORARY_BY_SCRIPT",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 90,
+          "opcode": 41,
+          "size": 1,
+          "name": "WAIT_UNIT_SPRITE_DECOMPRESSED",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 91,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 94,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 95,
+          "opcode": 64,
+          "size": 4,
+          "name": "MAP_SCROLL",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 99,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 100,
+          "opcode": 42,
+          "size": 1,
+          "name": "WAIT_UNTIL_MAP_SPRITES_HALTING",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 101,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 102,
+          "opcode": 12,
+          "size": 4,
+          "name": "DIALOGUE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 106,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 107,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 110,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 111,
+          "opcode": 43,
+          "size": 1,
+          "name": "CONTINUE_FORM_MAP_SPRITE_HALT",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 112,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 115,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 116,
+          "opcode": 63,
+          "size": 5,
+          "name": "SCRIPTED_MAP_SCROLL",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 121,
+          "opcode": 42,
+          "size": 1,
+          "name": "WAIT_UNTIL_MAP_SPRITES_HALTING",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 122,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 123,
+          "opcode": 12,
+          "size": 4,
+          "name": "DIALOGUE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 127,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 128,
+          "opcode": 63,
+          "size": 5,
+          "name": "SCRIPTED_MAP_SCROLL",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 133,
+          "opcode": 43,
+          "size": 1,
+          "name": "CONTINUE_FORM_MAP_SPRITE_HALT",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 134,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 137,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 138,
+          "opcode": 75,
+          "size": 3,
+          "name": "SET_FLAG_IF_IN_CHAPTER",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 141,
+          "opcode": 74,
+          "size": 2,
+          "name": "RUN_EVENT_CONDITION / UPDATE_LOCATION_AND_MAP_CHANGE_EVENTS",
+          "condition": 92,
+          "editable": false
+        },
+        {
+          "offset": 143,
+          "opcode": 17,
+          "size": 2,
+          "name": "PLAY_SFX_BYTE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 145,
+          "opcode": 42,
+          "size": 1,
+          "name": "WAIT_UNTIL_MAP_SPRITES_HALTING",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 146,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 147,
+          "opcode": 12,
+          "size": 4,
+          "name": "DIALOGUE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 151,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 152,
+          "opcode": 43,
+          "size": 1,
+          "name": "CONTINUE_FORM_MAP_SPRITE_HALT",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 153,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 156,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 157,
+          "opcode": 64,
+          "size": 4,
+          "name": "MAP_SCROLL",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 161,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 162,
+          "opcode": 12,
+          "size": 4,
+          "name": "DIALOGUE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 166,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 167,
+          "opcode": 74,
+          "size": 4,
+          "name": "RUN_EVENT_CONDITION / SET_LOCATION_TAKEOVER",
+          "condition": 98,
+          "editable": true
+        },
+        {
+          "offset": 171,
+          "opcode": 77,
+          "size": 9,
+          "name": "RUN_EVENT_CONDITION_UNSKIPPABLE / SET_SCRIPTED_ACTION",
+          "condition": 95,
+          "editable": false
+        },
+        {
+          "offset": 180,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 181,
+          "opcode": 18,
+          "size": 3,
+          "name": "PLAY_SFX_WORD",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 184,
+          "opcode": 52,
+          "size": 3,
+          "name": "PAUSE",
+          "condition": null,
+          "editable": true
+        },
+        {
+          "offset": 187,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 188,
+          "opcode": 19,
+          "size": 1,
+          "name": "RESTORE_PHASE_MUSIC",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 189,
+          "opcode": 253,
+          "size": 1,
+          "name": "YIELD",
+          "condition": null,
+          "editable": false
+        },
+        {
+          "offset": 190,
+          "opcode": 65535,
+          "size": 2,
+          "name": "END_EVENT",
+          "condition": null,
+          "editable": false
+        }
+      ],
       "source": "PLAY_SONG $6C\n    YIELD\n\n    MAP_SCROLL [26, 17], 4\n    YIELD\n\n    PAUSE 20\n    YIELD\n\n    DIALOGUE dialogueChapterPrologueMunnirAttackCastle\n    YIELD\n\n    ; This sets a scripted siege attack(?)\n    RUN_EVENT_CONDITION_UNSKIPPABLE\n      SET_SCRIPTED_ACTION Munnir, [33, 25], $0B, Midir\n      .word <>_ScriptedBattle\n    YIELD\n\n    RUN_ASM rlASMC_SetMidirHidden\n\n    PLAY_SONG $6C\n    YIELD\n\n    PAUSE 20\n    YIELD\n\n    DIALOGUE dialogueChapterPrologueMunnirEdainCaptured\n    YIELD\n\n    PAUSE 20\n    YIELD\n\n    MOVE_TEMPORARY_BY_SCRIPT EvansBarbarianHandAxe, [11, 14], 4, MAP_SPRITE_RED, _BridgeGuyMovementScript\n    WAIT_UNIT_SPRITE_DECOMPRESSED\n    MOVE_TEMPORARY_BY_SCRIPT Munnir, [33, 25], 4, MAP_SPRITE_RED, _MunnirMovementScript\n    WAIT_UNIT_SPRITE_DECOMPRESSED\n\n    WAIT_UNIT_SPRITE_DECOMPRESSED\n\n    PAUSE 2\n    YIELD\n\n    RUN_EVENT_CONDITION\n      REMOVE_UNIT Munnir\n\n    MOVE_TEMPORARY_BY_SCRIPT Edain, [33, 25], 4, MAP_SPRITE_GREEN, _EdainMovementScript\n    WAIT_UNIT_SPRITE_DECOMPRESSED\n\n    PAUSE 150\n    YIELD\n\n    MAP_SCROLL [21, 18], 1\n    YIELD\n\n    WAIT_UNTIL_MAP_SPRITES_HALTING\n    YIELD\n\n    DIALOGUE dialogueChapterPrologueMunnirHurryUp\n    YIELD\n\n    PAUSE 20\n    YIELD\n\n    CONTINUE_FORM_MAP_SPRITE_HALT\n    PAUSE 100\n    YIELD\n\n    SCRIPTED_MAP_SCROLL _ScriptedMapScroll1, 1\n    WAIT_UNTIL_MAP_SPRITES_HALTING\n    YIELD\n\n    DIALOGUE dialogueChapterPrologueMunnirLowerBridge\n    YIELD\n\n    SCRIPTED_MAP_SCROLL _ScriptedMapScroll2, 1\n\n    CONTINUE_FORM_MAP_SPRITE_HALT\n    PAUSE 35\n    YIELD\n\n    SET_FLAG_IF_IN_CHAPTER ChapterPrologue, FlagPrologue_BridgeRaised\n\n    RUN_EVENT_CONDITION\n      UPDATE_LOCATION_AND_MAP_CHANGE_EVENTS\n\n    PLAY_SFX_BYTE $6A\n    WAIT_UNTIL_MAP_SPRITES_HALTING\n    YIELD\n\n    DIALOGUE dialogueChapterPrologueMunnirGerrardConversation\n    YIELD\n\n    CONTINUE_FORM_MAP_SPRITE_HALT\n    PAUSE 120\n    YIELD\n\n    MAP_SCROLL [26, 17], 3\n    YIELD\n\n    DIALOGUE dialogueChapterPrologueDiMaggioYngviTakeover\n    YIELD\n\n    RUN_EVENT_CONDITION\n      SET_LOCATION_TAKEOVER FS_PrologueEvans, ChP_Yngvi\n\n    RUN_EVENT_CONDITION_UNSKIPPABLE\n      SET_SCRIPTED_ACTION DiMaggio, [33, 25], $06, $FFFF\n    YIELD\n\n    PLAY_SFX_WORD $00E0\n    PAUSE 35\n    YIELD\n\n    RESTORE_PHASE_MUSIC\n    YIELD\n\n    END_EVENT\n\n    _MunnirMovementScript ; B1/8228\n      MAP_DOWN\n      MAP_PAUSE 25\n      MAP_LEFT\n      MAP_PAUSE 25\n      MAP_LEFT\n      MAP_PAUSE 25\n      MAP_LEFT\n      MAP_PAUSE 35\n      MAP_LEFT\n      MAP_PAUSE 50\n      MAP_SET_SPEED 3\n      MAP_LEFT\n      MAP_PAUSE 30\n      MAP_FACE_RIGHT\n      MAP_HALT\n      MAP_SET_SPEED 4\n      MAP_UP_MULTIPLE 1\n      MAP_LEFT_MULTIPLE 1\n      MAP_UP_MULTIPLE 5\n      MAP_LEFT_MULTIPLE 7\n      MAP_UP_MULTIPLE 3\n      MAP_LEFT_MULTIPLE 2\n      MAP_UP_MULTIPLE 2\n      MAP_LEFT_MULTIPLE 7\n      MAP_FACE_UP\n      MAP_HALT\n      MAP_LEFT_MULTIPLE 6\n      MAP_FACE_UP\n      MAP_HALT\n      MAP_DOWN_MULTIPLE 3\n      MAP_RIGHT_MULTIPLE 1\n      MAP_DOWN_MULTIPLE 1\n      MAP_RIGHT_MULTIPLE 1\n      MAP_DOWN_MULTIPLE 3\n      MAP_RIGHT_MULTIPLE 1\n      MAP_DOWN_MULTIPLE 5\n      MAP_END\n\n    _EdainMovementScript ; B1/8265\n      MAP_PAUSE 35\n      MAP_DOWN\n      MAP_FACE_UP\n      MAP_PAUSE 23\n      MAP_LEFT\n      MAP_FACE_RIGHT\n      MAP_PAUSE 23\n      MAP_LEFT\n      MAP_FACE_RIGHT\n      MAP_PAUSE 33\n      MAP_LEFT\n      MAP_FACE_RIGHT\n      MAP_PAUSE 50\n      MAP_SET_SPEED 3\n      MAP_LEFT\n      MAP_HALT\n      MAP_SET_SPEED 4\n      MAP_PAUSE 4\n      MAP_LEFT\n      MAP_UP\n      MAP_LEFT\n      MAP_UP_MULTIPLE 5\n      MAP_LEFT_MULTIPLE 7\n      MAP_UP_MULTIPLE 3\n      MAP_LEFT_MULTIPLE 2\n      MAP_UP_MULTIPLE 2\n      MAP_LEFT_MULTIPLE 6\n      MAP_HALT\n      MAP_PAUSE 3\n      MAP_LEFT_MULTIPLE 6\n      MAP_HALT\n      MAP_PAUSE 3\n      MAP_LEFT_MULTIPLE 1\n      MAP_DOWN_MULTIPLE 3\n      MAP_RIGHT_MULTIPLE 1\n      MAP_DOWN_MULTIPLE 1\n      MAP_RIGHT_MULTIPLE 1\n      MAP_DOWN_MULTIPLE 3\n      MAP_RIGHT_MULTIPLE 1\n      MAP_DOWN_MULTIPLE 5\n      MAP_END\n\n    _BridgeGuyMovementScript ; B1/82A7\n      MAP_FACE_DOWN\n      MAP_HALT\n      MAP_HALT\n      MAP_PAUSE 60\n      MAP_DOWN\n      MAP_FACE_RIGHT\n      MAP_HALT\n      MAP_PAUSE 20\n      MAP_LEFT_MULTIPLE 6\n      MAP_FACE_UP\n      MAP_PAUSE 8\n      MAP_END\n\n    _ScriptedBattle ; B1/82B7\n      SCRIPTED_BATTLE Midir, 1, Munnir, dialogueChapterPrologueMunnirMidirBattleQuote, dialogueChapterPrologueMidirCutsceneDeath\n      .byte (SB_AttackerFirst | SB_Unknown02 | SB_GuaranteedCrit | SB_GuaranteedHit)\n      SB_END\n\n    _ScriptedMapScroll1 ; B1/82C7\n      MAP_LEFT_MULTIPLE 2\n      MAP_UP_LEFT_MULTIPLE 11\n      MAP_LEFT_MULTIPLE 4\n      MAP_END\n\n    _ScriptedMapScroll2 ; B1/82CE\n      MAP_LEFT_MULTIPLE 4\n      MAP_END\n\n  rlASMC_SetMidirHidden ; B1/82D1\n\n    .al\n    .autsiz\n    .databank ?\n\n    lda #Midir\n    jsl rlGetUnitRAMDataPointerByID\n    jsl rlGetSelectedUnitDeploymentOffset\n    tax\n    jsl rlDeployedUnitSetHidden\n    rtl\n\n    .databank 0",
-      "unsupported": "Unknown command or condition $B7.",
       "profile": {
         "start": 3244392,
         "length": 378,
-        "masks": [],
-        "hash": "2b6fd62201c6c9af49579c2ae68f090904c8bab2c0f761183c577c8b4cd70f81"
+        "masks": [
+          [
+            1,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            13,
+            3
+          ],
+          [
+            34,
+            1
+          ],
+          [
+            37,
+            2
+          ],
+          [
+            41,
+            3
+          ],
+          [
+            46,
+            2
+          ],
+          [
+            50,
+            2
+          ],
+          [
+            52,
+            1
+          ],
+          [
+            53,
+            1
+          ],
+          [
+            54,
+            1
+          ],
+          [
+            55,
+            1
+          ],
+          [
+            56,
+            3
+          ],
+          [
+            61,
+            2
+          ],
+          [
+            63,
+            1
+          ],
+          [
+            64,
+            1
+          ],
+          [
+            65,
+            1
+          ],
+          [
+            66,
+            1
+          ],
+          [
+            67,
+            3
+          ],
+          [
+            73,
+            2
+          ],
+          [
+            78,
+            2
+          ],
+          [
+            81,
+            2
+          ],
+          [
+            83,
+            1
+          ],
+          [
+            84,
+            1
+          ],
+          [
+            85,
+            1
+          ],
+          [
+            86,
+            1
+          ],
+          [
+            87,
+            3
+          ],
+          [
+            92,
+            2
+          ],
+          [
+            96,
+            1
+          ],
+          [
+            97,
+            1
+          ],
+          [
+            98,
+            1
+          ],
+          [
+            103,
+            3
+          ],
+          [
+            108,
+            2
+          ],
+          [
+            113,
+            2
+          ],
+          [
+            117,
+            3
+          ],
+          [
+            120,
+            1
+          ],
+          [
+            124,
+            3
+          ],
+          [
+            129,
+            3
+          ],
+          [
+            132,
+            1
+          ],
+          [
+            135,
+            2
+          ],
+          [
+            139,
+            1
+          ],
+          [
+            140,
+            1
+          ],
+          [
+            144,
+            1
+          ],
+          [
+            148,
+            3
+          ],
+          [
+            154,
+            2
+          ],
+          [
+            158,
+            1
+          ],
+          [
+            159,
+            1
+          ],
+          [
+            160,
+            1
+          ],
+          [
+            163,
+            3
+          ],
+          [
+            169,
+            1
+          ],
+          [
+            170,
+            1
+          ],
+          [
+            182,
+            2
+          ],
+          [
+            185,
+            2
+          ]
+        ],
+        "hash": "6bea64510350ae8bffbd36aec83e9488591846f048b3a1b1a5b252533453e324"
       }
     },
     {
@@ -160622,8 +161439,233 @@
     {
       "start": 3244392,
       "length": 378,
-      "masks": [],
-      "hash": "2b6fd62201c6c9af49579c2ae68f090904c8bab2c0f761183c577c8b4cd70f81"
+      "masks": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          13,
+          3
+        ],
+        [
+          34,
+          1
+        ],
+        [
+          37,
+          2
+        ],
+        [
+          41,
+          3
+        ],
+        [
+          46,
+          2
+        ],
+        [
+          50,
+          2
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          53,
+          1
+        ],
+        [
+          54,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          56,
+          3
+        ],
+        [
+          61,
+          2
+        ],
+        [
+          63,
+          1
+        ],
+        [
+          64,
+          1
+        ],
+        [
+          65,
+          1
+        ],
+        [
+          66,
+          1
+        ],
+        [
+          67,
+          3
+        ],
+        [
+          73,
+          2
+        ],
+        [
+          78,
+          2
+        ],
+        [
+          81,
+          2
+        ],
+        [
+          83,
+          1
+        ],
+        [
+          84,
+          1
+        ],
+        [
+          85,
+          1
+        ],
+        [
+          86,
+          1
+        ],
+        [
+          87,
+          3
+        ],
+        [
+          92,
+          2
+        ],
+        [
+          96,
+          1
+        ],
+        [
+          97,
+          1
+        ],
+        [
+          98,
+          1
+        ],
+        [
+          103,
+          3
+        ],
+        [
+          108,
+          2
+        ],
+        [
+          113,
+          2
+        ],
+        [
+          117,
+          3
+        ],
+        [
+          120,
+          1
+        ],
+        [
+          124,
+          3
+        ],
+        [
+          129,
+          3
+        ],
+        [
+          132,
+          1
+        ],
+        [
+          135,
+          2
+        ],
+        [
+          139,
+          1
+        ],
+        [
+          140,
+          1
+        ],
+        [
+          144,
+          1
+        ],
+        [
+          148,
+          3
+        ],
+        [
+          154,
+          2
+        ],
+        [
+          158,
+          1
+        ],
+        [
+          159,
+          1
+        ],
+        [
+          160,
+          1
+        ],
+        [
+          163,
+          3
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          170,
+          1
+        ],
+        [
+          182,
+          2
+        ],
+        [
+          185,
+          2
+        ]
+      ],
+      "hash": "6bea64510350ae8bffbd36aec83e9488591846f048b3a1b1a5b252533453e324"
     },
     {
       "start": 3245454,
@@ -214087,13 +215129,7 @@
       "switches": []
     }
   ],
-  "skipped": [
-    {
-      "id": 2,
-      "label": "Prologue Edain Abduction",
-      "reason": "Unknown command or condition $B7."
-    }
-  ],
+  "skipped": [],
   "chapter_flags": {
     "0": {
       "23": "Bridge Raised",

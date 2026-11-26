@@ -30,6 +30,9 @@ class ChildDeploymentDecodeTests(unittest.TestCase):
                 op=c['opcode'];child=c.get('condition')
                 if op>255 or (op in (0x4a,0x4d) and child in (0x2c,0x2d,0x3a)):continue
                 size=1+CONDITION_SIZES[child] if op in (0x4a,0x4d) else COMMAND_SIZES[op]
+                if op in (0x4a,0x4d) and child==0x5f:
+                    rom=Rom(next(ROOT.glob('*.sfc')))
+                    if rom.data[rom.header+e['profile']['start']+c['offset']+6]==11:size+=2
                 self.assertEqual(c['size'],size,(e['label'],c['offset'],c['name']))
         for event_id in (253,296,301):
             e=next(e for e in catalogue()['entries'] if e['id']==event_id)
@@ -71,4 +74,18 @@ class ChildDeploymentDecodeTests(unittest.TestCase):
             row=next(e for e in rebuilt['entries'] if e['id']==253)
             self.assertFalse(any(c['offset']==428 for c in row['commands']))
             self.assertEqual(next(c['size'] for c in row['commands'] if c.get('condition')==0x4f),8)
-            self.assertEqual(len(rebuilt['skipped']),1)
+            self.assertEqual(len(rebuilt['skipped']),0)
+
+    def test_scripted_battle_pointer_is_part_of_action(self):
+        main={0x4a:('RUN_EVENT_CONDITION',1),0x4d:('RUN_EVENT_CONDITION_UNSKIPPABLE',1),0xfd:('YIELD',1)}
+        conditions={0x5f:('SET_SCRIPTED_ACTION',8)}
+        for wrapper in (0x4a,0x4d):
+            for action in (6,11):
+                raw=bytes([wrapper,0x5f,77,0,33,25,action,7,0])
+                if action==11:raw+=bytes.fromhex('b782')
+                length=len(raw)
+                nodes=builder.decode_commands(raw+b'\xfd\xff\xff',dict(start=0,length=length+3),main,conditions)
+                self.assertEqual([c['offset'] for c in nodes],[0,length,length+1])
+                for end in range(1,length):
+                    with self.assertRaises((ValueError,IndexError)):
+                        builder.read_command(raw,0,0,end,main,conditions)

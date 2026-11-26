@@ -40,6 +40,10 @@ def read_command(rom,at,start,limit,main,conditions):
     if op in (0x4a,0x4d):
         if at+2>limit:raise ValueError('Truncated event condition.')
         child=rom[at+1];child_name,child_size=conditions[child]
+        if child==0x5f:
+            if at+size+child_size>limit:raise ValueError('Truncated scripted action.')
+            # Action 0B appends a bank-local scripted-battle pointer.
+            if rom[at+6]==0x0b:child_size+=2
         if child in (0x2c,0x2d):child_size=rom.index(255,at+2,limit)-(at+1)+1
         size+=child_size;name+=' / '+child_name
     if at+size>limit:raise ValueError('Truncated command.')

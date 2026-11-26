@@ -11,7 +11,7 @@ class AllChapterEventsTests(unittest.TestCase):
     def test_every_catalogue_layout_and_original_drafts_validate(self):
         data=catalogue();self.assertEqual(len(data['entries']),557)
         self.assertEqual({e['chapter'] for e in data['entries']},set(range(12)))
-        self.assertEqual(sum(bool(e['commands']) for e in data['entries']),556)
+        self.assertEqual(sum(bool(e['commands']) for e in data['entries']),557)
         original=bytes(self.rom.data)
         for i,e in enumerate(data['entries']):
             model=EventCommands(self.rom,i)
@@ -63,7 +63,7 @@ class AllChapterEventsTests(unittest.TestCase):
                 w.chapter.current(1);w.change_chapter()
             self.assertEqual(w.chapter.current(),0);self.assertTrue(w.pending())
             with patch('event_command_window.ask_unsaved',return_value=False):self.assertTrue(w.focus_event(2))
-            self.assertEqual(w.variables,[]);self.assertIn('Read-only',w.status.get())
+            self.assertTrue(w.model.commands);self.assertNotIn('unsupported',w.model.entry)
             self.assertTrue(w.reference_text.get('1.0','end').strip());w.destroy()
         finally:app.destroy()
 
