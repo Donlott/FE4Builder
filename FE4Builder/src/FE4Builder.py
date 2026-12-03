@@ -1143,6 +1143,8 @@ class App(tk.Tk):
             self.address.config(text=f'Player item slot {index+1:02X} · File address 0x{self.rom.address(module,index):06X} · 1 byte')
         groups = {}
         counts = {}
+        self.base_stat_outputs={}
+        character_stats=self.mode=='Character Editor'
         self.advanced_shell=ttk.Frame(self.fields_frame)
         self.advanced_toggle=ttk.Button(self.advanced_shell,text='▶ Advanced / raw data',command=self.toggle_advanced)
         self.advanced_toggle.pack(anchor='w')
@@ -1171,6 +1173,16 @@ class App(tk.Tk):
             slot = counts[group]
             counts[group] += 1
             row,col=(slot,0) if group=='Equipment' else (slot//2,(slot%2)*2)
+            if character_stats and group=='Base stats':
+                row,col=slot+1,0
+                if slot==0:
+                    for column,title in enumerate(('Stat','Character','Class','Total')):
+                        ttk.Label(box,text=title).grid(row=0,column=column,sticky='w',padx=(0,14))
+                class_value=tk.StringVar(value='—')
+                total_value=tk.StringVar(value='—')
+                self.base_stat_outputs[field.name]=(class_value,total_value)
+                ttk.Label(box,textvariable=class_value).grid(row=row,column=2,sticky='w',padx=(0,14))
+                ttk.Label(box,textvariable=total_value).grid(row=row,column=3,sticky='w')
             display=field.name+(' (%)' if 'Growth' in field.name else ' (stars)' if field.name=='Leadership' else '')
             label=ttk.Label(box,text=display)
             label.grid(row=row,column=col,sticky='w',padx=(0,8),pady=4)
@@ -1252,6 +1264,25 @@ class App(tk.Tk):
                 for control in (label,widget):
                     control.bind('<Enter>',lambda e,text=help_text:self.field_help.set(text))
                     control.bind('<FocusIn>',lambda e,text=help_text:self.field_help.set(text))
+        if character_stats:
+            if not self.base_stat_outputs:
+                box=ttk.LabelFrame(self.fields_frame,text='Base stats',padding=10)
+                box.pack(fill='x',pady=(0,10))
+                for column,title in enumerate(('Stat','Character','Class','Total')):
+                    ttk.Label(box,text=title).grid(row=0,column=column,sticky='w',padx=(0,14))
+                for row,name in enumerate(('HP','Strength','Magic','Skill','Speed','Luck','Defense','Magic Defense'),1):
+                    ttk.Label(box,text=name).grid(row=row,column=0,sticky='w',padx=(0,14))
+                    ttk.Label(box,text='Inherited').grid(row=row,column=1,sticky='w',padx=(0,14))
+                    class_value=tk.StringVar(value='—')
+                    total_value=tk.StringVar(value='—')
+                    self.base_stat_outputs['Base '+name]=(class_value,total_value)
+                    ttk.Label(box,textvariable=class_value).grid(row=row,column=2,sticky='w',padx=(0,14))
+                    ttk.Label(box,textvariable=total_value).grid(row=row,column=3,sticky='w')
+                ttk.Label(box,text='Character bases and totals depend on inheritance.').grid(row=9,column=0,columnspan=4,sticky='w',pady=(6,0))
+            for field,(var,_) in zip(module.fields,self.editors):
+                if field.name=='Class' or field.name.startswith('Base '):
+                    var.trace_add('write',self.update_character_base_totals)
+            self.update_character_base_totals()
         self.loaded = [var.get() for var, _ in self.editors]
         for i,field in enumerate(module.fields):
             if field.reference=='FE4 Player Equipment.txt':self.refresh_equipment_options(i)
@@ -1270,6 +1301,30 @@ class App(tk.Tk):
         self._rendering=False
         self.update_validation()
         self.canvas.yview_moveto(0)
+
+    def update_character_base_totals(self,*_):
+        from rom import class_modules
+        module=self.modules[self.record[0]]
+        draft={field.name:(var,options) for field,(var,options) in zip(module.fields,self.editors)}
+        def read(name):
+            var,options=draft[name]
+            text=var.get().strip()
+            return options[text] if text in options else number(text)
+        try:
+            class_id=read('Class')
+            classes=class_modules()[0]
+            if not 0<=class_id<classes.count:raise ValueError('Invalid class')
+            bases={field.name:value for field,value in zip(classes.fields,self.rom.values(classes,class_id))}
+        except (ValueError,KeyError,IndexError):
+            for class_value,total_value in self.base_stat_outputs.values():
+                class_value.set('—')
+                total_value.set('—')
+            return
+        for name,(class_value,total_value) in self.base_stat_outputs.items():
+            class_base=bases.get(name,0)
+            class_value.set(str(class_base))
+            try:total_value.set(str(read(name)+class_base))
+            except (ValueError,KeyError):total_value.set('—')
 
     def show_item_slot_locations(self,slot):
         import hashlib
