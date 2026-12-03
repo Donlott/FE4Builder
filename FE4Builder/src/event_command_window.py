@@ -270,7 +270,7 @@ class EventCommandWindow(tk.Toplevel):
                 old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown value (preserve only)'
                 options={f'{name} [ID {value}]':value for value,name in known.items()}
-            if schema(c) in ('undeploy_unit','remove_unit','replace_unit') or (schema(c)=='deploy_group_child' and i in (2,3)):
+            if schema(c) in ('undeploy_unit','remove_unit','replace_unit','asm_hide_unit') or (schema(c)=='deploy_group_child' and i in (2,3)):
                 from event_commands import undeploy_options
                 known=undeploy_options(self.rom);old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown character (preserve only)'

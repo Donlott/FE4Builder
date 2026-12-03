@@ -3,7 +3,7 @@ import argparse,hashlib,json,re,sys
 from pathlib import Path
 B=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(B/'src'))
-from event_commands import FIELDS,schema
+from event_commands import FIELDS,schema,HIDE_UNIT_ADDRESS
 from portraits import pc_address
 
 def definitions(path):
@@ -48,6 +48,16 @@ def read_command(rom,at,start,limit,main,conditions):
         size+=child_size;name+=' / '+child_name
     if at+size>limit:raise ValueError('Truncated command.')
     command=dict(offset=offset,opcode=op,size=size,name=RENAMED.get(op,name),condition=child,editable=False)
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb182d1:
+        command['routine']='hide_unit'
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x91bd94:
+        command.update(routine='stat_gains',name='Show Event Stat Gains')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x84de18:
+        command.update(routine='clear_battle_data',name='Clear Battle Data')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1e8bd:
+        command.update(routine='restore_player_phase_music',name='Restore Phase Music on Player Phase')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x91b08e:
+        command.update(routine='active_unit_coordinates',name='Copy Active Unit Coordinates to Event Unit Slot 1')
     if op in RENAMED:command['legacy_name']=name
     command['editable']=schema(command) in FIELDS and op!=0x4d
     return command
@@ -102,6 +112,17 @@ def build(rom,source):
         cached=old.get(event['id'])
         if cached is not None and cached_commands_match(rom,event,cached,main,conditions):
             for command in cached['commands']:
+                if command['opcode']==0x45:
+                    at=event['start']+command['offset']
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb182d1:command['routine']='hide_unit'
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x91bd94:
+                        command.update(routine='stat_gains',name='Show Event Stat Gains')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x84de18:
+                        command.update(routine='clear_battle_data',name='Clear Battle Data')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb1e8bd:
+                        command.update(routine='restore_player_phase_music',name='Restore Phase Music on Player Phase')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x91b08e:
+                        command.update(routine='active_unit_coordinates',name='Copy Active Unit Coordinates to Event Unit Slot 1')
                 command['editable']=schema(command) in FIELDS and command['opcode']!=0x4d
             row=cached;row['source']=event['source'];entries.append(row);continue
         start=event['start']
@@ -123,7 +144,7 @@ def build(rom,source):
         start=e['profile']['start']
         for c in e['commands']:
             if c['editable']:
-                absolute.update((start+c['offset']+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
+                absolute.update(((HIDE_UNIT_ADDRESS if schema(c)=='asm_hide_unit' else start+c['offset'])+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
             if c['opcode'] in (0x27,0x3f):absolute.add((start+c['offset']+(7 if c['opcode']==0x27 else 1),3))
     base={(p['start'],p['length']):p for p in companions}
     profiles=[]

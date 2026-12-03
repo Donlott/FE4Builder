@@ -7274,7 +7274,8 @@
           "size": 4,
           "name": "RUN_ASM",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "hide_unit"
         },
         {
           "offset": 33,
@@ -8009,9 +8010,13 @@
           [
             185,
             2
+          ],
+          [
+            362,
+            2
           ]
         ],
-        "hash": "6bea64510350ae8bffbd36aec83e9488591846f048b3a1b1a5b252533453e324"
+        "hash": "be9b7476dd605726f0326efbd020b06dba09d27ac79396e18d4cdcae15b455cb"
       }
     },
     {
@@ -43316,9 +43321,10 @@
           "offset": 8,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 12,
@@ -43648,9 +43654,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -71212,9 +71219,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -71236,9 +71244,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -79060,9 +79069,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -79108,9 +79118,10 @@
           "offset": 37,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 41,
@@ -79247,9 +79258,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -79295,9 +79307,10 @@
           "offset": 37,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 41,
@@ -79753,9 +79766,10 @@
           "offset": 18,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 22,
@@ -79777,9 +79791,10 @@
           "offset": 31,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 35,
@@ -91289,9 +91304,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -91321,9 +91337,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 37,
@@ -91577,9 +91594,10 @@
           "offset": 40,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 44,
@@ -91617,9 +91635,10 @@
           "offset": 63,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 67,
@@ -91633,9 +91652,10 @@
           "offset": 68,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 72,
@@ -91673,9 +91693,10 @@
           "offset": 91,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 95,
@@ -99028,9 +99049,10 @@
           "offset": 94,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Copy Active Unit Coordinates to Event Unit Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "active_unit_coordinates"
         },
         {
           "offset": 98,
@@ -99709,9 +99731,10 @@
           "offset": 8,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 12,
@@ -99733,9 +99756,10 @@
           "offset": 21,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 25,
@@ -100070,9 +100094,10 @@
           "offset": 22,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 26,
@@ -100094,9 +100119,10 @@
           "offset": 35,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 39,
@@ -100253,9 +100279,10 @@
           "offset": 8,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 12,
@@ -100277,9 +100304,10 @@
           "offset": 21,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 25,
@@ -100380,9 +100408,10 @@
           "offset": 8,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 12,
@@ -100404,9 +100433,10 @@
           "offset": 21,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 25,
@@ -109849,9 +109879,10 @@
           "offset": 94,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Copy Active Unit Coordinates to Event Unit Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "active_unit_coordinates"
         },
         {
           "offset": 98,
@@ -111048,9 +111079,10 @@
           "offset": 8,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 12,
@@ -111191,9 +111223,10 @@
           "offset": 18,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 22,
@@ -111223,9 +111256,10 @@
           "offset": 36,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 40,
@@ -118074,9 +118108,10 @@
           "offset": 56,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Copy Active Unit Coordinates to Event Unit Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "active_unit_coordinates"
         },
         {
           "offset": 60,
@@ -118421,9 +118456,10 @@
           "offset": 56,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Copy Active Unit Coordinates to Event Unit Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "active_unit_coordinates"
         },
         {
           "offset": 60,
@@ -118736,9 +118772,10 @@
           "offset": 45,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Copy Active Unit Coordinates to Event Unit Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "active_unit_coordinates"
         },
         {
           "offset": 49,
@@ -119071,9 +119108,10 @@
           "offset": 56,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Copy Active Unit Coordinates to Event Unit Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "active_unit_coordinates"
         },
         {
           "offset": 60,
@@ -132615,9 +132653,10 @@
           "offset": 122,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Copy Active Unit Coordinates to Event Unit Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "active_unit_coordinates"
         },
         {
           "offset": 126,
@@ -132647,9 +132686,10 @@
           "offset": 130,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Restore Phase Music on Player Phase",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "restore_player_phase_music"
         },
         {
           "offset": 134,
@@ -132791,9 +132831,10 @@
           "offset": 172,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Copy Active Unit Coordinates to Event Unit Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "active_unit_coordinates"
         },
         {
           "offset": 176,
@@ -132823,9 +132864,10 @@
           "offset": 180,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Restore Phase Music on Player Phase",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "restore_player_phase_music"
         },
         {
           "offset": 184,
@@ -133214,9 +133256,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -133254,9 +133297,10 @@
           "offset": 38,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 42,
@@ -135098,9 +135142,10 @@
           "offset": 22,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 26,
@@ -135138,9 +135183,10 @@
           "offset": 45,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 49,
@@ -137186,9 +137232,10 @@
           "offset": 22,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 26,
@@ -137210,9 +137257,10 @@
           "offset": 35,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 39,
@@ -142032,9 +142080,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -142056,9 +142105,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -142540,9 +142590,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -142564,9 +142615,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -142888,9 +142940,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -142912,9 +142965,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -143092,9 +143146,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -143116,9 +143171,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -143312,9 +143368,10 @@
           "offset": 29,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 33,
@@ -143378,9 +143435,10 @@
           "offset": 59,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 63,
@@ -144069,9 +144127,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -144093,9 +144152,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -144273,9 +144333,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -144371,9 +144432,10 @@
           "offset": 65,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 69,
@@ -144639,9 +144701,10 @@
           "offset": 29,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 33,
@@ -144705,9 +144768,10 @@
           "offset": 59,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 63,
@@ -145421,9 +145485,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -145445,9 +145510,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -145625,9 +145691,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -145649,9 +145716,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -146117,9 +146185,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -146141,9 +146210,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -146321,9 +146391,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -146345,9 +146416,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -146525,9 +146597,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -146549,9 +146622,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -146873,9 +146947,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -146897,9 +146972,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -147077,9 +147153,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -147101,9 +147178,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -147281,9 +147359,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -147313,9 +147392,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 37,
@@ -147505,9 +147585,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -147529,9 +147610,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -147725,9 +147807,10 @@
           "offset": 29,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 33,
@@ -147791,9 +147874,10 @@
           "offset": 59,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 63,
@@ -148019,9 +148103,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -148043,9 +148128,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -148255,9 +148341,10 @@
           "offset": 43,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 47,
@@ -148321,9 +148408,10 @@
           "offset": 73,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 77,
@@ -148573,9 +148661,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -148597,9 +148686,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -148777,9 +148867,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -148801,9 +148892,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -149125,9 +149217,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -149149,9 +149242,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -149353,9 +149447,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 37,
@@ -149377,9 +149472,10 @@
           "offset": 46,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 50,
@@ -149613,9 +149709,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 37,
@@ -149637,9 +149734,10 @@
           "offset": 46,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 50,
@@ -149881,9 +149979,10 @@
           "offset": 43,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 47,
@@ -149947,9 +150046,10 @@
           "offset": 73,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 77,
@@ -150199,9 +150299,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -150223,9 +150324,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -150403,9 +150505,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -150427,9 +150530,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -150607,9 +150711,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -150631,9 +150736,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -150811,9 +150917,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -150835,9 +150942,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -151015,9 +151123,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -151039,9 +151148,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -151251,9 +151361,10 @@
           "offset": 43,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 47,
@@ -151317,9 +151428,10 @@
           "offset": 73,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 77,
@@ -151585,9 +151697,10 @@
           "offset": 29,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 33,
@@ -151651,9 +151764,10 @@
           "offset": 59,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 63,
@@ -151911,9 +152025,10 @@
           "offset": 43,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 47,
@@ -151977,9 +152092,10 @@
           "offset": 73,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 77,
@@ -152229,9 +152345,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -152253,9 +152370,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -152433,9 +152551,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -152457,9 +152576,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -152637,9 +152757,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -152661,9 +152782,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -152841,9 +152963,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -152865,9 +152988,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -153045,9 +153169,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -153111,9 +153236,10 @@
           "offset": 45,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 49,
@@ -153315,9 +153441,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -153339,9 +153466,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -153519,9 +153647,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -153543,9 +153672,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -153723,9 +153853,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -153747,9 +153878,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -153927,9 +154059,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -153951,9 +154084,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -154131,9 +154265,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -154155,9 +154290,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -154335,9 +154471,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -154359,9 +154496,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -154539,9 +154677,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -154605,9 +154744,10 @@
           "offset": 45,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 49,
@@ -154809,9 +154949,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -154833,9 +154974,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -155013,9 +155155,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -155037,9 +155180,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -155217,9 +155361,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -155241,9 +155386,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -155421,9 +155567,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -155445,9 +155592,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -155625,9 +155773,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -155657,9 +155806,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 37,
@@ -155849,9 +155999,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -155881,9 +156032,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 37,
@@ -156073,9 +156225,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -156105,9 +156258,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 37,
@@ -156297,9 +156451,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -156321,9 +156476,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -156501,9 +156657,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -156525,9 +156682,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -156705,9 +156863,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -156729,9 +156888,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -156909,9 +157069,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -156933,9 +157094,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -157113,9 +157275,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -157179,9 +157342,10 @@
           "offset": 45,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 49,
@@ -157383,9 +157547,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -157407,9 +157572,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -157587,9 +157753,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -157611,9 +157778,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -157791,9 +157959,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -157815,9 +157984,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -157995,9 +158165,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -158019,9 +158190,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -158199,9 +158371,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Clear Battle Data",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "clear_battle_data"
         },
         {
           "offset": 19,
@@ -158223,9 +158396,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "stat_gains"
         },
         {
           "offset": 32,
@@ -161663,9 +161837,13 @@
         [
           185,
           2
+        ],
+        [
+          362,
+          2
         ]
       ],
-      "hash": "6bea64510350ae8bffbd36aec83e9488591846f048b3a1b1a5b252533453e324"
+      "hash": "be9b7476dd605726f0326efbd020b06dba09d27ac79396e18d4cdcae15b455cb"
     },
     {
       "start": 3245454,
