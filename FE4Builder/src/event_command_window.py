@@ -196,6 +196,12 @@ class EventCommandWindow(tk.Toplevel):
                 options={name:value for value,name in FACTION_HOSTILITY.items()}
                 old=self.model.values(index)[i]
                 if old not in FACTION_HOSTILITY:options[f'Existing value (${old:02X})']=old
+            if schema(c)=='asm_check_item':
+                from event_commands import undeploy_options,check_item_options
+                known=undeploy_options(self.rom) if i==0 else check_item_options(self.rom)
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown value'
+                options={f'{name} [ID ${value:04X}]':value for value,name in known.items()}
             if schema(c)=='remove_area_restriction':
                 options={f'Area {value}':value for value in range(1,7)}
                 old=self.model.values(index)[i]

@@ -19657,9 +19657,10 @@
           "offset": 0,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Check Character Has Item",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "check_item"
         },
         {
           "offset": 4,
@@ -19879,9 +19880,25 @@
           [
             47,
             1
+          ],
+          [
+            64,
+            2
+          ],
+          [
+            65,
+            2
+          ],
+          [
+            84,
+            2
+          ],
+          [
+            86,
+            2
           ]
         ],
-        "hash": "8c1f0062827bff2176d4427c55529a9c63564024d6b5ffbf64276494b9d5c539"
+        "hash": "34bd25111a250772a7e2ec1c5f90a12f09f118726425a66a62ae8826bfa98cf0"
       }
     },
     {
@@ -57819,9 +57836,10 @@
           "offset": 25,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Event Dance Animation",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "event_dance"
         },
         {
           "offset": 29,
@@ -57851,9 +57869,10 @@
           "offset": 35,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Event Dance Animation",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "event_dance"
         },
         {
           "offset": 39,
@@ -57883,9 +57902,10 @@
           "offset": 45,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Event Dance Animation",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "event_dance"
         },
         {
           "offset": 49,
@@ -57915,9 +57935,10 @@
           "offset": 55,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Event Dance Animation",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "event_dance"
         },
         {
           "offset": 59,
@@ -90101,9 +90122,10 @@
           "offset": 10,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 14,
@@ -90204,9 +90226,10 @@
           "offset": 10,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 14,
@@ -90307,9 +90330,10 @@
           "offset": 10,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 14,
@@ -90418,9 +90442,10 @@
           "offset": 13,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 17,
@@ -94636,9 +94661,10 @@
           "offset": 56,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 60,
@@ -94660,9 +94686,10 @@
           "offset": 65,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 69,
@@ -98953,9 +98980,10 @@
           "offset": 63,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 67,
@@ -98977,9 +99005,10 @@
           "offset": 72,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 76,
@@ -115661,9 +115690,10 @@
           "offset": 29,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 33,
@@ -115701,9 +115731,10 @@
           "offset": 41,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 45,
@@ -118028,9 +118059,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 32,
@@ -118068,9 +118100,10 @@
           "offset": 40,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 44,
@@ -118376,9 +118409,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 32,
@@ -118416,9 +118450,10 @@
           "offset": 40,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 44,
@@ -118692,9 +118727,10 @@
           "offset": 17,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 21,
@@ -118732,9 +118768,10 @@
           "offset": 29,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 33,
@@ -119028,9 +119065,10 @@
           "offset": 28,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 32,
@@ -119068,9 +119106,10 @@
           "offset": 40,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 44,
@@ -119861,9 +119900,10 @@
           "offset": 10,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 14,
@@ -166303,9 +166343,25 @@
         [
           47,
           1
+        ],
+        [
+          64,
+          2
+        ],
+        [
+          65,
+          2
+        ],
+        [
+          84,
+          2
+        ],
+        [
+          86,
+          2
         ]
       ],
-      "hash": "8c1f0062827bff2176d4427c55529a9c63564024d6b5ffbf64276494b9d5c539"
+      "hash": "34bd25111a250772a7e2ec1c5f90a12f09f118726425a66a62ae8826bfa98cf0"
     },
     {
       "start": 1084666,

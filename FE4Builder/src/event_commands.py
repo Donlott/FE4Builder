@@ -109,10 +109,21 @@ HIDE_UNIT_ADDRESS = 0x3182d1
 HIDE_UNIT_SIGNATURE = bytes.fromhex('a9000022b48484226b9684aa22bccb846b')
 FIELDS['asm_hide_unit'] = [('Character to hide',1,2,1,696)]
 
+CHECK_ITEM_ADDRESS = 0x108cb3
+CHECK_ITEM_SIGNATURE = bytes.fromhex('8b084babda5aaf6f050048a50048a90e0022b48484b01c6400e600a500228bf384b010c92800f00280efa901008f2e17008007a900008f2e1700688500688f6f05007afa28ab6b')
+FIELDS['asm_check_item'] = [('Character',15,2,1,696),('Required item type',36,2,0,255)]
+
+def check_item_options(rom):
+    from rom import Field
+    return {key:name for key,name in rom.field_options(Field('Item',0,1,{},reference='FE4 Weapon List.txt')).items() if key!=255}
+
 def schema(command):
     if command.get('routine')=='clear_battle_data':return 'asm_clear_battle_data'
     if command.get('routine')=='restore_player_phase_music':return 'asm_restore_player_phase_music'
     if command.get('routine')=='active_unit_coordinates':return 'asm_active_unit_coordinates'
+    if command.get('routine')=='warp_away_slot1':return 'asm_warp_away_slot1'
+    if command.get('routine')=='event_dance':return 'asm_event_dance'
+    if command.get('routine')=='check_item':return 'asm_check_item'
     if command.get('routine')=='stat_gains':return 'asm_stat_gains'
     if command.get('routine')=='hide_unit':return 'asm_hide_unit'
     if command['opcode']==0x4a:return {0x34:'remove_chapter_struct',0x6d:'add_castle_money',0x78:'save_chapter_turncount',0x49:'character_sprite',0x4a:'register_group_sprites',0x4b:'load_faction_group',0x4c:'set_faction_group',0x4d:'set_faction_hostility',0x4f:'deploy_group_child',0x50:'set_unit_position',0x76:'replace_unit',0x70:'add_unit_stat',0x53:'change_unit_faction',0x54:'add_unit_money',0x55:'subtract_unit_money',0x57:'give_item',0x58:'give_item_equip',0x5a:'send_inventory_supply',0x5b:'give_item_forced',0x60:'modify_love_points',0x36:'set_permanent_flag',0x61:'set_unit_castle',0x62:'location_takeover',0x63:'delete_faction_ai',0x64:'revive_faction_ai',0x69:'talk_unmarried',0x6a:'child_talk_target',0x6f:'open_village',0x71:'remove_area_restriction',0x65:'remove_unit',0x66:'undeploy_unit',0x4e:'deploy_group',0x5c:'update_locations_map_changes',0x68:'talk_target'}.get(command.get('condition'),command['opcode'])
@@ -151,6 +162,12 @@ HELP={'give_item':'Give the recipient a persistent Player Item ID (PID), not a g
 
 
 HELP.update({
+    'asm_check_item':'Check the selected loaded character’s inventory for the required item type. Set the event test result to True when found or False when the character is missing or the search finishes without a match. A following conditional jump uses that result. Item type matches any instance of that type. These controls edit the shared routine originally checking Lex for an Iron Axe, affecting every caller. The current catalogue has one caller. Native routine 90/8CB3.',
+
+    'asm_event_dance':'Play the event dance presentation using the currently selected unit’s deployment, class and position. Silvia’s Chapter 4 village event prepares her with Fill Event Unit Slot 1 before this sequence. Preserve the selected-unit context when using this call. The wrapper starts the animation and halts event processing while it runs. Complete animation side effects remain under investigation. This call has no additional editable parameters. Native routine 8E/9B2A.',
+
+    'asm_warp_away_slot1':'Play the warp-away effect for the unit prepared in Event Unit Slot 1. Fill Slot 1 before this call. The wrapper starts the shared effect routine and halts event processing while it runs. Chapter scripts use a separate Remove Unit command afterward to remove the gameplay record. The underlying animation routine’s complete inputs and side effects remain under investigation. This call has no additional editable parameters. Native wrappers B2/90A0, 8F/BB9E and 8D/8C57.',
+
     'asm_active_unit_coordinates':'Copy the active unit’s map coordinates into Event Unit Slot 1 during player phase (faction slot 0). First set Slot 1 X/Y to FFFF; during other phases they remain invalid. The character reference already stored in Slot 1 is preserved. Events use this before scrolling back to the acting unit after a cutscene. This routine has no additional parameters. Native routine 91/B08E.',
 
     'asm_restore_player_phase_music':'Restore the stored phase music when the active faction is the player (slot 0). During another faction’s phase, return immediately. Uses the same restoration setup as Restore Phase Music. The track comes from current game state. This routine has no additional parameters. Native routine B1/E8BD.',
@@ -294,6 +311,15 @@ class EventCommands:
         if len(self.pointer)!=3 or pc_address(int.from_bytes(self.pointer,'little'))!=self.profile['start']:
             raise ValueError('This event has moved. Editing requires its verified original location.')
         self.snapshot=checked(rom,self.profile);self.commands=self.entry['commands']
+        self.check_item_snapshot=None
+        if any(schema(c)=='asm_check_item' for c in self.commands):
+            start=CHECK_ITEM_ADDRESS+rom.header
+            self.check_item_snapshot=bytes(rom.data[start:start+len(CHECK_ITEM_SIGNATURE)])
+            normalized=bytearray(self.check_item_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_check_item']:
+                normalized[offset:offset+size]=CHECK_ITEM_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=CHECK_ITEM_SIGNATURE:
+                raise ValueError('Inventory-check routine differs from the verified code.')
         self.hide_snapshot=None
         if any(schema(c)=='asm_hide_unit' for c in self.commands):
             start=HIDE_UNIT_ADDRESS+rom.header
@@ -311,6 +337,8 @@ class EventCommands:
         return self._dialogues
     def values(self,index):
         command=self.commands[index];at=command['offset']
+        if schema(command)=='asm_check_item':
+            return [int.from_bytes(self.check_item_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_check_item']]
         if schema(command)=='asm_hide_unit':
             return [int.from_bytes(self.hide_snapshot[1:3],'little')]
         values=[]
@@ -374,6 +402,8 @@ class EventCommands:
             return name+' - '+give_recipients(self.rom).get(values[0],f'Unknown recipient ${values[0]:04X}')+' / '+player_item_options(self.rom).get(values[1],f'Unknown PID ${values[1]:02X}')+f' [PID ${values[1]:02X}]'
         if schema(command)=='set_permanent_flag':
             return 'Set Permanent Flag - '+permanent_flag_options().get(values[0],f'Unknown flag ${values[0]:02X}')
+        if schema(command)=='asm_check_item':
+            return 'Check if '+undeploy_options(self.rom).get(values[0],str(values[0]))+' has '+check_item_options(self.rom).get(values[1],str(values[1]))
         if schema(command)=='asm_hide_unit':
             return 'Run ASM · Hide map deployment · '+undeploy_options(self.rom).get(values[0],str(values[0]))
         if schema(command)=='remove_area_restriction':
@@ -433,7 +463,7 @@ class EventCommands:
         return command['name'].replace('_',' ').title()+(' · '+', '.join(f'{field[0]}: {value}' for field,value in zip(fields,values)) if fields else '')
     def write(self,updates):
         current=EventCommands(self.rom,self.index)
-        if current.pointer!=self.pointer or current.snapshot!=self.snapshot or current.hide_snapshot!=self.hide_snapshot:
+        if current.pointer!=self.pointer or current.snapshot!=self.snapshot or current.hide_snapshot!=self.hide_snapshot or current.check_item_snapshot!=self.check_item_snapshot:
             raise ValueError('Event bytes changed while this editor was open. Reload before writing.')
         if any(type(i) is int and 0<=i<len(self.commands) and (self.commands[i]['opcode'] in (0x23,0x28) or schema(self.commands[i]) in ('deploy_group','register_group_sprites','deploy_group_child')) for i in updates) and current.group_snapshot!=self.group_snapshot:
             raise ValueError('Army deployment data changed. Reload before editing group loads.')
@@ -472,6 +502,8 @@ class EventCommands:
                     raise ValueError('Choose an original character present in the selected Army group.')
             for field_index,((label,offset,size,low,high),value,old) in enumerate(zip(fields,values,self.values(index))):
                 if type(value) is not int or (not low<=value<=high and value!=old):raise ValueError(f'{label} must be {low}–{high}.')
+                if schema(command)=='asm_check_item' and value!=old and value not in (undeploy_options(self.rom) if field_index==0 else check_item_options(self.rom)):
+                    raise ValueError('Choose a listed character and item type.')
                 if schema(command)=='asm_hide_unit' and value!=old and value not in undeploy_options(self.rom):
                     raise ValueError('Choose a named character to hide.')
                 if schema(command)=='location_takeover' and field_index==1 and value!=old and value not in castle_context(self.rom,self.entry['chapter'])[0]:
@@ -534,7 +566,7 @@ class EventCommands:
                 if value!=old and audio_kind(command) and value not in audio_options(command):
                     raise ValueError(f'{label}: choose an ID from the audio catalogue. Existing unknown values may be kept unchanged.')
                 if value!=old:
-                    address=(HIDE_UNIT_ADDRESS if schema(command)=='asm_hide_unit' else self.profile['start']+command['offset'])+offset+self.rom.header
+                    address=(CHECK_ITEM_ADDRESS if schema(command)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(command)=='asm_hide_unit' else self.profile['start']+command['offset'])+offset+self.rom.header
                     mask,shift=field_bits(command,field_index)
                     previous=int.from_bytes(edits.get(address,self.rom.data[address:address+size]),'little')
                     edits[address]=((previous & ~mask) | ((value << shift) & mask)).to_bytes(size,'little')

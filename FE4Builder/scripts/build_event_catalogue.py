@@ -3,7 +3,7 @@ import argparse,hashlib,json,re,sys
 from pathlib import Path
 B=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(B/'src'))
-from event_commands import FIELDS,schema,HIDE_UNIT_ADDRESS
+from event_commands import FIELDS,schema,HIDE_UNIT_ADDRESS,CHECK_ITEM_ADDRESS
 from portraits import pc_address
 
 def definitions(path):
@@ -58,6 +58,12 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='restore_player_phase_music',name='Restore Phase Music on Player Phase')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x91b08e:
         command.update(routine='active_unit_coordinates',name='Copy Active Unit Coordinates to Event Unit Slot 1')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57):
+        command.update(routine='warp_away_slot1',name='Warp Away Unit at Slot 1')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8e9b2a:
+        command.update(routine='event_dance',name='Play Event Dance Animation')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x908cb3:
+        command.update(routine='check_item',name='Check Character Has Item')
     if op in RENAMED:command['legacy_name']=name
     command['editable']=schema(command) in FIELDS and op!=0x4d
     return command
@@ -123,6 +129,12 @@ def build(rom,source):
                         command.update(routine='restore_player_phase_music',name='Restore Phase Music on Player Phase')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x91b08e:
                         command.update(routine='active_unit_coordinates',name='Copy Active Unit Coordinates to Event Unit Slot 1')
+                    if int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57):
+                        command.update(routine='warp_away_slot1',name='Warp Away Unit at Slot 1')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x8e9b2a:
+                        command.update(routine='event_dance',name='Play Event Dance Animation')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x908cb3:
+                        command.update(routine='check_item',name='Check Character Has Item')
                 command['editable']=schema(command) in FIELDS and command['opcode']!=0x4d
             row=cached;row['source']=event['source'];entries.append(row);continue
         start=event['start']
@@ -144,7 +156,7 @@ def build(rom,source):
         start=e['profile']['start']
         for c in e['commands']:
             if c['editable']:
-                absolute.update(((HIDE_UNIT_ADDRESS if schema(c)=='asm_hide_unit' else start+c['offset'])+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
+                absolute.update(((CHECK_ITEM_ADDRESS if schema(c)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(c)=='asm_hide_unit' else start+c['offset'])+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
             if c['opcode'] in (0x27,0x3f):absolute.add((start+c['offset']+(7 if c['opcode']==0x27 else 1),3))
     base={(p['start'],p['length']):p for p in companions}
     profiles=[]
