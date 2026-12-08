@@ -109,6 +109,107 @@ HIDE_UNIT_ADDRESS = 0x3182d1
 HIDE_UNIT_SIGNATURE = bytes.fromhex('a9000022b48484226b9684aa22bccb846b')
 FIELDS['asm_hide_unit'] = [('Character to hide',1,2,1,696)]
 
+WARP_IN_COLORS = {0:'Blue (player)',1:'Red (enemy)',2:'Green (neutral)',3:'Yellow (other)'}
+
+BELHALLA_ADDRESS = 0x1ef60f
+BELHALLA_SIZE = 0x6f1
+BELHALLA_HASH = '4e712a7a6253d1be227ecbf64f5765f7620306a261040058ef3baebecac36683'
+BELHALLA_TILE_TABLES = ((0x1efb07,9),(0x1efb1b,6),(0x1efb29,6),(0x1efb37,6),(0x1efb45,7))
+FIELDS['asm_belhalla_meteors'] = []
+for caster in range(5):
+    FIELDS['asm_belhalla_meteors'].extend([
+        (f'Caster {caster+1} X',0x1ef811-BELHALLA_ADDRESS+caster*2,1,0,63),
+        (f'Caster {caster+1} Y',0x1ef812-BELHALLA_ADDRESS+caster*2,1,0,63),
+        (f'Caster {caster+1} direction',0x1ef81d-BELHALLA_ADDRESS+caster,1,0,4)])
+for wave,(address,count) in enumerate(BELHALLA_TILE_TABLES,1):
+    FIELDS['asm_belhalla_meteors'].extend([
+        (f'Wave {wave} centre X',0x1ef765-BELHALLA_ADDRESS+(wave-1)*2,1,0,63),
+        (f'Wave {wave} centre Y',0x1ef766-BELHALLA_ADDRESS+(wave-1)*2,1,0,63)])
+    for tile in range(count):
+        FIELDS['asm_belhalla_meteors'].extend([
+            (f'Wave {wave} tile {tile+1} X',address-BELHALLA_ADDRESS+tile*2,1,0,63),
+            (f'Wave {wave} tile {tile+1} Y',address-BELHALLA_ADDRESS+tile*2+1,1,0,63)])
+BELHALLA_DIRECTIONS = {0:'Direction code 0',4:'Direction code 4'}
+
+def belhalla_snapshot(rom):
+    import hashlib
+    wrapper=bytes(rom.data[0x1dc735+rom.header:0x1dc73e+rom.header])
+    if wrapper!=bytes.fromhex('220ff69e227894826b'):
+        raise ValueError('Belhalla sequence wrapper differs from the verified code.')
+    raw=bytes(rom.data[BELHALLA_ADDRESS+rom.header:BELHALLA_ADDRESS+rom.header+BELHALLA_SIZE])
+    masked=bytearray(raw)
+    for _,offset,size,_,_ in FIELDS['asm_belhalla_meteors']:
+        masked[offset:offset+size]=bytes(size)
+    if hashlib.sha256(masked).hexdigest()!=BELHALLA_HASH:
+        raise ValueError('Belhalla sequence code, table pointers or terminators changed.')
+    return wrapper,raw
+
+FATHER_MATCH_ADDRESS = 0xfbf19
+FATHER_MATCH_SIGNATURE = bytes.fromhex('af6f050048da5aa9350022b48484b010223da484c90800d007a9190022f79e847afa688f6f05006b')
+FIELDS['asm_father_match'] = [('Character to check',8,2,1,696),('Required father',21,2,1,254),
+                              ('Talk target',26,2,1,254)]
+
+TRAINING_CHECK_ADDRESS = 0x32932b
+TRAINING_CHECK_SIGNATURE = bytes.fromhex('8b084babda5aaf6f050048a91b0022b48484b046af6f05008f22170022239e84c90b00b03522ebf284c90000f02ca9210022b48484b023af6f05008f24170022239e84c90b00b01222ebf284c90000f009a901008f2e17008007a900008f2e1700688f6f05007afa28ab6b')
+FIELDS['asm_training_check'] = [('First character',12,2,1,696),('First level limit (exclusive)',33,2,1,31),
+                                ('Second character',47,2,1,696),('Second level limit (exclusive)',68,2,1,31)]
+
+DAUGHTER_TALK_ADDRESS = 0x328f0f
+DAUGHTER_TALK_SIGNATURE = bytes.fromhex('ad6f0548da5aa20000bf498fb2f02422b48484b009223da484c90500f004e8e880e7a9220022b48484b008bf498fb222f79e847afa688d6f056b3f003b003a000000')
+FIELDS['asm_parent_talk'] = [('Father to check',26,2,1,254),('Talk initiator',35,2,1,696),
+                             ('First candidate',58,2,1,254),('Second candidate',60,2,1,254),('Third candidate',62,2,1,254)]
+
+WARP_IN_ADDRESS = 0x1d8930
+WARP_IN_SIGNATURE = bytes.fromhex('a901008f62457fa93e008faf4e7ea900008fbd4e7ea926008fab4e7ea935008fad4e7e2253f39e6b')
+FIELDS['asm_warp_in'] = [('Sprite class',8,2,0,71),('Map X',22,2,0,63),('Map Y',29,2,0,63),('Sprite color',1,2,0,3)]
+
+def warp_in_classes(rom):
+    from rom import Field,class_modules
+    names=rom.field_options(Field('Class',0,1,{},reference='FE4 Classes.txt'))
+    module=class_modules()[0]
+    return {i:names.get(i,module.names[i] if i<len(module.names) else f'Class {i}') for i in range(module.count)}
+
+APPEARANCE_ADDRESS = 0xfbbfc
+APPEARANCE_CHARACTER_ADDRESSES = (0xfbc0a,0xfbc12)
+APPEARANCE_CODE = (
+    (0xfbb91,bytes.fromhex('a2010022fcbb8f6b')),
+    (0xfbb99,bytes.fromhex('2211bc8f6b')),
+    (0xfbbfc,bytes.fromhex('afad4e7eeb0fab4e7e8f740500a9c601227ac8846b')),
+    (0xfbc11,bytes.fromhex('a9c60122b48484226b9684aa2283cb84af074c7f0908008f074c7f6b')),
+)
+FIELDS['asm_appearance'] = [('Character appearing',14,2,1,696)]
+
+def appearance_snapshot(rom):
+    result=[]
+    characters=[]
+    for address,signature in APPEARANCE_CODE:
+        raw=bytes(rom.data[address+rom.header:address+rom.header+len(signature)])
+        normalized=bytearray(raw)
+        for operand in APPEARANCE_CHARACTER_ADDRESSES:
+            if address<=operand<address+len(signature):
+                offset=operand-address
+                characters.append(int.from_bytes(raw[offset:offset+2],'little'))
+                normalized[offset:offset+2]=signature[offset:offset+2]
+        if bytes(normalized)!=signature:
+            raise ValueError('Appearance routine code differs from the verified layout.')
+        result.append(raw)
+    if len(set(characters))!=1:
+        raise ValueError('Appearance placement and reveal characters disagree.')
+    return tuple(result),characters[0]
+
+ALIVE_RANGE_ADDRESS = 0x1dc9f9
+ALIVE_RANGE_SIGNATURE = bytes.fromhex('a902008d7405a900002267bf84ad6f05f00922e59584890002f011ad74051ac91900d0dfa900008f2e17006ba901008f2e17006b')
+FIELDS['asm_alive_range'] = [('Faction slot',7,2,0,6),('First generation ID',1,2,1,24),('Last generation ID',32,2,1,24)]
+GENERATION_NAMES = ('Sigurd','Naoise','Alec','Arden','Finn','Quan','Midir','Lewyn','Chulainn','Azelle','Jamke','Claud','Beowulf','Lex','Dew','Deirdre','Ethlyn','Lachesis','Ayra','Erinys','Tailtiu','Silvia','Edain','Brigid')
+
+STORED_MUSIC_ADDRESS = 0x1dc421
+STORED_MUSIC_SIGNATURE = bytes.fromhex('a928008fab0d006b')
+FIELDS['asm_stored_music'] = [('Music track',1,2,0,255)]
+
+STAT_POSITION_ADDRESS = 0x1d915b
+STAT_POSITION_SIGNATURE = bytes.fromhex('a908008fb74e7ea928008fb94e7e22a9bd916b')
+FIELDS['asm_stat_position'] = [('Map X',1,2,0,63),('Map Y',8,2,0,63)]
+
 CHECK_ITEM_ADDRESS = 0x108cb3
 CHECK_ITEM_SIGNATURE = bytes.fromhex('8b084babda5aaf6f050048a50048a90e0022b48484b01c6400e600a500228bf384b010c92800f00280efa901008f2e17008007a900008f2e1700688500688f6f05007afa28ab6b')
 FIELDS['asm_check_item'] = [('Character',15,2,1,696),('Required item type',36,2,0,255)]
@@ -123,13 +224,28 @@ def schema(command):
     if command.get('routine')=='active_unit_coordinates':return 'asm_active_unit_coordinates'
     if command.get('routine')=='warp_away_slot1':return 'asm_warp_away_slot1'
     if command.get('routine')=='event_dance':return 'asm_event_dance'
+    if command.get('routine')=='stat_position':return 'asm_stat_position'
     if command.get('routine')=='check_item':return 'asm_check_item'
+    if command.get('routine')=='holy_weapon_shine':return 'asm_holy_weapon_shine'
+    if command.get('routine')=='stored_music':return 'asm_stored_music'
+    if command.get('routine')=='alive_range':return 'asm_alive_range'
+    if command.get('routine')=='castle_seizure_notice':return 'asm_castle_seizure_notice'
+    if command.get('routine') in ('place_appearance','reveal_appearance'):return 'asm_appearance'
+    if command.get('routine')=='warp_in':return 'asm_warp_in'
+    if command.get('routine')=='parent_talk':return 'asm_parent_talk'
+    if command.get('routine')=='training_check':return 'asm_training_check'
+    if command.get('routine')=='item_obtained_popup':return 'asm_item_obtained_popup'
+    if command.get('routine')=='inventory_overflow':return 'asm_inventory_overflow'
+    if command.get('routine')=='belhalla_meteors':return 'asm_belhalla_meteors'
+    if command.get('routine')=='father_match':return 'asm_father_match'
     if command.get('routine')=='stat_gains':return 'asm_stat_gains'
     if command.get('routine')=='hide_unit':return 'asm_hide_unit'
     if command['opcode']==0x4a:return {0x34:'remove_chapter_struct',0x6d:'add_castle_money',0x78:'save_chapter_turncount',0x49:'character_sprite',0x4a:'register_group_sprites',0x4b:'load_faction_group',0x4c:'set_faction_group',0x4d:'set_faction_hostility',0x4f:'deploy_group_child',0x50:'set_unit_position',0x76:'replace_unit',0x70:'add_unit_stat',0x53:'change_unit_faction',0x54:'add_unit_money',0x55:'subtract_unit_money',0x57:'give_item',0x58:'give_item_equip',0x5a:'send_inventory_supply',0x5b:'give_item_forced',0x60:'modify_love_points',0x36:'set_permanent_flag',0x61:'set_unit_castle',0x62:'location_takeover',0x63:'delete_faction_ai',0x64:'revive_faction_ai',0x69:'talk_unmarried',0x6a:'child_talk_target',0x6f:'open_village',0x71:'remove_area_restriction',0x65:'remove_unit',0x66:'undeploy_unit',0x4e:'deploy_group',0x5c:'update_locations_map_changes',0x68:'talk_target'}.get(command.get('condition'),command['opcode'])
     return command['opcode']
 
-def audio_kind(command):return {0x0e:'music',0x11:'byte',0x12:'word'}.get(command['opcode'])
+def audio_kind(command):
+    if schema(command)=='asm_stored_music':return 'music'
+    return {0x0e:'music',0x11:'byte',0x12:'word'}.get(command['opcode'])
 
 def audio_options(command):
     from audio_preview import catalogue as audio_catalogue
@@ -162,6 +278,32 @@ HELP={'give_item':'Give the recipient a persistent Player Item ID (PID), not a g
 
 
 HELP.update({
+    'asm_father_match':'If the selected loaded character’s recorded father matches Required father, set that character’s directional talk target to Talk target. If the character is missing or the father differs, keep the existing target. The target is written by ID without checking that it is loaded. Originally Ced checks for father Lewyn and receives Seliph as his target in Chapter 8. Father uses the first-generation character identity. Configure conversation triggers and dialogue separately. These controls edit the shared native routine. Native routine 8F/BF19.',
+
+    'asm_belhalla_meteors':'Play the Chapter 5 Belhalla mage casting and five-wave meteor sequence. Casters are looked up by their map coordinates. WARNING: a missing caster may leave the sequence waiting indefinitely; ensure a suitable loaded, deployed unit occupies every caster tile when this runs. Direction codes 0 and 4 are the two values used by the reference scene. Each wave has a centre for the effect and a fixed list of affected tiles used for the temporary graying/flash presentation. Keep the caster and target deployments aligned with these coordinates. Edits affect shared tables and preserve the five casters, five waves, list lengths and timing. Some shared animation gameplay side effects remain unverified. Native wrapper 9D/C735.',
+
+    'asm_inventory_overflow':'Open the supply-selection interface for the unit recorded by an earlier item grant as having inventory overflow. Prepare that unit’s eighth item, start the interface, and clear the pending overflow marker. If no overflow is pending, return immediately. The earlier grant supplies the unit and item context. Chapter 2 calls this after the Knight Ring obtained popup. This call has no additional editable parameters. Native routine 81/B259.',
+
+    'asm_item_obtained_popup':'Show the item-obtained popup for a pending item reward. Read the stored Player Item ID, resolve its item name, open the popup, then mark the pending notification as handled. The item and recipient come from the earlier reward command. Chapter 2 uses this after giving Lachesis the Knight Ring. Inventory overflow handling is a separate routine. This call has no additional editable parameters. Native routine 81/B223.',
+
+    'asm_training_check':'Check whether both selected characters are loaded, each is below its exclusive level limit, and each has a nonzero equipped-weapon bitfield. Limit 11 accepts levels 1–10. Return True for success or False for a following conditional jump. Each successful lookup stores the character’s unit reference in Event Slot 1 or 2; slot coordinates stay as they were. A failed check can leave partial slot updates. Originally checks Dalvin and Tristan before their Chapter 7 training scene. Keep the separate animations, dialogue and stat rewards aligned when changing characters. These settings edit the shared routine. Native routine B2/932B.',
+
+    'asm_parent_talk':'Set the initiator’s talk target to the first loaded candidate whose recorded father matches Father to check. Candidates are checked in the displayed priority order. If none matches or the initiator is missing, keep the existing talk target. Originally adult Finn checks Nanna, Lana and Larcei for father Finn after Dahna is seized. Father IDs use the first-generation character identity, which can differ from the adult initiator. Configure dialogue and conversation triggers separately. These settings edit a shared routine. Native routine B2/8F0F.',
+
+    'asm_warp_in':'Play a cutscene warp-in appearance with the selected sprite class at map tile X/Y. Used for Manfroy after Madino is seized, originally Dark Bishop at (38, 53). The wrapper prepares animation graphics and position; subsequent movement is a separate command. Update that movement’s starting coordinates when relocating this effect. Sprite color uses allegiance palette values 0 Blue (player), 1 Red (enemy), 2 Green (neutral), 3 Yellow (other). This affects the appearance sprite’s palette. These fields edit the shared native routine. Native routine 9D/8930.',
+
+    'asm_appearance':'Choose the character used by the paired Chapter 8 appearance placement and reveal helpers. This edits both shared character IDs together and affects both Ishtar events. Placement uses coordinates prepared by the preceding appearance effect; reveal unhides the living character and signals the effect to continue. Keep the earlier Register Character Map Sprite and later Fill Event Unit Slot / Remove Unit commands aligned with this choice. The animation synchronization flag stays fixed. Replacements need in-game testing. Native wrappers 8F/BB91 and 8F/BB99.',
+
+    'asm_castle_seizure_notice':'Show the pending castle-seizure notification using the location ID stored by the preceding gameplay action. The routine checks that a matching result is pending and that notification suppression is clear, opens a notice using the castle name, then marks that pending notice as handled. There is no hardcoded castle or additional editable parameter. The exact on-screen wording remains unverified. Native routine 81/B1ED.',
+
+    'asm_alive_range':'Check whether any loaded unit in the selected faction has a generation ID within the inclusive first-to-last range and is not marked dead. Set the event test result for a following conditional jump. Generation IDs are roster positions, separate from character record IDs; names here refer to the first generation. Both Chapter 5 ending calls share these settings. Defaults are player slot 0 and IDs 2–24 (Naoise through Brigid), excluding Sigurd. Native routine 9D/C9F9.',
+
+    'asm_stored_music':'Set the stored phase-music track used by a later Restore Phase Music command. This routine writes the stored track without immediately requesting playback. The selector edits the shared native routine used by two Chapter 5 events, originally Army of Thracia. Both callers use the selected song. Native routine 9D/C421.',
+
+    'asm_holy_weapon_shine':'Play the holy-weapon shine presentation for the unit referenced by Event Unit Slot 1. Fill Slot 1 with a loaded, deployed character first. The routine clears the temporary battle-result workspace and prepares the unit’s class, position and weapon information before starting the effect and halting the event while it runs. Grant the weapon separately, as the reference events do with Give Unit PID and Equip. This call has no additional editable parameters. Native routine B0/CFDE.',
+
+    'asm_stat_position':'Show the stat gains prepared by earlier commands at the selected map tile coordinates. Clear Battle Data and Add Unit Stat prepare the result. This edits the fixed coordinates inside the shared routine used by the Chapter 3 Defense village, originally X 8 and Y 40. Every caller uses the edited position. The current catalogue has one caller. The reward amount is controlled separately by Add Unit Stat. Native routine 9D/915B.',
+
     'asm_check_item':'Check the selected loaded character’s inventory for the required item type. Set the event test result to True when found or False when the character is missing or the search finishes without a match. A following conditional jump uses that result. Item type matches any instance of that type. These controls edit the shared routine originally checking Lex for an Iron Axe, affecting every caller. The current catalogue has one caller. Native routine 90/8CB3.',
 
     'asm_event_dance':'Play the event dance presentation using the currently selected unit’s deployment, class and position. Silvia’s Chapter 4 village event prepares her with Fill Event Unit Slot 1 before this sequence. Preserve the selected-unit context when using this call. The wrapper starts the animation and halts event processing while it runs. Complete animation side effects remain under investigation. This call has no additional editable parameters. Native routine 8E/9B2A.',
@@ -311,6 +453,74 @@ class EventCommands:
         if len(self.pointer)!=3 or pc_address(int.from_bytes(self.pointer,'little'))!=self.profile['start']:
             raise ValueError('This event has moved. Editing requires its verified original location.')
         self.snapshot=checked(rom,self.profile);self.commands=self.entry['commands']
+        self.father_match_snapshot=None
+        if any(schema(c)=='asm_father_match' for c in self.commands):
+            start=FATHER_MATCH_ADDRESS+rom.header
+            self.father_match_snapshot=bytes(rom.data[start:start+len(FATHER_MATCH_SIGNATURE)])
+            normalized=bytearray(self.father_match_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_father_match']:
+                normalized[offset:offset+size]=FATHER_MATCH_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=FATHER_MATCH_SIGNATURE:
+                raise ValueError('Father-match talk routine differs from the verified code.')
+        self.belhalla_state=None
+        if any(schema(c)=='asm_belhalla_meteors' for c in self.commands):
+            self.belhalla_state=belhalla_snapshot(rom)
+        self.training_check_snapshot=None
+        if any(schema(c)=='asm_training_check' for c in self.commands):
+            start=TRAINING_CHECK_ADDRESS+rom.header
+            self.training_check_snapshot=bytes(rom.data[start:start+len(TRAINING_CHECK_SIGNATURE)])
+            normalized=bytearray(self.training_check_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_training_check']:
+                normalized[offset:offset+size]=TRAINING_CHECK_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=TRAINING_CHECK_SIGNATURE:
+                raise ValueError('Training eligibility routine differs from the verified code.')
+        self.parent_talk_snapshot=None
+        if any(schema(c)=='asm_parent_talk' for c in self.commands):
+            start=DAUGHTER_TALK_ADDRESS+rom.header
+            self.parent_talk_snapshot=bytes(rom.data[start:start+len(DAUGHTER_TALK_SIGNATURE)])
+            normalized=bytearray(self.parent_talk_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_parent_talk']:
+                normalized[offset:offset+size]=DAUGHTER_TALK_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=DAUGHTER_TALK_SIGNATURE:
+                raise ValueError('Parent-based talk routine differs from the verified code.')
+        self.warp_in_snapshot=None
+        if any(schema(c)=='asm_warp_in' for c in self.commands):
+            start=WARP_IN_ADDRESS+rom.header
+            self.warp_in_snapshot=bytes(rom.data[start:start+len(WARP_IN_SIGNATURE)])
+            normalized=bytearray(self.warp_in_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_warp_in']:
+                normalized[offset:offset+size]=WARP_IN_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=WARP_IN_SIGNATURE:
+                raise ValueError('Warp-in appearance routine differs from the verified code.')
+        self.appearance_state=None
+        self.appearance_character=None
+        if any(schema(c)=='asm_appearance' for c in self.commands):
+            self.appearance_state,self.appearance_character=appearance_snapshot(rom)
+        self.alive_range_snapshot=None
+        if any(schema(c)=='asm_alive_range' for c in self.commands):
+            start=ALIVE_RANGE_ADDRESS+rom.header
+            self.alive_range_snapshot=bytes(rom.data[start:start+len(ALIVE_RANGE_SIGNATURE)])
+            normalized=bytearray(self.alive_range_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_alive_range']:
+                normalized[offset:offset+size]=ALIVE_RANGE_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=ALIVE_RANGE_SIGNATURE:
+                raise ValueError('Alive-range routine differs from the verified code.')
+        self.stored_music_snapshot=None
+        if any(schema(c)=='asm_stored_music' for c in self.commands):
+            start=STORED_MUSIC_ADDRESS+rom.header
+            self.stored_music_snapshot=bytes(rom.data[start:start+len(STORED_MUSIC_SIGNATURE)])
+            normalized=self.stored_music_snapshot[:1]+STORED_MUSIC_SIGNATURE[1:3]+self.stored_music_snapshot[3:]
+            if normalized!=STORED_MUSIC_SIGNATURE:
+                raise ValueError('Stored phase-music routine differs from the verified code.')
+        self.stat_position_snapshot=None
+        if any(schema(c)=='asm_stat_position' for c in self.commands):
+            start=STAT_POSITION_ADDRESS+rom.header
+            self.stat_position_snapshot=bytes(rom.data[start:start+len(STAT_POSITION_SIGNATURE)])
+            normalized=bytearray(self.stat_position_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_stat_position']:
+                normalized[offset:offset+size]=STAT_POSITION_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=STAT_POSITION_SIGNATURE:
+                raise ValueError('Fixed stat-gain display routine differs from the verified code.')
         self.check_item_snapshot=None
         if any(schema(c)=='asm_check_item' for c in self.commands):
             start=CHECK_ITEM_ADDRESS+rom.header
@@ -337,6 +547,26 @@ class EventCommands:
         return self._dialogues
     def values(self,index):
         command=self.commands[index];at=command['offset']
+        if schema(command)=='asm_father_match':
+            return [int.from_bytes(self.father_match_snapshot[o:o+size],'little') for _,o,size,_,_ in FIELDS['asm_father_match']]
+        if schema(command)=='asm_belhalla_meteors':
+            return [int.from_bytes(self.belhalla_state[1][o:o+size],'little') for _,o,size,_,_ in FIELDS['asm_belhalla_meteors']]
+        if schema(command)=='asm_training_check':
+            return [int.from_bytes(self.training_check_snapshot[o:o+size],'little') for _,o,size,_,_ in FIELDS['asm_training_check']]
+        if schema(command)=='asm_parent_talk':
+            return [int.from_bytes(self.parent_talk_snapshot[o:o+size],'little') for _,o,size,_,_ in FIELDS['asm_parent_talk']]
+        if schema(command)=='asm_warp_in':
+            return [int.from_bytes(self.warp_in_snapshot[o:o+size],'little') for _,o,size,_,_ in FIELDS['asm_warp_in']]
+        if schema(command)=='asm_appearance':
+            return [self.appearance_character]
+        if schema(command)=='asm_alive_range':
+            values=[int.from_bytes(self.alive_range_snapshot[o:o+size],'little') for _,o,size,_,_ in FIELDS['asm_alive_range']]
+            values[2]-=1
+            return values
+        if schema(command)=='asm_stored_music':
+            return [int.from_bytes(self.stored_music_snapshot[1:3],'little')]
+        if schema(command)=='asm_stat_position':
+            return [int.from_bytes(self.stat_position_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_stat_position']]
         if schema(command)=='asm_check_item':
             return [int.from_bytes(self.check_item_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_check_item']]
         if schema(command)=='asm_hide_unit':
@@ -402,6 +632,28 @@ class EventCommands:
             return name+' - '+give_recipients(self.rom).get(values[0],f'Unknown recipient ${values[0]:04X}')+' / '+player_item_options(self.rom).get(values[1],f'Unknown PID ${values[1]:02X}')+f' [PID ${values[1]:02X}]'
         if schema(command)=='set_permanent_flag':
             return 'Set Permanent Flag - '+permanent_flag_options().get(values[0],f'Unknown flag ${values[0]:02X}')
+        if schema(command)=='asm_father_match':
+            names=undeploy_options(self.rom)
+            character,father,target=[names.get(value,str(value)) for value in values]
+            return f'Set Talk Target if Father Matches · {character} → {target} · Father {father}'
+        if schema(command)=='asm_belhalla_meteors':
+            return 'Play Belhalla Mage Attack Sequence · 5 casters / 5 meteor waves'
+        if schema(command)=='asm_training_check':
+            names=undeploy_options(self.rom)
+            return f'Check Two Units Ready for Training · {names.get(values[0],str(values[0]))} < Lv {values[1]} / {names.get(values[2],str(values[2]))} < Lv {values[3]}'
+        if schema(command)=='asm_parent_talk':
+            names=undeploy_options(self.rom)
+            labels=[names.get(value,str(value)) for value in values]
+            return f'Set Talk Target by Father · {labels[1]} · Father {labels[0]} · '+', '.join(labels[2:])
+        if schema(command)=='asm_warp_in':
+            return f'Play Cutscene Warp-In Appearance · {warp_in_classes(self.rom).get(values[0],str(values[0]))} · ({values[1]}, {values[2]})'
+        if schema(command)=='asm_appearance':
+            action='Place' if command['routine']=='place_appearance' else 'Reveal'
+            return action+' Scripted Appearance · '+undeploy_options(self.rom).get(values[0],str(values[0]))
+        if schema(command)=='asm_alive_range':
+            return f'Check Any Unit Alive in Generation Range · Faction {values[0]} · IDs {values[1]}–{values[2]}'
+        if schema(command)=='asm_stat_position':
+            return f'Show Event Stat Gains at Fixed Coordinates · ({values[0]}, {values[1]})'
         if schema(command)=='asm_check_item':
             return 'Check if '+undeploy_options(self.rom).get(values[0],str(values[0]))+' has '+check_item_options(self.rom).get(values[1],str(values[1]))
         if schema(command)=='asm_hide_unit':
@@ -463,7 +715,7 @@ class EventCommands:
         return command['name'].replace('_',' ').title()+(' · '+', '.join(f'{field[0]}: {value}' for field,value in zip(fields,values)) if fields else '')
     def write(self,updates):
         current=EventCommands(self.rom,self.index)
-        if current.pointer!=self.pointer or current.snapshot!=self.snapshot or current.hide_snapshot!=self.hide_snapshot or current.check_item_snapshot!=self.check_item_snapshot:
+        if current.pointer!=self.pointer or current.snapshot!=self.snapshot or current.hide_snapshot!=self.hide_snapshot or current.check_item_snapshot!=self.check_item_snapshot or current.stat_position_snapshot!=self.stat_position_snapshot or current.stored_music_snapshot!=self.stored_music_snapshot or current.alive_range_snapshot!=self.alive_range_snapshot or current.appearance_state!=self.appearance_state or current.warp_in_snapshot!=self.warp_in_snapshot or current.parent_talk_snapshot!=self.parent_talk_snapshot or current.training_check_snapshot!=self.training_check_snapshot or current.belhalla_state!=self.belhalla_state or current.father_match_snapshot!=self.father_match_snapshot:
             raise ValueError('Event bytes changed while this editor was open. Reload before writing.')
         if any(type(i) is int and 0<=i<len(self.commands) and (self.commands[i]['opcode'] in (0x23,0x28) or schema(self.commands[i]) in ('deploy_group','register_group_sprites','deploy_group_child')) for i in updates) and current.group_snapshot!=self.group_snapshot:
             raise ValueError('Army deployment data changed. Reload before editing group loads.')
@@ -472,6 +724,13 @@ class EventCommands:
         if any(type(i) is int and 0<=i<len(self.commands) and schema(self.commands[i]) in ('set_unit_castle','set_unit_position','location_takeover') for i in updates) and current.castle_snapshot!=self.castle_snapshot:
             raise ValueError('Castle data changed while this editor was open. Reload before writing.')
         edits={};details=[]
+        appearance_changes={values[0] for index,values in updates.items()
+                            if type(index) is int and 0<=index<len(self.commands)
+                            and schema(self.commands[index])=='asm_appearance'
+                            and len(values)==1 and type(values[0]) is int
+                            and values[0]!=self.appearance_character}
+        if len(appearance_changes)>1:
+            raise ValueError('The shared appearance helpers must use the same character.')
         for index,values in updates.items():
             if type(index) is not int or not 0<=index<len(self.commands):raise ValueError('Unknown command selection.')
             command=self.commands[index];fields=FIELDS.get(schema(command))
@@ -500,8 +759,22 @@ class EventCommands:
                 units=group_units(self.rom,values[0])
                 if values[2] not in {unit['character'] for unit in units.values() if unit['character']}:
                     raise ValueError('Choose an original character present in the selected Army group.')
+            if schema(command)=='asm_alive_range' and all(type(v) is int for v in values) and values[1]>values[2]:
+                raise ValueError('First generation ID must not exceed the last generation ID.')
             for field_index,((label,offset,size,low,high),value,old) in enumerate(zip(fields,values,self.values(index))):
                 if type(value) is not int or (not low<=value<=high and value!=old):raise ValueError(f'{label} must be {low}–{high}.')
+                if schema(command)=='asm_belhalla_meteors' and label.endswith('direction') and value!=old and value not in BELHALLA_DIRECTIONS:
+                    raise ValueError('Choose direction code 0 or 4.')
+                if schema(command)=='asm_father_match' and value!=old and value not in undeploy_options(self.rom):
+                    raise ValueError('Choose a listed character.')
+                if schema(command)=='asm_training_check' and field_index in (0,2) and value!=old and value not in undeploy_options(self.rom):
+                    raise ValueError('Choose a listed training character.')
+                if schema(command)=='asm_parent_talk' and value!=old and value not in undeploy_options(self.rom):
+                    raise ValueError('Choose a listed character.')
+                if schema(command)=='asm_warp_in' and field_index==0 and value!=old and value not in warp_in_classes(self.rom):
+                    raise ValueError('Choose a listed sprite class.')
+                if schema(command)=='asm_appearance' and value!=old and value not in undeploy_options(self.rom):
+                    raise ValueError('Choose a named character for the appearance.')
                 if schema(command)=='asm_check_item' and value!=old and value not in (undeploy_options(self.rom) if field_index==0 else check_item_options(self.rom)):
                     raise ValueError('Choose a listed character and item type.')
                 if schema(command)=='asm_hide_unit' and value!=old and value not in undeploy_options(self.rom):
@@ -566,10 +839,16 @@ class EventCommands:
                 if value!=old and audio_kind(command) and value not in audio_options(command):
                     raise ValueError(f'{label}: choose an ID from the audio catalogue. Existing unknown values may be kept unchanged.')
                 if value!=old:
-                    address=(CHECK_ITEM_ADDRESS if schema(command)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(command)=='asm_hide_unit' else self.profile['start']+command['offset'])+offset+self.rom.header
+                    if schema(command)=='asm_appearance':
+                        for operand in APPEARANCE_CHARACTER_ADDRESSES:
+                            edits[operand+self.rom.header]=value.to_bytes(2,'little')
+                        details.append(f'Appearance character {old} → {value} in placement and reveal helpers')
+                        continue
+                    address=(FATHER_MATCH_ADDRESS if schema(command)=='asm_father_match' else BELHALLA_ADDRESS if schema(command)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(command)=='asm_training_check' else DAUGHTER_TALK_ADDRESS if schema(command)=='asm_parent_talk' else WARP_IN_ADDRESS if schema(command)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(command)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(command)=='asm_stored_music' else STAT_POSITION_ADDRESS if schema(command)=='asm_stat_position' else CHECK_ITEM_ADDRESS if schema(command)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(command)=='asm_hide_unit' else self.profile['start']+command['offset'])+offset+self.rom.header
+                    encoded_value=value+1 if schema(command)=='asm_alive_range' and field_index==2 else value
                     mask,shift=field_bits(command,field_index)
                     previous=int.from_bytes(edits.get(address,self.rom.data[address:address+size]),'little')
-                    edits[address]=((previous & ~mask) | ((value << shift) & mask)).to_bytes(size,'little')
+                    edits[address]=((previous & ~mask) | ((encoded_value << shift) & mask)).to_bytes(size,'little')
                     details.append(f'Command {index+1}: {label} {old} → {value}')
         # Validate the entire draft before touching memory; only write the selected operands.
         for address,data in edits.items():self.rom.data[address:address+len(data)]=data

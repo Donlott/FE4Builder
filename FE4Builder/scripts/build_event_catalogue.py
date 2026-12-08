@@ -3,7 +3,7 @@ import argparse,hashlib,json,re,sys
 from pathlib import Path
 B=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(B/'src'))
-from event_commands import FIELDS,schema,HIDE_UNIT_ADDRESS,CHECK_ITEM_ADDRESS
+from event_commands import FIELDS,schema,HIDE_UNIT_ADDRESS,CHECK_ITEM_ADDRESS,STAT_POSITION_ADDRESS,STORED_MUSIC_ADDRESS,ALIVE_RANGE_ADDRESS,APPEARANCE_CHARACTER_ADDRESSES,WARP_IN_ADDRESS,DAUGHTER_TALK_ADDRESS,TRAINING_CHECK_ADDRESS,BELHALLA_ADDRESS,FATHER_MATCH_ADDRESS
 from portraits import pc_address
 
 def definitions(path):
@@ -64,6 +64,34 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='event_dance',name='Play Event Dance Animation')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x908cb3:
         command.update(routine='check_item',name='Check Character Has Item')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9d915b:
+        command.update(routine='stat_position',name='Show Event Stat Gains at Fixed Coordinates')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb0cfde:
+        command.update(routine='holy_weapon_shine',name='Play Holy Weapon Shine at Slot 1')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9dc421:
+        command.update(routine='stored_music',name='Set Stored Phase Music')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9dc9f9:
+        command.update(routine='alive_range',name='Check Any Unit Alive in Generation Range')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x81b1ed:
+        command.update(routine='castle_seizure_notice',name='Show Pending Castle Seizure Notification')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0x8fbb91,0x8fbb99):
+        pointer=int.from_bytes(rom[at+1:at+4],'little')
+        command.update(routine='place_appearance' if pointer==0x8fbb91 else 'reveal_appearance',
+                       name='Place Scripted Appearance' if pointer==0x8fbb91 else 'Reveal Scripted Appearance')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9d8930:
+        command.update(routine='warp_in',name='Play Cutscene Warp-In Appearance')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb28f0f:
+        command.update(routine='parent_talk',name='Set Talk Target by Father')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb2932b:
+        command.update(routine='training_check',name='Check Two Units Ready for Training')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x81b223:
+        command.update(routine='item_obtained_popup',name='Show Pending Item Obtained Popup')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x81b259:
+        command.update(routine='inventory_overflow',name='Open Supply Menu for Pending Inventory Overflow')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9dc735:
+        command.update(routine='belhalla_meteors',name='Play Belhalla Mage Attack Sequence')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8fbf19:
+        command.update(routine='father_match',name='Set Talk Target if Father Matches')
     if op in RENAMED:command['legacy_name']=name
     command['editable']=schema(command) in FIELDS and op!=0x4d
     return command
@@ -135,6 +163,34 @@ def build(rom,source):
                         command.update(routine='event_dance',name='Play Event Dance Animation')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x908cb3:
                         command.update(routine='check_item',name='Check Character Has Item')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x9d915b:
+                        command.update(routine='stat_position',name='Show Event Stat Gains at Fixed Coordinates')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb0cfde:
+                        command.update(routine='holy_weapon_shine',name='Play Holy Weapon Shine at Slot 1')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x9dc421:
+                        command.update(routine='stored_music',name='Set Stored Phase Music')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x9dc9f9:
+                        command.update(routine='alive_range',name='Check Any Unit Alive in Generation Range')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x81b1ed:
+                        command.update(routine='castle_seizure_notice',name='Show Pending Castle Seizure Notification')
+                    pointer=int.from_bytes(rom[at+1:at+4],'little')
+                    if pointer in (0x8fbb91,0x8fbb99):
+                        command.update(routine='place_appearance' if pointer==0x8fbb91 else 'reveal_appearance',
+                                       name='Place Scripted Appearance' if pointer==0x8fbb91 else 'Reveal Scripted Appearance')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x9d8930:
+                        command.update(routine='warp_in',name='Play Cutscene Warp-In Appearance')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb28f0f:
+                        command.update(routine='parent_talk',name='Set Talk Target by Father')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb2932b:
+                        command.update(routine='training_check',name='Check Two Units Ready for Training')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x81b223:
+                        command.update(routine='item_obtained_popup',name='Show Pending Item Obtained Popup')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x81b259:
+                        command.update(routine='inventory_overflow',name='Open Supply Menu for Pending Inventory Overflow')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x9dc735:
+                        command.update(routine='belhalla_meteors',name='Play Belhalla Mage Attack Sequence')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x8fbf19:
+                        command.update(routine='father_match',name='Set Talk Target if Father Matches')
                 command['editable']=schema(command) in FIELDS and command['opcode']!=0x4d
             row=cached;row['source']=event['source'];entries.append(row);continue
         start=event['start']
@@ -155,8 +211,10 @@ def build(rom,source):
     for e in entries:
         start=e['profile']['start']
         for c in e['commands']:
-            if c['editable']:
-                absolute.update(((CHECK_ITEM_ADDRESS if schema(c)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(c)=='asm_hide_unit' else start+c['offset'])+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
+            if schema(c)=='asm_appearance':
+                absolute.update((address,2) for address in APPEARANCE_CHARACTER_ADDRESSES)
+            elif c['editable']:
+                absolute.update(((FATHER_MATCH_ADDRESS if schema(c)=='asm_father_match' else BELHALLA_ADDRESS if schema(c)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(c)=='asm_training_check' else DAUGHTER_TALK_ADDRESS if schema(c)=='asm_parent_talk' else WARP_IN_ADDRESS if schema(c)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(c)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(c)=='asm_stored_music' else STAT_POSITION_ADDRESS if schema(c)=='asm_stat_position' else CHECK_ITEM_ADDRESS if schema(c)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(c)=='asm_hide_unit' else start+c['offset'])+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
             if c['opcode'] in (0x27,0x3f):absolute.add((start+c['offset']+(7 if c['opcode']==0x27 else 1),3))
     base={(p['start'],p['length']):p for p in companions}
     profiles=[]

@@ -189,13 +189,66 @@ class EventCommandWindow(tk.Toplevel):
             self.raw.set('Loaded command bytes (read-only):\n'+hex_dump(raw,self.model.profile['start']+c['offset']))
             self._parameter_reset=self.after_idle(self.reset_parameter_view);return
         if FIELDS.get(schema(c)):self.fields.pack(fill='x',before=self.help_label)
+        meteor_tabs={}
+        meteor_rows={}
+        if schema(c)=='asm_belhalla_meteors':
+            ttk.Label(self.fields,text='Missing caster warning: every caster tile must contain a deployed unit or the sequence may hang.',wraplength=620,foreground='#a12c20').grid(row=0,column=0,columnspan=2,sticky='w',pady=(0,8))
+            notebook=ttk.Notebook(self.fields)
+            notebook.grid(row=1,column=0,columnspan=2,sticky='ew')
+            for title in ('Casters','Wave 1','Wave 2','Wave 3','Wave 4','Wave 5'):
+                page=ttk.Frame(notebook,padding=8)
+                notebook.add(page,text=title)
+                meteor_tabs[title]=page
+                meteor_rows[title]=0
         for i,(label,offset,size,low,high) in enumerate(FIELDS.get(schema(c),[])):
-            ttk.Label(self.fields,text=label if (c['opcode']==0x42 and i==1) or (c['opcode']==0x0d and i<2) else label+f' ({low}–{high})').grid(row=i,column=0,sticky='w',padx=(0,12),pady=4)
+            field_parent=self.fields
+            field_row=i
+            if meteor_tabs:
+                title='Casters' if label.startswith('Caster') else ' '.join(label.split()[:2])
+                field_parent=meteor_tabs[title]
+                field_row=meteor_rows[title]
+                meteor_rows[title]+=1
+            ttk.Label(field_parent,text=label if (c['opcode']==0x42 and i==1) or (c['opcode']==0x0d and i<2) else label+f' ({low}–{high})').grid(row=field_row,column=0,sticky='w',padx=(0,12),pady=4)
             options={f'{name} (0x{value:04X})':value for value,name in self.names.items()} if schema(c)=='character_sprite' else {}
+            if schema(c)=='asm_belhalla_meteors' and label.endswith('direction'):
+                from event_commands import BELHALLA_DIRECTIONS
+                options={name:value for value,name in BELHALLA_DIRECTIONS.items()}
+                old=self.model.values(index)[i]
+                if old not in options.values():options[f'Existing direction code {old}']=old
             if schema(c)=='set_faction_hostility' and i==0:
                 options={name:value for value,name in FACTION_HOSTILITY.items()}
                 old=self.model.values(index)[i]
                 if old not in FACTION_HOSTILITY:options[f'Existing value (${old:02X})']=old
+            if schema(c)=='asm_warp_in' and i==3:
+                from event_commands import WARP_IN_COLORS
+                known=dict(WARP_IN_COLORS)
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown palette'
+                options={f'{name} [ID {value}]':value for value,name in known.items()}
+            if schema(c)=='asm_warp_in' and i==0:
+                from event_commands import warp_in_classes
+                known=warp_in_classes(self.rom)
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown class'
+                options={f'{name} [ID {value}]':value for value,name in known.items()}
+            if schema(c)=='asm_training_check' and i in (0,2):
+                from event_commands import undeploy_options
+                known=undeploy_options(self.rom)
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown character'
+                options={f'{name} [ID {value}]':value for value,name in known.items()}
+            if schema(c) in ('asm_parent_talk','asm_father_match'):
+                from event_commands import undeploy_options
+                known={key:name for key,name in undeploy_options(self.rom).items() if low<=key<=high}
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown character'
+                options={f'{name} [ID {value}]':value for value,name in known.items()}
+            if schema(c)=='asm_alive_range':
+                from event_commands import GENERATION_NAMES
+                known={slot:'Player' if slot==0 else f'Faction slot {slot}' for slot in range(7)} if i==0 else {identity:f'{name} — Generation ID {identity}' for identity,name in enumerate(GENERATION_NAMES,1)}
+                old=self.model.values(index)[i]
+                if old not in known:known[old]=f'Existing value {old}'
+                options={f'{name} [{value}]':value for value,name in known.items()}
             if schema(c)=='asm_check_item':
                 from event_commands import undeploy_options,check_item_options
                 known=undeploy_options(self.rom) if i==0 else check_item_options(self.rom)
@@ -276,7 +329,7 @@ class EventCommandWindow(tk.Toplevel):
                 old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown value (preserve only)'
                 options={f'{name} [ID {value}]':value for value,name in known.items()}
-            if schema(c) in ('undeploy_unit','remove_unit','replace_unit','asm_hide_unit') or (schema(c)=='deploy_group_child' and i in (2,3)):
+            if schema(c) in ('undeploy_unit','remove_unit','replace_unit','asm_hide_unit','asm_appearance') or (schema(c)=='deploy_group_child' and i in (2,3)):
                 from event_commands import undeploy_options
                 known=undeploy_options(self.rom);old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown character (preserve only)'
@@ -347,8 +400,8 @@ class EventCommandWindow(tk.Toplevel):
             value=self.drafts[index][i]
             if options:value=next((label for label,key in options.items() if str(key)==value),value)
             var=tk.StringVar(value=value);self.variables.append(var);self.field_options.append(options)
-            widget=ttk.Combobox(self.fields,state='readonly',textvariable=var,values=list(options),width=38) if options else ttk.Spinbox(self.fields,from_=low,to=high,textvariable=var,width=12)
-            widget.grid(row=i,column=1,sticky='w')
+            widget=ttk.Combobox(field_parent,state='readonly',textvariable=var,values=list(options),width=38) if options else ttk.Spinbox(field_parent,from_=low,to=high,textvariable=var,width=12)
+            widget.grid(row=field_row,column=1,sticky='w')
             if c['opcode']==0x14 and i==1:
                 ttk.Button(self.fields,text='Edit background…',command=self.open_background).grid(row=i,column=2,padx=6)
             if c['opcode'] in (0x0c,0x14) and i==0:

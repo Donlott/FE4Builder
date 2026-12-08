@@ -27202,9 +27202,10 @@
           "offset": 82,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Pending Item Obtained Popup",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "item_obtained_popup"
         },
         {
           "offset": 86,
@@ -27218,9 +27219,10 @@
           "offset": 87,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Open Supply Menu for Pending Inventory Overflow",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "inventory_overflow"
         },
         {
           "offset": 91,
@@ -33011,9 +33013,10 @@
           "offset": 109,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Pending Castle Seizure Notification",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "castle_seizure_notice"
         },
         {
           "offset": 113,
@@ -33227,9 +33230,10 @@
           "offset": 190,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Cutscene Warp-In Appearance",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "warp_in"
         },
         {
           "offset": 194,
@@ -34172,9 +34176,25 @@
           [
             321,
             2
+          ],
+          [
+            396,
+            2
+          ],
+          [
+            403,
+            2
+          ],
+          [
+            417,
+            2
+          ],
+          [
+            424,
+            2
           ]
         ],
-        "hash": "5ff7415e6b731653120cc8fe91d2ea146b230d4d1338c5853f4c777e767671db",
+        "hash": "c37055296d2fd452884e1f0670425ab53141ada6bb560d4bddd74a80dbf8ef17",
         "switches": []
       }
     },
@@ -43355,9 +43375,10 @@
           "offset": 17,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains at Fixed Coordinates",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "stat_position"
         },
         {
           "offset": 21,
@@ -43412,9 +43433,17 @@
           [
             23,
             2
+          ],
+          [
+            28,
+            2
+          ],
+          [
+            35,
+            2
           ]
         ],
-        "hash": "226501cc1e63c5dc28211491c3d9fa1a76a1567a55ffc5665e8b07cf0e6ff78e"
+        "hash": "a8dea27e40d04878951652e782db90717c95f390c4e5b02ebed4dfc909c5a339"
       }
     },
     {
@@ -64186,9 +64215,10 @@
           "offset": 57,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Set Stored Phase Music",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "stored_music"
         },
         {
           "offset": 61,
@@ -64419,9 +64449,13 @@
           [
             86,
             2
+          ],
+          [
+            94,
+            2
           ]
         ],
-        "hash": "7f238785370da888e9ebe12402d3b5c3a7fb3e1496743e5018d7b98e614473ea"
+        "hash": "4ef5c88e4eaffb6c408dacae24ac3a977ecffcefa0a238a12802d94b8f433e39"
       }
     },
     {
@@ -64521,9 +64555,10 @@
           "offset": 27,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Set Stored Phase Music",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "stored_music"
         },
         {
           "offset": 31,
@@ -64848,9 +64883,10 @@
           "offset": 39,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Pending Castle Seizure Notification",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "castle_seizure_notice"
         },
         {
           "offset": 43,
@@ -66876,9 +66912,10 @@
           "offset": 243,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Check Any Unit Alive in Generation Range",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "alive_range"
         },
         {
           "offset": 247,
@@ -66998,9 +67035,10 @@
           "offset": 281,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Check Any Unit Alive in Generation Range",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "alive_range"
         },
         {
           "offset": 285,
@@ -67031,9 +67069,10 @@
           "offset": 293,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Belhalla Mage Attack Sequence",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "belhalla_meteors"
         },
         {
           "offset": 297,
@@ -70122,9 +70161,21 @@
           [
             1111,
             1
+          ],
+          [
+            1116,
+            2
+          ],
+          [
+            1122,
+            2
+          ],
+          [
+            1147,
+            2
           ]
         ],
-        "hash": "a426ad1932a4c821d5e750758e6156f4e07c846b21ee38eb7cbe29dc355e541e"
+        "hash": "389a8389344a9315825d725de154cc27b1b0910c333012a4ccb6cc3075dcbc60"
       }
     },
     {
@@ -88105,9 +88156,10 @@
           "offset": 51,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Set Talk Target by Father",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "parent_talk"
         },
         {
           "offset": 55,
@@ -88238,9 +88290,29 @@
           [
             59,
             2
+          ],
+          [
+            92,
+            2
+          ],
+          [
+            101,
+            2
+          ],
+          [
+            124,
+            2
+          ],
+          [
+            126,
+            2
+          ],
+          [
+            128,
+            2
           ]
         ],
-        "hash": "599055d04ace7cfb76ed3e78b4a905e10206032a7b543447bd765569a4aa5dc5"
+        "hash": "fa26fcfc891b6976a03a7b152e9941110fef9b29de2064c7e93ff8cd53be13a9"
       }
     },
     {
@@ -91498,9 +91570,10 @@
           "offset": 0,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Check Two Units Ready for Training",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "training_check"
         },
         {
           "offset": 4,
@@ -91860,9 +91933,25 @@
           [
             97,
             2
+          ],
+          [
+            429,
+            2
+          ],
+          [
+            450,
+            2
+          ],
+          [
+            464,
+            2
+          ],
+          [
+            485,
+            2
           ]
         ],
-        "hash": "f1bf24368d30039031ad4f95529fb6767694236ec54eb91e3708d1679fd48ef2"
+        "hash": "d6b91b9087db64a483688f6b373bfa474d6448a617f5e8b0213a1a6a277bb850"
       }
     },
     {
@@ -94581,9 +94670,10 @@
           "offset": 30,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Place Scripted Appearance",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "place_appearance"
         },
         {
           "offset": 34,
@@ -94613,9 +94703,10 @@
           "offset": 39,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Reveal Scripted Appearance",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "reveal_appearance"
         },
         {
           "offset": 43,
@@ -94864,9 +94955,17 @@
           [
             86,
             2
+          ],
+          [
+            226,
+            2
+          ],
+          [
+            234,
+            2
           ]
         ],
-        "hash": "a48aa292ed4af1600fcfeedaf18cf823593eeefa08b497e33581e78df6b72b50"
+        "hash": "2584ef9b9109d2f82d0bcc8e54ae1ea9ebf9b25a2b6833b8fd35c7d01a1b0aff"
       }
     },
     {
@@ -98149,9 +98248,10 @@
           "offset": 39,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Set Talk Target if Father Matches",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "father_match"
         },
         {
           "offset": 43,
@@ -98274,9 +98374,21 @@
           [
             47,
             2
+          ],
+          [
+            62,
+            2
+          ],
+          [
+            75,
+            2
+          ],
+          [
+            80,
+            2
           ]
         ],
-        "hash": "33d213906f12ae070ff944a059d9328026dcc99137aff2e2b2e9ae2bd266740b",
+        "hash": "57796d21660b03fa97f155ea7ffba2018d6b52397349bb42cb4ff0ab02e2e526",
         "switches": [
           {
             "address": 1031927,
@@ -98900,9 +99012,10 @@
           "offset": 37,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Place Scripted Appearance",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "place_appearance"
         },
         {
           "offset": 41,
@@ -98932,9 +99045,10 @@
           "offset": 46,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Reveal Scripted Appearance",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "reveal_appearance"
         },
         {
           "offset": 50,
@@ -136792,9 +136906,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Holy Weapon Shine at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "holy_weapon_shine"
         },
         {
           "offset": 37,
@@ -136984,9 +137099,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Holy Weapon Shine at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "holy_weapon_shine"
         },
         {
           "offset": 37,
@@ -144007,9 +144123,10 @@
           "offset": 47,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Holy Weapon Shine at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "holy_weapon_shine"
         },
         {
           "offset": 51,
@@ -171600,9 +171717,25 @@
         [
           321,
           2
+        ],
+        [
+          396,
+          2
+        ],
+        [
+          403,
+          2
+        ],
+        [
+          417,
+          2
+        ],
+        [
+          424,
+          2
         ]
       ],
-      "hash": "5ff7415e6b731653120cc8fe91d2ea146b230d4d1338c5853f4c777e767671db",
+      "hash": "c37055296d2fd452884e1f0670425ab53141ada6bb560d4bddd74a80dbf8ef17",
       "switches": []
     },
     {
@@ -175369,9 +175502,17 @@
         [
           23,
           2
+        ],
+        [
+          28,
+          2
+        ],
+        [
+          35,
+          2
         ]
       ],
-      "hash": "226501cc1e63c5dc28211491c3d9fa1a76a1567a55ffc5665e8b07cf0e6ff78e"
+      "hash": "a8dea27e40d04878951652e782db90717c95f390c4e5b02ebed4dfc909c5a339"
     },
     {
       "start": 1937774,
@@ -183227,9 +183368,13 @@
         [
           86,
           2
+        ],
+        [
+          94,
+          2
         ]
       ],
-      "hash": "7f238785370da888e9ebe12402d3b5c3a7fb3e1496743e5018d7b98e614473ea"
+      "hash": "4ef5c88e4eaffb6c408dacae24ac3a977ecffcefa0a238a12802d94b8f433e39"
     },
     {
       "start": 1950761,
@@ -185474,9 +185619,21 @@
         [
           1111,
           1
+        ],
+        [
+          1116,
+          2
+        ],
+        [
+          1122,
+          2
+        ],
+        [
+          1147,
+          2
         ]
       ],
-      "hash": "a426ad1932a4c821d5e750758e6156f4e07c846b21ee38eb7cbe29dc355e541e"
+      "hash": "389a8389344a9315825d725de154cc27b1b0910c333012a4ccb6cc3075dcbc60"
     },
     {
       "start": 1952301,
@@ -192421,9 +192578,29 @@
         [
           59,
           2
+        ],
+        [
+          92,
+          2
+        ],
+        [
+          101,
+          2
+        ],
+        [
+          124,
+          2
+        ],
+        [
+          126,
+          2
+        ],
+        [
+          128,
+          2
         ]
       ],
-      "hash": "599055d04ace7cfb76ed3e78b4a905e10206032a7b543447bd765569a4aa5dc5"
+      "hash": "fa26fcfc891b6976a03a7b152e9941110fef9b29de2064c7e93ff8cd53be13a9"
     },
     {
       "start": 3313489,
@@ -193484,9 +193661,25 @@
         [
           97,
           2
+        ],
+        [
+          429,
+          2
+        ],
+        [
+          450,
+          2
+        ],
+        [
+          464,
+          2
+        ],
+        [
+          485,
+          2
         ]
       ],
-      "hash": "f1bf24368d30039031ad4f95529fb6767694236ec54eb91e3708d1679fd48ef2"
+      "hash": "d6b91b9087db64a483688f6b373bfa474d6448a617f5e8b0213a1a6a277bb850"
     },
     {
       "start": 1030173,
@@ -194586,9 +194779,17 @@
         [
           86,
           2
+        ],
+        [
+          226,
+          2
+        ],
+        [
+          234,
+          2
         ]
       ],
-      "hash": "a48aa292ed4af1600fcfeedaf18cf823593eeefa08b497e33581e78df6b72b50"
+      "hash": "2584ef9b9109d2f82d0bcc8e54ae1ea9ebf9b25a2b6833b8fd35c7d01a1b0aff"
     },
     {
       "start": 1031213,
@@ -195828,9 +196029,21 @@
         [
           47,
           2
+        ],
+        [
+          62,
+          2
+        ],
+        [
+          75,
+          2
+        ],
+        [
+          80,
+          2
         ]
       ],
-      "hash": "33d213906f12ae070ff944a059d9328026dcc99137aff2e2b2e9ae2bd266740b",
+      "hash": "57796d21660b03fa97f155ea7ffba2018d6b52397349bb42cb4ff0ab02e2e526",
       "switches": [
         {
           "address": 1031927,
