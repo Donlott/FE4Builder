@@ -237,7 +237,7 @@ class EventCommandWindow(tk.Toplevel):
                 old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown character'
                 options={f'{name} [ID {value}]':value for value,name in known.items()}
-            if schema(c) in ('asm_parent_talk','asm_father_match'):
+            if schema(c) in ('asm_parent_talk','asm_father_match','asm_candidate_talk'):
                 from event_commands import undeploy_options
                 known={key:name for key,name in undeploy_options(self.rom).items() if low<=key<=high}
                 old=self.model.values(index)[i]

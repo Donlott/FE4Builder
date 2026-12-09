@@ -66365,9 +66365,10 @@
           "offset": 56,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Refresh All Units - Clear Acted and Sleep Flags",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "refresh_all_units"
         },
         {
           "offset": 60,
@@ -111239,9 +111240,10 @@
           "offset": 17,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains at Fixed Coordinates - Chapter 9",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "ch9_stat_position"
         },
         {
           "offset": 21,
@@ -111296,9 +111298,17 @@
           [
             23,
             2
+          ],
+          [
+            28,
+            2
+          ],
+          [
+            35,
+            2
           ]
         ],
-        "hash": "94506c1c0e183d3a9317763dca2e1ffc88c5d63c21b93b1e7bfcbb723c8c2234"
+        "hash": "a6dcaaa21d0b5e03cd3558110eef2cd88b83609e25aa246cbdb5a1ca86175259"
       }
     },
     {
@@ -114523,9 +114533,10 @@
           "offset": 35,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Set Talk Target by Father - Candidate List",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "candidate_talk"
         },
         {
           "offset": 39,
@@ -114632,9 +114643,29 @@
           [
             43,
             2
+          ],
+          [
+            77,
+            2
+          ],
+          [
+            86,
+            2
+          ],
+          [
+            110,
+            2
+          ],
+          [
+            112,
+            2
+          ],
+          [
+            114,
+            2
           ]
         ],
-        "hash": "c7b0db37478dfdb0adddbdc9e0af8deeac4eccc6ebd10fce2515b373db978cdd"
+        "hash": "9f98c995f56a2c70487fef15a8d2b4e2e26285b7da3d3a4daacbe9251f78f939"
       }
     },
     {
@@ -117810,9 +117841,10 @@
           "offset": 24,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Holy Weapon Shine at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "holy_weapon_shine"
         },
         {
           "offset": 28,
@@ -132513,9 +132545,10 @@
           "offset": 16,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Wait for Faction Death Fade",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "faction_death_fade_wait"
         },
         {
           "offset": 20,
@@ -200748,9 +200781,17 @@
         [
           23,
           2
+        ],
+        [
+          28,
+          2
+        ],
+        [
+          35,
+          2
         ]
       ],
-      "hash": "94506c1c0e183d3a9317763dca2e1ffc88c5d63c21b93b1e7bfcbb723c8c2234"
+      "hash": "a6dcaaa21d0b5e03cd3558110eef2cd88b83609e25aa246cbdb5a1ca86175259"
     },
     {
       "start": 3267885,
@@ -202043,9 +202084,29 @@
         [
           43,
           2
+        ],
+        [
+          77,
+          2
+        ],
+        [
+          86,
+          2
+        ],
+        [
+          110,
+          2
+        ],
+        [
+          112,
+          2
+        ],
+        [
+          114,
+          2
         ]
       ],
-      "hash": "c7b0db37478dfdb0adddbdc9e0af8deeac4eccc6ebd10fce2515b373db978cdd"
+      "hash": "9f98c995f56a2c70487fef15a8d2b4e2e26285b7da3d3a4daacbe9251f78f939"
     },
     {
       "start": 887068,
