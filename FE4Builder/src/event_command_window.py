@@ -219,13 +219,16 @@ class EventCommandWindow(tk.Toplevel):
                 options={name:value for value,name in FACTION_HOSTILITY.items()}
                 old=self.model.values(index)[i]
                 if old not in FACTION_HOSTILITY:options[f'Existing value (${old:02X})']=old
-            if schema(c)=='asm_warp_in' and i==3:
+            if schema(c) in ('asm_training_round','asm_training_round2','asm_training_round3'):
+                if i % 3==0:options={'Event Unit Slot 1 attacks':0,'Event Unit Slot 2 attacks':1}
+                elif i % 3==1:options={'Hit':0,'Miss':1}
+            if schema(c) in ('asm_warp_in','asm_warp_out','asm_ch8_warp_in','asm_ch8_warp_out') and i==3:
                 from event_commands import WARP_IN_COLORS
                 known=dict(WARP_IN_COLORS)
                 old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown palette'
                 options={f'{name} [ID {value}]':value for value,name in known.items()}
-            if schema(c)=='asm_warp_in' and i==0:
+            if schema(c) in ('asm_warp_in','asm_warp_out','asm_ch8_warp_in','asm_ch8_warp_out') and i==0:
                 from event_commands import warp_in_classes
                 known=warp_in_classes(self.rom)
                 old=self.model.values(index)[i]
@@ -249,6 +252,12 @@ class EventCommandWindow(tk.Toplevel):
                 old=self.model.values(index)[i]
                 if old not in known:known[old]=f'Existing value {old}'
                 options={f'{name} [{value}]':value for value,name in known.items()}
+            if schema(c)=='asm_fallback_weapon':
+                from event_commands import undeploy_options,player_item_options
+                known=undeploy_options(self.rom) if i==0 else player_item_options(self.rom)
+                old=self.model.values(index)[i]
+                if old not in known:known[old]='Existing unknown value'
+                options={f'{name} [ID ${value:04X}]':value for value,name in known.items()}
             if schema(c)=='asm_check_item':
                 from event_commands import undeploy_options,check_item_options
                 known=undeploy_options(self.rom) if i==0 else check_item_options(self.rom)

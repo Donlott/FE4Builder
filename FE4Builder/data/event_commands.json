@@ -43717,9 +43717,10 @@
           "offset": 24,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Show Event Stat Gains at Fixed Coordinates - Chapter 3 Strength Village",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "strength_stat_position"
         },
         {
           "offset": 28,
@@ -43782,9 +43783,17 @@
           [
             30,
             2
+          ],
+          [
+            35,
+            2
+          ],
+          [
+            42,
+            2
           ]
         ],
-        "hash": "13e9676942dcb28e2c939bcda67bb20ff8bbe5074e3e541470f3efba209016cb"
+        "hash": "e59d5be2d69ac904e19a26868a88971330c26e468ba382ff9b52992514b48bc2"
       }
     },
     {
@@ -91613,9 +91622,10 @@
           "offset": 15,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Scripted Training Fight - Round 1",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "training_round"
         },
         {
           "offset": 19,
@@ -91645,9 +91655,10 @@
           "offset": 25,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Scripted Training Fight - Round 2",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "training_round2"
         },
         {
           "offset": 29,
@@ -91677,9 +91688,10 @@
           "offset": 35,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Scripted Training Fight - Round 3",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "training_round3"
         },
         {
           "offset": 39,
@@ -91936,6 +91948,34 @@
             2
           ],
           [
+            128,
+            2
+          ],
+          [
+            130,
+            2
+          ],
+          [
+            207,
+            2
+          ],
+          [
+            284,
+            2
+          ],
+          [
+            306,
+            2
+          ],
+          [
+            328,
+            2
+          ],
+          [
+            350,
+            2
+          ],
+          [
             429,
             2
           ],
@@ -91952,7 +91992,7 @@
             2
           ]
         ],
-        "hash": "d6b91b9087db64a483688f6b373bfa474d6448a617f5e8b0213a1a6a277bb850"
+        "hash": "3c71610c043d1165aae2ab67e470a519049befeb9e1dca24b5c2164375d69ce0"
       }
     },
     {
@@ -94303,9 +94343,10 @@
           "offset": 12,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Cutscene Warp-Out at Coordinates",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "ch8_warp_out"
         },
         {
           "offset": 16,
@@ -94335,9 +94376,10 @@
           "offset": 22,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Cutscene Warp-In at Coordinates",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "ch8_warp_in"
         },
         {
           "offset": 26,
@@ -94560,9 +94602,41 @@
           [
             57,
             2
+          ],
+          [
+            65,
+            2
+          ],
+          [
+            72,
+            2
+          ],
+          [
+            86,
+            2
+          ],
+          [
+            93,
+            2
+          ],
+          [
+            109,
+            2
+          ],
+          [
+            116,
+            2
+          ],
+          [
+            130,
+            2
+          ],
+          [
+            137,
+            2
           ]
         ],
-        "hash": "7c4a350f4d009a7ee0f646dd877a5b3303d4847259f1a5b1e74fd89390ef8545",
+        "hash": "104b1ccb95fe44f44fd38a7c47285e8ebda82ff7e412c111d4f0d3f79e141873",
         "switches": []
       }
     },
@@ -94663,9 +94737,10 @@
           "offset": 26,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Prepare Scripted Appearance beside Event Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "prepare_slot1_appearance"
         },
         {
           "offset": 30,
@@ -99005,9 +99080,10 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Prepare Scripted Appearance beside Event Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "prepare_slot1_appearance"
         },
         {
           "offset": 37,
@@ -109839,17 +109915,19 @@
           "offset": 33,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Prepare Scripted Appearance beside Event Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "prepare_arion_appearance"
         },
         {
           "offset": 37,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Place Scripted Appearance",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "place_arion_scene_appearance"
         },
         {
           "offset": 41,
@@ -120602,9 +120680,10 @@
           "offset": 68,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Cutscene Warp-Out at Coordinates",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "warp_out"
         },
         {
           "offset": 72,
@@ -122165,9 +122244,25 @@
           [
             426,
             2
+          ],
+          [
+            432,
+            2
+          ],
+          [
+            439,
+            2
+          ],
+          [
+            453,
+            2
+          ],
+          [
+            460,
+            2
           ]
         ],
-        "hash": "b9bac55f2d1eaa9176360d499489f0a3c941d871d31dc8d82e29ec523d83f5ce"
+        "hash": "f17d477a0a1016053fd4c45dfd3191a232f6a528f879bc18f4384d6a4b3e275b"
       }
     },
     {
@@ -127500,9 +127595,10 @@
           "offset": 386,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Give Fallback Weapon if No Usable Weapon",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "fallback_weapon"
         },
         {
           "offset": 390,
@@ -129781,17 +129877,19 @@
           "offset": 25,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Set Up Epilogue",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "setup_epilogue"
         },
         {
           "offset": 29,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Move Seliph\u2019s Epilogue Group into Castle",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_castle_group"
         },
         {
           "offset": 33,
@@ -129869,9 +129967,10 @@
           "offset": 55,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Isaach\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_isaach_entrance"
         },
         {
           "offset": 59,
@@ -129990,9 +130089,10 @@
           "offset": 89,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Isaach\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_isaach_exit"
         },
         {
           "offset": 93,
@@ -175632,9 +175732,17 @@
         [
           30,
           2
+        ],
+        [
+          35,
+          2
+        ],
+        [
+          42,
+          2
         ]
       ],
-      "hash": "13e9676942dcb28e2c939bcda67bb20ff8bbe5074e3e541470f3efba209016cb"
+      "hash": "e59d5be2d69ac904e19a26868a88971330c26e468ba382ff9b52992514b48bc2"
     },
     {
       "start": 1937868,
@@ -193696,6 +193804,34 @@
           2
         ],
         [
+          128,
+          2
+        ],
+        [
+          130,
+          2
+        ],
+        [
+          207,
+          2
+        ],
+        [
+          284,
+          2
+        ],
+        [
+          306,
+          2
+        ],
+        [
+          328,
+          2
+        ],
+        [
+          350,
+          2
+        ],
+        [
           429,
           2
         ],
@@ -193712,7 +193848,7 @@
           2
         ]
       ],
-      "hash": "d6b91b9087db64a483688f6b373bfa474d6448a617f5e8b0213a1a6a277bb850"
+      "hash": "3c71610c043d1165aae2ab67e470a519049befeb9e1dca24b5c2164375d69ce0"
     },
     {
       "start": 1030173,
@@ -194716,9 +194852,41 @@
         [
           57,
           2
+        ],
+        [
+          65,
+          2
+        ],
+        [
+          72,
+          2
+        ],
+        [
+          86,
+          2
+        ],
+        [
+          93,
+          2
+        ],
+        [
+          109,
+          2
+        ],
+        [
+          116,
+          2
+        ],
+        [
+          130,
+          2
+        ],
+        [
+          137,
+          2
         ]
       ],
-      "hash": "7c4a350f4d009a7ee0f646dd877a5b3303d4847259f1a5b1e74fd89390ef8545",
+      "hash": "104b1ccb95fe44f44fd38a7c47285e8ebda82ff7e412c111d4f0d3f79e141873",
       "switches": []
     },
     {
@@ -204864,9 +205032,25 @@
         [
           426,
           2
+        ],
+        [
+          432,
+          2
+        ],
+        [
+          439,
+          2
+        ],
+        [
+          453,
+          2
+        ],
+        [
+          460,
+          2
         ]
       ],
-      "hash": "b9bac55f2d1eaa9176360d499489f0a3c941d871d31dc8d82e29ec523d83f5ce"
+      "hash": "f17d477a0a1016053fd4c45dfd3191a232f6a528f879bc18f4384d6a4b3e275b"
     },
     {
       "start": 3268414,

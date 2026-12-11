@@ -3,7 +3,7 @@ import argparse,hashlib,json,re,sys
 from pathlib import Path
 B=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(B/'src'))
-from event_commands import FIELDS,schema,HIDE_UNIT_ADDRESS,CHECK_ITEM_ADDRESS,STAT_POSITION_ADDRESS,STORED_MUSIC_ADDRESS,ALIVE_RANGE_ADDRESS,APPEARANCE_CHARACTER_ADDRESSES,WARP_IN_ADDRESS,DAUGHTER_TALK_ADDRESS,TRAINING_CHECK_ADDRESS,BELHALLA_ADDRESS,FATHER_MATCH_ADDRESS,CANDIDATE_TALK_ADDRESS,CH9_STAT_POSITION_ADDRESS
+from event_commands import FIELDS,schema,HIDE_UNIT_ADDRESS,CHECK_ITEM_ADDRESS,FALLBACK_WEAPON_ADDRESS,STAT_POSITION_ADDRESS,STORED_MUSIC_ADDRESS,ALIVE_RANGE_ADDRESS,APPEARANCE_CHARACTER_ADDRESSES,CH8_WARP_EFFECTS,WARP_OUT_ADDRESS,WARP_IN_ADDRESS,DAUGHTER_TALK_ADDRESS,TRAINING_CHECK_ADDRESS,BELHALLA_ADDRESS,FATHER_MATCH_ADDRESS,CANDIDATE_TALK_ADDRESS,STRENGTH_STAT_POSITION_ADDRESS,CH9_STAT_POSITION_ADDRESS,TRAINING_ROUND_ADDRESS,TRAINING_ROUNDS
 from portraits import pc_address
 
 def definitions(path):
@@ -62,8 +62,18 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='warp_away_slot1',name='Warp Away Unit at Slot 1')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8e9b2a:
         command.update(routine='event_dance',name='Play Event Dance Animation')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x86c6a2:
+        command.update(routine='fallback_weapon',name='Give Fallback Weapon if No Usable Weapon')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x908cb3:
         command.update(routine='check_item',name='Check Character Has Item')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb2923c:
+        command.update(routine='training_round2',name='Play Scripted Training Fight - Round 2')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29289:
+        command.update(routine='training_round3',name='Play Scripted Training Fight - Round 3')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb291ef:
+        command.update(routine='training_round',name='Play Scripted Training Fight - Round 1')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9d91b9:
+        command.update(routine='strength_stat_position',name='Show Event Stat Gains at Fixed Coordinates - Chapter 3 Strength Village')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1dd1a:
         command.update(routine='ch9_stat_position',name='Show Event Stat Gains at Fixed Coordinates - Chapter 9')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9d915b:
@@ -80,6 +90,12 @@ def read_command(rom,at,start,limit,main,conditions):
         pointer=int.from_bytes(rom[at+1:at+4],'little')
         command.update(routine='place_appearance' if pointer==0x8fbb91 else 'reveal_appearance',
                        name='Place Scripted Appearance' if pointer==0x8fbb91 else 'Reveal Scripted Appearance')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8fbad0:
+        command.update(routine='ch8_warp_out',name='Play Cutscene Warp-Out at Coordinates')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8fbafc:
+        command.update(routine='ch8_warp_in',name='Play Cutscene Warp-In at Coordinates')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1df12:
+        command.update(routine='warp_out',name='Play Cutscene Warp-Out at Coordinates')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9d8930:
         command.update(routine='warp_in',name='Play Cutscene Warp-In Appearance')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8d88d8:
@@ -90,6 +106,20 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='training_check',name='Check Two Units Ready for Training')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x81b223:
         command.update(routine='item_obtained_popup',name='Show Pending Item Obtained Popup')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1dc36:
+        command.update(routine='place_arion_scene_appearance',name='Place Scripted Appearance')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1dc2a:
+        command.update(routine='prepare_arion_appearance',name='Prepare Scripted Appearance beside Event Slot 1')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8fbb85:
+        command.update(routine='prepare_slot1_appearance',name='Prepare Scripted Appearance beside Event Slot 1')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb2968a:
+        command.update(routine='epilogue_isaach_exit',name='Send Isaach’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29673:
+        command.update(routine='epilogue_isaach_entrance',name='Bring Isaach’s Epilogue Group into Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb294c0:
+        command.update(routine='epilogue_castle_group',name='Move Seliph’s Epilogue Group into Castle')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29396:
+        command.update(routine='setup_epilogue',name='Set Up Epilogue')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb298ff:
         command.update(routine='refresh_all_units',name='Refresh All Units - Clear Acted and Sleep Flags')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1e8b8:
@@ -169,8 +199,18 @@ def build(rom,source):
                         command.update(routine='warp_away_slot1',name='Warp Away Unit at Slot 1')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x8e9b2a:
                         command.update(routine='event_dance',name='Play Event Dance Animation')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x86c6a2:
+                        command.update(routine='fallback_weapon',name='Give Fallback Weapon if No Usable Weapon')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x908cb3:
                         command.update(routine='check_item',name='Check Character Has Item')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb2923c:
+                        command.update(routine='training_round2',name='Play Scripted Training Fight - Round 2')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29289:
+                        command.update(routine='training_round3',name='Play Scripted Training Fight - Round 3')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb291ef:
+                        command.update(routine='training_round',name='Play Scripted Training Fight - Round 1')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x9d91b9:
+                        command.update(routine='strength_stat_position',name='Show Event Stat Gains at Fixed Coordinates - Chapter 3 Strength Village')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb1dd1a:
                         command.update(routine='ch9_stat_position',name='Show Event Stat Gains at Fixed Coordinates - Chapter 9')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x9d915b:
@@ -187,6 +227,12 @@ def build(rom,source):
                     if pointer in (0x8fbb91,0x8fbb99):
                         command.update(routine='place_appearance' if pointer==0x8fbb91 else 'reveal_appearance',
                                        name='Place Scripted Appearance' if pointer==0x8fbb91 else 'Reveal Scripted Appearance')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x8fbad0:
+                        command.update(routine='ch8_warp_out',name='Play Cutscene Warp-Out at Coordinates')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x8fbafc:
+                        command.update(routine='ch8_warp_in',name='Play Cutscene Warp-In at Coordinates')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb1df12:
+                        command.update(routine='warp_out',name='Play Cutscene Warp-Out at Coordinates')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x9d8930:
                         command.update(routine='warp_in',name='Play Cutscene Warp-In Appearance')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x8d88d8:
@@ -197,6 +243,20 @@ def build(rom,source):
                         command.update(routine='training_check',name='Check Two Units Ready for Training')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x81b223:
                         command.update(routine='item_obtained_popup',name='Show Pending Item Obtained Popup')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb1dc36:
+                        command.update(routine='place_arion_scene_appearance',name='Place Scripted Appearance')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb1dc2a:
+                        command.update(routine='prepare_arion_appearance',name='Prepare Scripted Appearance beside Event Slot 1')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x8fbb85:
+                        command.update(routine='prepare_slot1_appearance',name='Prepare Scripted Appearance beside Event Slot 1')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb2968a:
+                        command.update(routine='epilogue_isaach_exit',name='Send Isaach’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29673:
+                        command.update(routine='epilogue_isaach_entrance',name='Bring Isaach’s Epilogue Group into Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb294c0:
+                        command.update(routine='epilogue_castle_group',name='Move Seliph’s Epilogue Group into Castle')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29396:
+                        command.update(routine='setup_epilogue',name='Set Up Epilogue')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb298ff:
                         command.update(routine='refresh_all_units',name='Refresh All Units - Clear Acted and Sleep Flags')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb1e8b8:
@@ -230,7 +290,7 @@ def build(rom,source):
             if schema(c)=='asm_appearance':
                 absolute.update((address,2) for address in APPEARANCE_CHARACTER_ADDRESSES)
             elif c['editable']:
-                absolute.update(((FATHER_MATCH_ADDRESS if schema(c)=='asm_father_match' else BELHALLA_ADDRESS if schema(c)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(c)=='asm_training_check' else CANDIDATE_TALK_ADDRESS if schema(c)=='asm_candidate_talk' else DAUGHTER_TALK_ADDRESS if schema(c)=='asm_parent_talk' else WARP_IN_ADDRESS if schema(c)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(c)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(c)=='asm_stored_music' else CH9_STAT_POSITION_ADDRESS if schema(c)=='asm_ch9_stat_position' else STAT_POSITION_ADDRESS if schema(c)=='asm_stat_position' else CHECK_ITEM_ADDRESS if schema(c)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(c)=='asm_hide_unit' else start+c['offset'])+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
+                absolute.update(((FATHER_MATCH_ADDRESS if schema(c)=='asm_father_match' else BELHALLA_ADDRESS if schema(c)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(c)=='asm_training_check' else CANDIDATE_TALK_ADDRESS if schema(c)=='asm_candidate_talk' else DAUGHTER_TALK_ADDRESS if schema(c)=='asm_parent_talk' else CH8_WARP_EFFECTS[schema(c)][0] if schema(c) in CH8_WARP_EFFECTS else WARP_OUT_ADDRESS if schema(c)=='asm_warp_out' else WARP_IN_ADDRESS if schema(c)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(c)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(c)=='asm_stored_music' else TRAINING_ROUNDS[schema(c)][0] if schema(c) in TRAINING_ROUNDS else STRENGTH_STAT_POSITION_ADDRESS if schema(c)=='asm_strength_stat_position' else CH9_STAT_POSITION_ADDRESS if schema(c)=='asm_ch9_stat_position' else STAT_POSITION_ADDRESS if schema(c)=='asm_stat_position' else FALLBACK_WEAPON_ADDRESS if schema(c)=='asm_fallback_weapon' else CHECK_ITEM_ADDRESS if schema(c)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(c)=='asm_hide_unit' else start+c['offset'])+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
             if c['opcode'] in (0x27,0x3f):absolute.add((start+c['offset']+(7 if c['opcode']==0x27 else 1),3))
     base={(p['start'],p['length']):p for p in companions}
     profiles=[]

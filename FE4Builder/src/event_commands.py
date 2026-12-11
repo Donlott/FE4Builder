@@ -168,6 +168,17 @@ WARP_IN_ADDRESS = 0x1d8930
 WARP_IN_SIGNATURE = bytes.fromhex('a901008f62457fa93e008faf4e7ea900008fbd4e7ea926008fab4e7ea935008fad4e7e2253f39e6b')
 FIELDS['asm_warp_in'] = [('Sprite class',8,2,0,71),('Map X',22,2,0,63),('Map Y',29,2,0,63),('Sprite color',1,2,0,3)]
 
+WARP_OUT_ADDRESS = 0x31df12
+WARP_OUT_SIGNATURE = bytes.fromhex('a901008f62457fa947008faf4e7ea9ffff8fbd4e7ea93d008fab4e7ea906008fad4e7e22d9f19e227894826b')
+FIELDS['asm_warp_out'] = [('Sprite class',8,2,0,71),('Map X',22,2,0,63),('Map Y',29,2,0,63),('Sprite color',1,2,0,3)]
+
+CH8_WARP_EFFECTS = {
+    'asm_ch8_warp_out': (0xfbad0, bytes.fromhex('a901008f62457fa93a008faf4e7ea901008fbd4e7ea92c008fab4e7ea91e008fad4e7e22d9f19e227894826b'), 'Out'),
+    'asm_ch8_warp_in': (0xfbafc, bytes.fromhex('a901008f62457fa93a008faf4e7ea901008fbd4e7ea931008fab4e7ea90a008fad4e7e2253f39e227894826b'), 'In'),
+}
+for _warp_key in CH8_WARP_EFFECTS:
+    FIELDS[_warp_key] = list(FIELDS['asm_warp_out'])
+
 def warp_in_classes(rom):
     from rom import Field,class_modules
     names=rom.field_options(Field('Class',0,1,{},reference='FE4 Classes.txt'))
@@ -215,13 +226,38 @@ STAT_POSITION_ADDRESS = 0x1d915b
 STAT_POSITION_SIGNATURE = bytes.fromhex('a908008fb74e7ea928008fb94e7e22a9bd916b')
 FIELDS['asm_stat_position'] = [('Map X',1,2,0,63),('Map Y',8,2,0,63)]
 
+TRAINING_ROUND_ADDRESS = 0x3291ef
+TRAINING_ROUND_SIGNATURE = bytes.fromhex('2218de84a9007e8525a9814f8524a920008500a902008502221be482a909008d4a05a9007e8d5d05a9814f8d5c052265e482a9ffff8d4a05a9007e8d5d05a9814f8d5c052265e482221893b26b')
+FIELDS['asm_training_round'] = [('Attacking unit',29,2,0,1)]
+TRAINING_ROUNDS = {'asm_training_round': (TRAINING_ROUND_ADDRESS, TRAINING_ROUND_SIGNATURE, 1)}
+TRAINING_ROUNDS['asm_training_round2'] = (0x32923c, bytes.fromhex('2218de84a9007e8525a9814f8524a920008500a902008502221be482a908008d4a05a9007e8d5d05a9814f8d5c052265e482a9ffff8d4a05a9007e8d5d05a9814f8d5c052265e482221893b26b'), 2)
+FIELDS['asm_training_round2'] = [('Attacking unit', 29, 2, 0, 1)]
+TRAINING_ROUNDS['asm_training_round3'] = (0x329289, bytes.fromhex('2218de84a9007e8525a9814f8524a920008500a902008502221be482a909008d4a05a9007e8d5d05a9814f8d5c052265e482a908008d4a05a9007e8d5d05a9814f8d5c052265e482a909008d4a05a9007e8d5d05a9814f8d5c052265e482a908008d4a05a9007e8d5d05a9814f8d5c052265e482a9ffff8d4a05a9007e8d5d05a9814f8d5c052265e482221893b26b'), 3)
+FIELDS['asm_training_round3'] = [('Exchange 1 attacking unit', 29, 2, 0, 1), ('Exchange 2 attacking unit', 51, 2, 0, 1), ('Exchange 3 attacking unit', 73, 2, 0, 1), ('Exchange 4 attacking unit', 95, 2, 0, 1)]
+# Each packed result stores attacker bit 0, miss bit 3, and a damage byte.
+for _training_key in TRAINING_ROUNDS:
+    _exchanges = FIELDS[_training_key]
+    FIELDS[_training_key] = [field for exchange,(_,offset,_,_,_) in enumerate(_exchanges,1)
+        for field in [(('' if len(_exchanges)==1 else f'Exchange {exchange} ')+label,offset,2,0,maximum)
+                      for label,maximum in [('Attacking unit',1),('Outcome',1),('Displayed damage',80)]]]
+
+
+
 CH9_STAT_POSITION_ADDRESS = 0x31dd1a
 CH9_STAT_POSITION_SIGNATURE = bytes.fromhex('a909008fb74e7ea907008fb94e7e22a9bd916b')
 FIELDS['asm_ch9_stat_position'] = [('Map X',1,2,0,63),('Map Y',8,2,0,63)]
 
+STRENGTH_STAT_POSITION_ADDRESS = 0x1d91b9
+STRENGTH_STAT_POSITION_SIGNATURE = bytes.fromhex('a921008fb74e7ea924008fb94e7e22a9bd916b')
+FIELDS['asm_strength_stat_position'] = [('Map X',1,2,0,63),('Map Y',8,2,0,63)]
+
 CHECK_ITEM_ADDRESS = 0x108cb3
 CHECK_ITEM_SIGNATURE = bytes.fromhex('8b084babda5aaf6f050048a50048a90e0022b48484b01c6400e600a500228bf384b010c92800f00280efa901008f2e17008007a900008f2e1700688500688f6f05007afa28ab6b')
 FIELDS['asm_check_item'] = [('Character',15,2,1,696),('Required item type',36,2,0,255)]
+
+FALLBACK_WEAPON_ADDRESS = 0x6c6a2
+FALLBACK_WEAPON_SIGNATURE = bytes.fromhex('ad6f0548ad740548a92b0022b48484b02c228ffe84090000d0232216f384c90700900ca907008d7e0522e4b384b00ea95e008d740522f0f1842239f984688d7405688d6f056b')
+FIELDS['asm_fallback_weapon'] = [('Character',9,2,1,696),('Player item slot',48,2,1,254)]
 
 def check_item_options(rom):
     from rom import Field
@@ -233,19 +269,32 @@ def schema(command):
     if command.get('routine')=='active_unit_coordinates':return 'asm_active_unit_coordinates'
     if command.get('routine')=='warp_away_slot1':return 'asm_warp_away_slot1'
     if command.get('routine')=='event_dance':return 'asm_event_dance'
+    if command.get('routine') in ('training_round2','training_round3'):return 'asm_'+command['routine']
+    if command.get('routine')=='training_round':return 'asm_training_round'
+    if command.get('routine')=='strength_stat_position':return 'asm_strength_stat_position'
     if command.get('routine')=='ch9_stat_position':return 'asm_ch9_stat_position'
     if command.get('routine')=='stat_position':return 'asm_stat_position'
+    if command.get('routine')=='fallback_weapon':return 'asm_fallback_weapon'
     if command.get('routine')=='check_item':return 'asm_check_item'
     if command.get('routine')=='holy_weapon_shine':return 'asm_holy_weapon_shine'
     if command.get('routine')=='stored_music':return 'asm_stored_music'
     if command.get('routine')=='alive_range':return 'asm_alive_range'
     if command.get('routine')=='castle_seizure_notice':return 'asm_castle_seizure_notice'
     if command.get('routine') in ('place_appearance','reveal_appearance'):return 'asm_appearance'
+    if command.get('routine') in ('ch8_warp_out','ch8_warp_in'):return 'asm_'+command['routine']
+    if command.get('routine')=='warp_out':return 'asm_warp_out'
     if command.get('routine')=='warp_in':return 'asm_warp_in'
     if command.get('routine')=='candidate_talk':return 'asm_candidate_talk'
     if command.get('routine')=='parent_talk':return 'asm_parent_talk'
     if command.get('routine')=='training_check':return 'asm_training_check'
     if command.get('routine')=='item_obtained_popup':return 'asm_item_obtained_popup'
+    if command.get('routine')=='place_arion_scene_appearance':return 'asm_place_arion_scene_appearance'
+    if command.get('routine')=='prepare_arion_appearance':return 'asm_prepare_arion_appearance'
+    if command.get('routine')=='prepare_slot1_appearance':return 'asm_prepare_slot1_appearance'
+    if command.get('routine')=='epilogue_isaach_exit':return 'asm_epilogue_isaach_exit'
+    if command.get('routine')=='epilogue_isaach_entrance':return 'asm_epilogue_isaach_entrance'
+    if command.get('routine')=='epilogue_castle_group':return 'asm_epilogue_castle_group'
+    if command.get('routine')=='setup_epilogue':return 'asm_setup_epilogue'
     if command.get('routine')=='refresh_all_units':return 'asm_refresh_all_units'
     if command.get('routine')=='faction_death_fade_wait':return 'asm_faction_death_fade_wait'
     if command.get('routine')=='inventory_overflow':return 'asm_inventory_overflow'
@@ -295,6 +344,20 @@ HELP.update({
 
     'asm_belhalla_meteors':'Play the Chapter 5 Belhalla mage casting and five-wave meteor sequence. Casters are looked up by their map coordinates. WARNING: a missing caster may leave the sequence waiting indefinitely; ensure a suitable loaded, deployed unit occupies every caster tile when this runs. Direction codes 0 and 4 are the two values used by the reference scene. Each wave has a centre for the effect and a fixed list of affected tiles used for the temporary graying/flash presentation. Keep the caster and target deployments aligned with these coordinates. Edits affect shared tables and preserve the five casters, five waves, list lengths and timing. Some shared animation gameplay side effects remain unverified. Native wrapper 9D/C735.',
 
+    'asm_place_arion_scene_appearance':'Place the configured scripted-appearance character at the coordinates calculated by the preceding preparation command, and keep the unit hidden until the subsequent reveal command. Used for Julius appearing beside Arion in Chapter 9. Load/deploy the character if needed; use faction slot 4 when assigning an undeployed unit, while an already deployed unit retains its faction. This wrapper shares the placement helper and character operand with the Chapter 8 Place Scripted Appearance command, originally Julius. Changing that shared character setting affects both chapters; keep registration, reveal, slot references and removal commands aligned. Run Prepare Scripted Appearance beside Event Slot 1 first. No direct parameters exposed here; read-only. Native routine B1/DC36; shared helper 8F/BBFC.',
+
+    'asm_prepare_arion_appearance':'Prepare a scripted appearance beside the coordinates in Event Unit Slot 1. Request the tile one space to the right and use the shared movement/terrain helper, with Chapter 9 Arion’s class movement profile, to resolve the appearance location. Prepare a red Dark Prince effect and pause the event for animation synchronization. Used in Arion’s Chapter 9 defeat scene after filling Slot 1 with Arion. The subsequent placement and reveal commands separately place and reveal Julius. The embedded Arion ID controls the placement calculation, not the arriving character. This wrapper uses the same helper as the Chapter 8 Ishtar variant; edits to that shared helper would affect both scenes. No direct parameters; read-only. Native routine B1/DC2A.',
+
+    'asm_prepare_slot1_appearance':'Prepare a scripted appearance beside the coordinates in Event Unit Slot 1. Request the tile one space to the right and use the movement/terrain helper, with Ishtar’s class movement profile, to resolve the appearance location. Prepare a red Dark Prince effect and pause the event for animation synchronization. Used in both Chapter 8 Ishtar departure/death scenes after filling Slot 1 with Ishtar. Follow with the paired Place Scripted Appearance and Reveal Scripted Appearance commands, which separately place and reveal Julius. The embedded Ishtar ID controls the placement calculation, not the arriving character. Location calculation and animation helpers are shared with other scenes. No direct parameters; read-only. Native routine 8F/BB85.',
+
+    'asm_epilogue_isaach_exit':'Start the prepared Isaach epilogue group’s departure from Belhalla after its ending dialogue. Animate selected main and supporting participants from (42, 24) toward (45, 16), with blue sprites, speed 4, disappearance at the destination and a 45-tick interval between movement launches. After each movement finishes, the shared helper places the underlying unit inside castle ID 0. Requires the epilogue participant tables prepared by Set Up Epilogue. This wrapper does not perform the entrance command’s participant check or set a new True/False result. Movement is asynchronous; follow with Wait Until Map Sprites Halting as the original event does. Group range, interval and destination are stored in this wrapper; starting coordinates and movement settings come from a shared departure helper. No direct parameters; read-only. Native routine B2/968A.',
+
+    'asm_epilogue_isaach_entrance':'Bring the prepared Isaach epilogue group into Belhalla. Check the Isaach range of the main participant table and set the event True/False result for a following conditional jump. Start an asynchronous movement process for the selected main and supporting participants, using their current slot coordinates, destination (42, 24), blue sprites, speed 4 and a 25-tick interval between movement launches. Arriving units are placed inside castle ID 0. Run Set Up Epilogue first. Use the subsequent Wait Until Map Sprites Halting command to synchronize the scene; this call does not itself wait for everyone to arrive. Group range and timing are stored in this wrapper, while the destination and movement settings are shared with other epilogue entrance routines. No direct parameters; read-only. Native routine B2/9673.',
+
+    'asm_epilogue_castle_group':'Move Seliph’s prepared epilogue group into castle ID 0. Read Seliph from the main participant table, his supporting participant (normally his wife) if present, and Julia if included. Run Set Up Epilogue first so these tables and deployments are prepared. This changes actual castle/deployment state and hides their map sprites; it is not merely a visual hide effect. Character choices come from the epilogue tables. Used immediately after Set Up Epilogue in the final chapter ending. No direct parameters; read-only. Native routine B2/94C0.',
+
+    'asm_setup_epilogue':'Prepare the final chapter epilogue. Mark save slots matching the active playthrough as completed in SRAM and update their checksums. Evaluate ending participants, regional assignments and dialogue using the epilogue rules. Clear acted/grayed and asleep deployment flags, place the selected main and supporting characters at preset regional positions, and unhide living units. Record whether participants exist outside the Belhalla group for later ending logic. This is ending initialization with persistent save effects, rather than a general scene-placement helper. Character choices and positions come from separate routines and tables. No direct parameters; read-only. Native routine B2/9396.',
+
     'asm_refresh_all_units':'Clear the grayed/acted and asleep deployment flags across the entire deployment table, for all factions. Read each buffered deployment state, clear these two flags, and store the result in both the active and buffered state tables. This makes acted units available again. It does not heal HP or restore weapon durability. Used during the Chapter 5 ending before the surviving units are arranged near Velthomer. No additional parameters. Native routine B2/98FF.',
 
     'asm_faction_death_fade_wait':'Wait for the preceding faction death/fade sequence before continuing the event. In the final chapter, this follows Faction Unit Death targeting Julius and precedes his removal. The wrapper only calls the engine event-halt helper; it does not select a character or faction or start the death effect itself. Use with the preceding animation sequence, rather than as a general timed pause. No additional parameters. Native routine B1/E8B8.',
@@ -309,6 +372,12 @@ HELP.update({
 
     'asm_parent_talk':'Set the initiator’s talk target to the first loaded candidate whose recorded father matches Father to check. Candidates are checked in the displayed priority order. If none matches or the initiator is missing, keep the existing talk target. Originally adult Finn checks Nanna, Lana and Larcei for father Finn after Dahna is seized. Father IDs use the first-generation character identity, which can differ from the adult initiator. Configure dialogue and conversation triggers separately. These settings edit a shared routine. Native routine B2/8F0F.',
 
+    'asm_ch8_warp_out':'Play a temporary cutscene warp-out with the selected sprite class, map X/Y and allegiance color. Originally red Sage at (44, 30). Used during Ishtar’s Chapter 8 arrival scene. This visual effect does not select or move a gameplay character. Ishtar is deployed separately by Load Unit Direct after the arrival effect; align its start coordinates and sprite preparation when relocating or changing the effect. Color 0 Blue, 1 Red, 2 Green, 3 Yellow. The additional internal setting stays fixed at 1. These settings edit a shared native routine; all callers are affected. The event waits for the effect to finish. Native routine 8F/BAD0.',
+
+    'asm_ch8_warp_in':'Play a temporary cutscene warp-in with the selected sprite class, map X/Y and allegiance color. Originally red Sage at (49, 10). Used during Ishtar’s Chapter 8 arrival scene. This visual effect does not select or move a gameplay character. Ishtar is deployed separately by Load Unit Direct after the arrival effect; align its start coordinates and sprite preparation when relocating or changing the effect. Color 0 Blue, 1 Red, 2 Green, 3 Yellow. The additional internal setting stays fixed at 1. These settings edit a shared native routine; all callers are affected. The event waits for the effect to finish. Native routine 8F/BAFC.',
+
+    'asm_warp_out':'Play a temporary cutscene warp-out sprite at the selected map X/Y and wait for the effect to finish. Choose its sprite class and allegiance color: 0 Blue (player), 1 Red (enemy), 2 Green (neutral), 3 Yellow (other). Originally Dark Prince at (61, 6), red, during the final chapter opening at Velthomer. There is no character ID: this effect does not select, remove or relocate a gameplay unit. Configure gameplay deployment changes separately. These settings edit the shared native routine; all callers use the edited values. Native routine B1/DF12.',
+
     'asm_warp_in':'Play a cutscene warp-in appearance with the selected sprite class at map tile X/Y. Used for Manfroy after Madino is seized, originally Dark Bishop at (38, 53). The wrapper prepares animation graphics and position; subsequent movement is a separate command. Update that movement’s starting coordinates when relocating this effect. Sprite color uses allegiance palette values 0 Blue (player), 1 Red (enemy), 2 Green (neutral), 3 Yellow (other). This affects the appearance sprite’s palette. These fields edit the shared native routine. Native routine 9D/8930.',
 
     'asm_appearance':'Choose the character used by the paired Chapter 8 appearance placement and reveal helpers. This edits both shared character IDs together and affects both Ishtar events. Placement uses coordinates prepared by the preceding appearance effect; reveal unhides the living character and signals the effect to continue. Keep the earlier Register Character Map Sprite and later Fill Event Unit Slot / Remove Unit commands aligned with this choice. The animation synchronization flag stays fixed. Replacements need in-game testing. Native wrappers 8F/BB91 and 8F/BB99.',
@@ -321,9 +390,19 @@ HELP.update({
 
     'asm_holy_weapon_shine':'Play the holy-weapon shine presentation for the unit referenced by Event Unit Slot 1. Fill Slot 1 with a loaded, deployed character first. The routine clears the temporary battle-result workspace and prepares the unit’s class, position and weapon information before starting the effect and halting the event while it runs. Grant the weapon separately, as the reference events do with Give Unit PID and Equip. This call has no additional editable parameters. Identical native routine copies B0/CFDE and 8D/8BE5 share this name.',
 
+    'asm_training_round2':'Play the scripted Chapter 7 training fight using Event Unit Slots 1 and 2. Choose the attacker, Hit/Miss outcome and displayed damage (0–80) for each exchange in execution order. Damage is an animation result and does not reduce actual unit HP; verified in completed emulator tests of all three rounds. Damage is ignored for a miss. Actual HP changes, dialogue and stat rewards require separate gameplay commands. Prepare and deploy both units with registered map sprites before calling this routine. These controls edit the shared native routine. Other battle flags, instruction bytes and terminators remain protected. Native routine B2/923C.',
+
+    'asm_training_round3':'Play the scripted Chapter 7 training fight using Event Unit Slots 1 and 2. Choose the attacker, Hit/Miss outcome and displayed damage (0–80) for each exchange in execution order. Damage is an animation result and does not reduce actual unit HP; verified in completed emulator tests of all three rounds. Damage is ignored for a miss. Actual HP changes, dialogue and stat rewards require separate gameplay commands. Prepare and deploy both units with registered map sprites before calling this routine. These controls edit the shared native routine. Other battle flags, instruction bytes and terminators remain protected. Native routine B2/9289.',
+
+    'asm_training_round':'Play the scripted Chapter 7 training fight using Event Unit Slots 1 and 2. Choose the attacker, Hit/Miss outcome and displayed damage (0–80) for each exchange in execution order. Damage is an animation result and does not reduce actual unit HP; verified in completed emulator tests of all three rounds. Damage is ignored for a miss. Actual HP changes, dialogue and stat rewards require separate gameplay commands. Prepare and deploy both units with registered map sprites before calling this routine. These controls edit the shared native routine. Other battle flags, instruction bytes and terminators remain protected. Native routine B2/91EF.',
+
+    'asm_strength_stat_position':'Show prepared event stat gains at the selected map tile and wait for the display to finish. Originally (33, 36) for the Chapter 3 Strength village. Clear Battle Data and Add Unit Stat prepare the reward separately, originally Strength +3. These coordinates only position the popup; they do not move the village trigger or change the stat reward. Editing these values changes the shared native routine for all callers. Native routine 9D/91B9.',
+
     'asm_ch9_stat_position':'Show prepared event stat gains at the selected map tile and wait for the display sequence. Originally X 9, Y 7 for the Chapter 9 Defense village. Clear Battle Data and Add Unit Stat prepare the result separately; these coordinates do not change the reward or move the village trigger. These controls edit a shared native routine and affect all callers. Native routine B1/DD1A.',
 
     'asm_stat_position':'Show the stat gains prepared by earlier commands at the selected map tile coordinates. Clear Battle Data and Add Unit Stat prepare the result. This edits the fixed coordinates inside the shared routine used by the Chapter 3 Defense village, originally X 8 and Y 40. Every caller uses the edited position. The current catalogue has one caller. The reward amount is controlled separately by Add Unit Stat. Native routine 9D/915B.',
+
+    'asm_fallback_weapon':'Give the selected loaded character a fallback player-item slot when the battle might of their first equippable weapon is zero. This is not an empty-inventory check. If inventory has at least seven items, first try to move slot 7 into supply; abort if that fails. Insert the chosen player-item instance at the front of inventory and run the first-weapon equip helper. Originally Julia receives the second Light tome instance (PID $5E) after receiving her Circlet in the final chapter. Choose a weapon the recipient can equip; changing this selector does not change class weapon permissions. Player-item slots are shared persistent item instances, not new copies; avoid choosing an instance already needed by another unit or event. This edits a shared native routine and affects all callers. Missing character or nonzero battle might leaves inventory unchanged. Native routine 86/C6A2.',
 
     'asm_check_item':'Check the selected loaded character’s inventory for the required item type. Set the event test result to True when found or False when the character is missing or the search finishes without a match. A following conditional jump uses that result. Item type matches any instance of that type. These controls edit the shared routine originally checking Lex for an Iron Axe, affecting every caller. The current catalogue has one caller. Native routine 90/8CB3.',
 
@@ -397,6 +476,7 @@ HELP.update({
     0x04:'Read-only. Continue at the destination if the stored test result is False; otherwise continue with the next command. Use a preceding check such as Check Chapter Flag. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP_FALSE; native opcode 04.'})
 
 def field_bits(command,index):
+    if schema(command) in TRAINING_ROUNDS:return ((1,0),(8,3),(0xff00,8))[index % 3]
     if command['opcode'] in (0x22,0x25):return {5:(15,0),6:(96,5),8:(16,4)}.get(index,(65535 if index==0 else 255,0))
     if command['opcode']==0x3b:return (63,0) if index==0 else (192,6)
     if command['opcode']==0x27:return {3:(7,0),5:(16,4)}.get(index,(65535 if index==0 else 255,0))
@@ -522,6 +602,26 @@ class EventCommands:
                 normalized[offset:offset+size]=WARP_IN_SIGNATURE[offset:offset+size]
             if bytes(normalized)!=WARP_IN_SIGNATURE:
                 raise ValueError('Warp-in appearance routine differs from the verified code.')
+        self.ch8_warp_states={}
+        for key,(address,signature,_) in CH8_WARP_EFFECTS.items():
+            if not any(schema(c)==key for c in self.commands):continue
+            start=address+rom.header
+            snapshot=bytes(rom.data[start:start+len(signature)])
+            normalized=bytearray(snapshot)
+            for _,offset,size,_,_ in FIELDS[key]:
+                normalized[offset:offset+size]=signature[offset:offset+size]
+            if bytes(normalized)!=signature:
+                raise ValueError('Chapter 8 warp routine differs from the verified code.')
+            self.ch8_warp_states[key]=snapshot
+        self.warp_out_snapshot=None
+        if any(schema(c)=='asm_warp_out' for c in self.commands):
+            start=WARP_OUT_ADDRESS+rom.header
+            self.warp_out_snapshot=bytes(rom.data[start:start+len(WARP_OUT_SIGNATURE)])
+            normalized=bytearray(self.warp_out_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_warp_out']:
+                normalized[offset:offset+size]=WARP_OUT_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=WARP_OUT_SIGNATURE:
+                raise ValueError('Warp-in appearance routine differs from the verified code.')
         self.appearance_state=None
         self.appearance_character=None
         if any(schema(c)=='asm_appearance' for c in self.commands):
@@ -560,6 +660,30 @@ class EventCommands:
                 normalized[offset:offset+size]=CH9_STAT_POSITION_SIGNATURE[offset:offset+size]
             if bytes(normalized)!=CH9_STAT_POSITION_SIGNATURE:
                 raise ValueError('Fixed stat-gain display routine differs from the verified code.')
+        self.strength_stat_position_snapshot=None
+        if any(schema(c)=='asm_strength_stat_position' for c in self.commands):
+            start=STRENGTH_STAT_POSITION_ADDRESS+rom.header
+            self.strength_stat_position_snapshot=bytes(rom.data[start:start+len(STRENGTH_STAT_POSITION_SIGNATURE)])
+            normalized=bytearray(self.strength_stat_position_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_strength_stat_position']:
+                normalized[offset:offset+size]=STRENGTH_STAT_POSITION_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=STRENGTH_STAT_POSITION_SIGNATURE:
+                raise ValueError('Fixed stat-gain display routine differs from the verified code.')
+        self.training_round_states={}
+        for key,(address,signature,_) in TRAINING_ROUNDS.items():
+            if not any(schema(c)==key for c in self.commands):continue
+            start=address+rom.header
+            snapshot=bytes(rom.data[start:start+len(signature)])
+            normalized=bytearray(snapshot)
+            for field_index,(_,offset,size,_,_) in enumerate(FIELDS[key]):
+                mask,shift=field_bits({'opcode':0x45,'routine':key[4:]},field_index)
+                raw=int.from_bytes(normalized[offset:offset+size],'little')
+                reference=int.from_bytes(signature[offset:offset+size],'little')
+                normalized[offset:offset+size]=((raw & ~mask) | (reference & mask)).to_bytes(size,'little')
+            if bytes(normalized)!=signature:
+                raise ValueError('Training fight routine differs from the verified code.')
+            self.training_round_states[key]=snapshot
+
         self.check_item_snapshot=None
         if any(schema(c)=='asm_check_item' for c in self.commands):
             start=CHECK_ITEM_ADDRESS+rom.header
@@ -568,6 +692,15 @@ class EventCommands:
             for _,offset,size,_,_ in FIELDS['asm_check_item']:
                 normalized[offset:offset+size]=CHECK_ITEM_SIGNATURE[offset:offset+size]
             if bytes(normalized)!=CHECK_ITEM_SIGNATURE:
+                raise ValueError('Inventory-check routine differs from the verified code.')
+        self.fallback_weapon_snapshot=None
+        if any(schema(c)=='asm_fallback_weapon' for c in self.commands):
+            start=FALLBACK_WEAPON_ADDRESS+rom.header
+            self.fallback_weapon_snapshot=bytes(rom.data[start:start+len(FALLBACK_WEAPON_SIGNATURE)])
+            normalized=bytearray(self.fallback_weapon_snapshot)
+            for _,offset,size,_,_ in FIELDS['asm_fallback_weapon']:
+                normalized[offset:offset+size]=FALLBACK_WEAPON_SIGNATURE[offset:offset+size]
+            if bytes(normalized)!=FALLBACK_WEAPON_SIGNATURE:
                 raise ValueError('Inventory-check routine differs from the verified code.')
         self.hide_snapshot=None
         if any(schema(c)=='asm_hide_unit' for c in self.commands):
@@ -598,6 +731,10 @@ class EventCommands:
             return [int.from_bytes(self.candidate_talk_snapshot[o:o+size],'little') for _,o,size,_,_ in FIELDS['asm_candidate_talk']]
         if schema(command)=='asm_warp_in':
             return [int.from_bytes(self.warp_in_snapshot[o:o+size],'little') for _,o,size,_,_ in FIELDS['asm_warp_in']]
+        if schema(command) in CH8_WARP_EFFECTS:
+            return [int.from_bytes(self.ch8_warp_states[schema(command)][o:o+size],'little') for _,o,size,_,_ in FIELDS[schema(command)]]
+        if schema(command)=='asm_warp_out':
+            return [int.from_bytes(self.warp_out_snapshot[o:o+size],'little') for _,o,size,_,_ in FIELDS['asm_warp_out']]
         if schema(command)=='asm_appearance':
             return [self.appearance_character]
         if schema(command)=='asm_alive_range':
@@ -608,10 +745,16 @@ class EventCommands:
             return [int.from_bytes(self.stored_music_snapshot[1:3],'little')]
         if schema(command)=='asm_stat_position':
             return [int.from_bytes(self.stat_position_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_stat_position']]
+        if schema(command) in TRAINING_ROUNDS:
+            return [(int.from_bytes(self.training_round_states[schema(command)][offset:offset+size],'little') & field_bits(command,i)[0]) >> field_bits(command,i)[1] for i,(_,offset,size,_,_) in enumerate(FIELDS[schema(command)])]
         if schema(command)=='asm_ch9_stat_position':
             return [int.from_bytes(self.ch9_stat_position_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_ch9_stat_position']]
+        if schema(command)=='asm_strength_stat_position':
+            return [int.from_bytes(self.strength_stat_position_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_strength_stat_position']]
         if schema(command)=='asm_check_item':
             return [int.from_bytes(self.check_item_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_check_item']]
+        if schema(command)=='asm_fallback_weapon':
+            return [int.from_bytes(self.fallback_weapon_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_fallback_weapon']]
         if schema(command)=='asm_hide_unit':
             return [int.from_bytes(self.hide_snapshot[1:3],'little')]
         values=[]
@@ -688,6 +831,10 @@ class EventCommands:
             names=undeploy_options(self.rom)
             labels=[names.get(value,str(value)) for value in values]
             return f'Set Talk Target by Father · {labels[1]} · Father {labels[0]} · '+', '.join(labels[2:])
+        if schema(command) in CH8_WARP_EFFECTS:
+            return f'Play Cutscene Warp-{CH8_WARP_EFFECTS[schema(command)][2]} at Coordinates · {warp_in_classes(self.rom).get(values[0],str(values[0]))} · ({values[1]}, {values[2]})'
+        if schema(command)=='asm_warp_out':
+            return f'Play Cutscene Warp-Out at Coordinates · {warp_in_classes(self.rom).get(values[0],str(values[0]))} · ({values[1]}, {values[2]})'
         if schema(command)=='asm_warp_in':
             return f'Play Cutscene Warp-In Appearance · {warp_in_classes(self.rom).get(values[0],str(values[0]))} · ({values[1]}, {values[2]})'
         if schema(command)=='asm_appearance':
@@ -695,8 +842,12 @@ class EventCommands:
             return action+' Scripted Appearance · '+undeploy_options(self.rom).get(values[0],str(values[0]))
         if schema(command)=='asm_alive_range':
             return f'Check Any Unit Alive in Generation Range · Faction {values[0]} · IDs {values[1]}–{values[2]}'
-        if schema(command) in ('asm_stat_position','asm_ch9_stat_position'):
+        if schema(command) in TRAINING_ROUNDS:
+            return f'Play Scripted Training Fight - Round {TRAINING_ROUNDS[schema(command)][2]} · '+'; '.join(f'Slot {values[i]+1}: '+('Miss' if values[i+1] else f'Hit, {values[i+2]} displayed damage') for i in range(0,len(values),3))
+        if schema(command) in ('asm_stat_position','asm_ch9_stat_position','asm_strength_stat_position'):
             return f'Show Event Stat Gains at Fixed Coordinates · ({values[0]}, {values[1]})'
+        if schema(command)=='asm_fallback_weapon':
+            return 'Give Fallback Weapon if No Usable Weapon · '+undeploy_options(self.rom).get(values[0],str(values[0]))+' / '+player_item_options(self.rom).get(values[1],str(values[1]))+f' [PID ${values[1]:02X}]'
         if schema(command)=='asm_check_item':
             return 'Check if '+undeploy_options(self.rom).get(values[0],str(values[0]))+' has '+check_item_options(self.rom).get(values[1],str(values[1]))
         if schema(command)=='asm_hide_unit':
@@ -758,11 +909,11 @@ class EventCommands:
         return command['name'].replace('_',' ').title()+(' · '+', '.join(f'{field[0]}: {value}' for field,value in zip(fields,values)) if fields else '')
     def write(self,updates):
         current=EventCommands(self.rom,self.index)
-        if current.pointer!=self.pointer or current.snapshot!=self.snapshot or current.hide_snapshot!=self.hide_snapshot or current.check_item_snapshot!=self.check_item_snapshot or current.ch9_stat_position_snapshot!=self.ch9_stat_position_snapshot or current.stat_position_snapshot!=self.stat_position_snapshot or current.stored_music_snapshot!=self.stored_music_snapshot or current.alive_range_snapshot!=self.alive_range_snapshot or current.appearance_state!=self.appearance_state or current.warp_in_snapshot!=self.warp_in_snapshot or current.candidate_talk_snapshot!=self.candidate_talk_snapshot or current.parent_talk_snapshot!=self.parent_talk_snapshot or current.training_check_snapshot!=self.training_check_snapshot or current.belhalla_state!=self.belhalla_state or current.father_match_snapshot!=self.father_match_snapshot:
+        if current.pointer!=self.pointer or current.snapshot!=self.snapshot or current.hide_snapshot!=self.hide_snapshot or current.fallback_weapon_snapshot!=self.fallback_weapon_snapshot or current.check_item_snapshot!=self.check_item_snapshot or current.training_round_states!=self.training_round_states or current.strength_stat_position_snapshot!=self.strength_stat_position_snapshot or current.ch9_stat_position_snapshot!=self.ch9_stat_position_snapshot or current.stat_position_snapshot!=self.stat_position_snapshot or current.stored_music_snapshot!=self.stored_music_snapshot or current.alive_range_snapshot!=self.alive_range_snapshot or current.appearance_state!=self.appearance_state or current.ch8_warp_states!=self.ch8_warp_states or current.warp_out_snapshot!=self.warp_out_snapshot or current.warp_in_snapshot!=self.warp_in_snapshot or current.candidate_talk_snapshot!=self.candidate_talk_snapshot or current.parent_talk_snapshot!=self.parent_talk_snapshot or current.training_check_snapshot!=self.training_check_snapshot or current.belhalla_state!=self.belhalla_state or current.father_match_snapshot!=self.father_match_snapshot:
             raise ValueError('Event bytes changed while this editor was open. Reload before writing.')
         if any(type(i) is int and 0<=i<len(self.commands) and (self.commands[i]['opcode'] in (0x23,0x28) or schema(self.commands[i]) in ('deploy_group','register_group_sprites','deploy_group_child')) for i in updates) and current.group_snapshot!=self.group_snapshot:
             raise ValueError('Army deployment data changed. Reload before editing group loads.')
-        if any(type(i) is int and 0<=i<len(self.commands) and schema(self.commands[i]) in ITEM_GRANT_COMMANDS for i in updates) and current.item_snapshot!=self.item_snapshot:
+        if any(type(i) is int and 0<=i<len(self.commands) and schema(self.commands[i]) in (*ITEM_GRANT_COMMANDS,'asm_fallback_weapon') for i in updates) and current.item_snapshot!=self.item_snapshot:
             raise ValueError('Player item identities changed. Reload before editing item grants.')
         if any(type(i) is int and 0<=i<len(self.commands) and schema(self.commands[i]) in ('set_unit_castle','set_unit_position','location_takeover') for i in updates) and current.castle_snapshot!=self.castle_snapshot:
             raise ValueError('Castle data changed while this editor was open. Reload before writing.')
@@ -814,10 +965,12 @@ class EventCommands:
                     raise ValueError('Choose a listed training character.')
                 if schema(command) in ('asm_parent_talk','asm_candidate_talk') and value!=old and value not in undeploy_options(self.rom):
                     raise ValueError('Choose a listed character.')
-                if schema(command)=='asm_warp_in' and field_index==0 and value!=old and value not in warp_in_classes(self.rom):
+                if schema(command) in ('asm_warp_in','asm_warp_out','asm_ch8_warp_in','asm_ch8_warp_out') and field_index==0 and value!=old and value not in warp_in_classes(self.rom):
                     raise ValueError('Choose a listed sprite class.')
                 if schema(command)=='asm_appearance' and value!=old and value not in undeploy_options(self.rom):
                     raise ValueError('Choose a named character for the appearance.')
+                if schema(command)=='asm_fallback_weapon' and value!=old and value not in (undeploy_options(self.rom) if field_index==0 else player_item_options(self.rom)):
+                    raise ValueError('Choose a listed character or player-item slot.')
                 if schema(command)=='asm_check_item' and value!=old and value not in (undeploy_options(self.rom) if field_index==0 else check_item_options(self.rom)):
                     raise ValueError('Choose a listed character and item type.')
                 if schema(command)=='asm_hide_unit' and value!=old and value not in undeploy_options(self.rom):
@@ -887,7 +1040,7 @@ class EventCommands:
                             edits[operand+self.rom.header]=value.to_bytes(2,'little')
                         details.append(f'Appearance character {old} → {value} in placement and reveal helpers')
                         continue
-                    address=(FATHER_MATCH_ADDRESS if schema(command)=='asm_father_match' else BELHALLA_ADDRESS if schema(command)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(command)=='asm_training_check' else CANDIDATE_TALK_ADDRESS if schema(command)=='asm_candidate_talk' else DAUGHTER_TALK_ADDRESS if schema(command)=='asm_parent_talk' else WARP_IN_ADDRESS if schema(command)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(command)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(command)=='asm_stored_music' else CH9_STAT_POSITION_ADDRESS if schema(command)=='asm_ch9_stat_position' else STAT_POSITION_ADDRESS if schema(command)=='asm_stat_position' else CHECK_ITEM_ADDRESS if schema(command)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(command)=='asm_hide_unit' else self.profile['start']+command['offset'])+offset+self.rom.header
+                    address=(FATHER_MATCH_ADDRESS if schema(command)=='asm_father_match' else BELHALLA_ADDRESS if schema(command)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(command)=='asm_training_check' else CANDIDATE_TALK_ADDRESS if schema(command)=='asm_candidate_talk' else DAUGHTER_TALK_ADDRESS if schema(command)=='asm_parent_talk' else CH8_WARP_EFFECTS[schema(command)][0] if schema(command) in CH8_WARP_EFFECTS else WARP_OUT_ADDRESS if schema(command)=='asm_warp_out' else WARP_IN_ADDRESS if schema(command)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(command)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(command)=='asm_stored_music' else TRAINING_ROUNDS[schema(command)][0] if schema(command) in TRAINING_ROUNDS else STRENGTH_STAT_POSITION_ADDRESS if schema(command)=='asm_strength_stat_position' else CH9_STAT_POSITION_ADDRESS if schema(command)=='asm_ch9_stat_position' else STAT_POSITION_ADDRESS if schema(command)=='asm_stat_position' else FALLBACK_WEAPON_ADDRESS if schema(command)=='asm_fallback_weapon' else CHECK_ITEM_ADDRESS if schema(command)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(command)=='asm_hide_unit' else self.profile['start']+command['offset'])+offset+self.rom.header
                     encoded_value=value+1 if schema(command)=='asm_alive_range' and field_index==2 else value
                     mask,shift=field_bits(command,field_index)
                     previous=int.from_bytes(edits.get(address,self.rom.data[address:address+size]),'little')
