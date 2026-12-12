@@ -58,7 +58,7 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='restore_player_phase_music',name='Restore Phase Music on Player Phase')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x91b08e:
         command.update(routine='active_unit_coordinates',name='Copy Active Unit Coordinates to Event Unit Slot 1')
-    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57):
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57,0xb1dc43):
         command.update(routine='warp_away_slot1',name='Warp Away Unit at Slot 1')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8e9b2a:
         command.update(routine='event_dance',name='Play Event Dance Animation')
@@ -106,6 +106,8 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='training_check',name='Check Two Units Ready for Training')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x81b223:
         command.update(routine='item_obtained_popup',name='Show Pending Item Obtained Popup')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1dc3e:
+        command.update(routine='reveal_arion_scene_appearance',name='Reveal Scripted Appearance')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1dc36:
         command.update(routine='place_arion_scene_appearance',name='Place Scripted Appearance')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1dc2a:
@@ -114,6 +116,12 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='prepare_slot1_appearance',name='Prepare Scripted Appearance beside Event Slot 1')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb2968a:
         command.update(routine='epilogue_isaach_exit',name='Send Isaach’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296bf:
+        command.update(routine='epilogue_new_thracia_exit',name='Send New Thracia’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
+        command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:
+        command.update(routine='epilogue_new_thracia_entrance',name='Bring New Thracia’s Epilogue Group into Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29673:
         command.update(routine='epilogue_isaach_entrance',name='Bring Isaach’s Epilogue Group into Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb294c0:
@@ -195,7 +203,7 @@ def build(rom,source):
                         command.update(routine='restore_player_phase_music',name='Restore Phase Music on Player Phase')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x91b08e:
                         command.update(routine='active_unit_coordinates',name='Copy Active Unit Coordinates to Event Unit Slot 1')
-                    if int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57):
+                    if int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57,0xb1dc43):
                         command.update(routine='warp_away_slot1',name='Warp Away Unit at Slot 1')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x8e9b2a:
                         command.update(routine='event_dance',name='Play Event Dance Animation')
@@ -243,6 +251,8 @@ def build(rom,source):
                         command.update(routine='training_check',name='Check Two Units Ready for Training')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x81b223:
                         command.update(routine='item_obtained_popup',name='Show Pending Item Obtained Popup')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb1dc3e:
+                        command.update(routine='reveal_arion_scene_appearance',name='Reveal Scripted Appearance')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb1dc36:
                         command.update(routine='place_arion_scene_appearance',name='Place Scripted Appearance')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb1dc2a:
@@ -251,6 +261,12 @@ def build(rom,source):
                         command.update(routine='prepare_slot1_appearance',name='Prepare Scripted Appearance beside Event Slot 1')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb2968a:
                         command.update(routine='epilogue_isaach_exit',name='Send Isaach’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb296bf:
+                        command.update(routine='epilogue_new_thracia_exit',name='Send New Thracia’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
+                        command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:
+                        command.update(routine='epilogue_new_thracia_entrance',name='Bring New Thracia’s Epilogue Group into Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb29673:
                         command.update(routine='epilogue_isaach_entrance',name='Bring Isaach’s Epilogue Group into Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb294c0:

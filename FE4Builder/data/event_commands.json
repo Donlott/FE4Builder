@@ -109957,9 +109957,10 @@
           "offset": 46,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Reveal Scripted Appearance",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "reveal_arion_scene_appearance"
         },
         {
           "offset": 50,
@@ -110005,9 +110006,10 @@
           "offset": 63,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 67,
@@ -110029,9 +110031,10 @@
           "offset": 72,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 76,
@@ -130114,9 +130117,10 @@
           "offset": 95,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring New Thracia\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_new_thracia_entrance"
         },
         {
           "offset": 99,
@@ -130235,9 +130239,10 @@
           "offset": 129,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send New Thracia\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_new_thracia_exit"
         },
         {
           "offset": 133,
@@ -130259,9 +130264,10 @@
           "offset": 135,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Agustria\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_agustria_entrance"
         },
         {
           "offset": 139,
