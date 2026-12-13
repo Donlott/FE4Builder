@@ -130386,9 +130386,10 @@
           "offset": 169,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Agustria\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_agustria_exit"
         },
         {
           "offset": 173,
@@ -130410,9 +130411,10 @@
           "offset": 175,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Verdane\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_verdane_entrance"
         },
         {
           "offset": 179,
@@ -130531,9 +130533,10 @@
           "offset": 209,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Verdane\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_verdane_exit"
         },
         {
           "offset": 213,
@@ -130555,9 +130558,10 @@
           "offset": 215,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Yngvi\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_yngvi_entrance"
         },
         {
           "offset": 219,
@@ -130676,9 +130680,10 @@
           "offset": 249,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Yngvi\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_yngvi_exit"
         },
         {
           "offset": 253,

@@ -118,6 +118,16 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='epilogue_isaach_exit',name='Send Isaach’s Epilogue Group out of Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296bf:
         command.update(routine='epilogue_new_thracia_exit',name='Send New Thracia’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296f4:
+        command.update(routine='epilogue_agustria_exit',name='Send Agustria’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29712:
+        command.update(routine='epilogue_verdane_entrance',name='Bring Verdane’s Epilogue Group into Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29729:
+        command.update(routine='epilogue_verdane_exit',name='Send Verdane’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29747:
+        command.update(routine='epilogue_yngvi_entrance',name='Bring Yngvi’s Epilogue Group into Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb2975e:
+        command.update(routine='epilogue_yngvi_exit',name='Send Yngvi’s Epilogue Group out of Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
         command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:
@@ -263,6 +273,16 @@ def build(rom,source):
                         command.update(routine='epilogue_isaach_exit',name='Send Isaach’s Epilogue Group out of Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb296bf:
                         command.update(routine='epilogue_new_thracia_exit',name='Send New Thracia’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb296f4:
+                        command.update(routine='epilogue_agustria_exit',name='Send Agustria’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29712:
+                        command.update(routine='epilogue_verdane_entrance',name='Bring Verdane’s Epilogue Group into Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29729:
+                        command.update(routine='epilogue_verdane_exit',name='Send Verdane’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29747:
+                        command.update(routine='epilogue_yngvi_entrance',name='Bring Yngvi’s Epilogue Group into Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb2975e:
+                        command.update(routine='epilogue_yngvi_exit',name='Send Yngvi’s Epilogue Group out of Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
                         command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:
