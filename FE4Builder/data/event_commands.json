@@ -130705,9 +130705,10 @@
           "offset": 255,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Friege\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_friege_entrance"
         },
         {
           "offset": 259,
@@ -130826,9 +130827,10 @@
           "offset": 289,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Friege\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_friege_exit"
         },
         {
           "offset": 293,
@@ -130850,9 +130852,10 @@
           "offset": 295,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Dozel\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_dozel_entrance"
         },
         {
           "offset": 299,
@@ -130971,9 +130974,10 @@
           "offset": 329,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Dozel\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_dozel_exit"
         },
         {
           "offset": 333,
@@ -130995,9 +130999,10 @@
           "offset": 335,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Edda\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_edda_entrance"
         },
         {
           "offset": 339,
