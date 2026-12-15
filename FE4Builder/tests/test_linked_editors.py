@@ -43,11 +43,14 @@ class LinkedEditorTests(unittest.TestCase):
             self.assertFalse(app.navigation)
             field=next(f for f in module.fields if f.name=='Equipment 1')
             value=values[next(i for i,f in enumerate(module.fields) if f.name=='Equipment 1')]
-            mode,name,index=field_target(app.rom,field,value)
+            from item_window import ItemWindow
+            target=field_target(app.rom,field,value)
             app.linked_buttons['Equipment 1'].invoke()
-            self.assertEqual(app.mode,mode)
-            self.assertEqual(app.modules[app.record[0]].name,name)
-            self.assertEqual(app.record[1],index)
+            window, = [w for w in app.winfo_children() if isinstance(w,ItemWindow)]
+            self.assertEqual((window.kind,window.current),('slots',value))
+            direct=Field('Equipment 1',0,1,{},reference='FE4 Weapon List.txt')
+            self.assertEqual(field_target(app.rom,direct,window.model.assignments[value]),target)
+            self.assertEqual((app.mode, app.record, app.search.get()),('Character Editor',(0,0),'00'))
             self.assertEqual(bytes(self.rom.data),before)
         finally:app.destroy()
 

@@ -14,54 +14,65 @@ class EventCommandWindow(tk.Toplevel):
         self.transient(app);self.grab_set()
         top=ttk.Frame(self,padding=12);top.pack(fill='x')
         ttk.Label(top,text='Event Editor',style='Title.TLabel').pack(side='left')
-        ttk.Button(top,text='Write to ROM',command=self.save).pack(side='right')
+        ttk.Button(top,text='Write to ROM',style='Primary.TButton',command=self.save).pack(side='right')
         ttk.Button(top,text='Save & Launch (F5)',command=self.launch).pack(side='right',padx=8)
-        ttk.Label(self,text='Edit unit deployments, music, sound commands, sprite preparation, cameras, pauses and fades. Other commands are read-only.\n'
-                  'Script length and command order are preserved. Route edits create private copies. Test edited scenes in-game.',padding=(12,0)).pack(anchor='w')
+        ttk.Label(self,text='Choose an event, then select a command to inspect or edit. Route edits create private copies. Test edited scenes in-game.',padding=(12,0)).pack(anchor='w')
         body=ttk.Panedwindow(self,orient='horizontal');body.pack(fill='both',expand=True,padx=12,pady=8)
-        left=ttk.Frame(body);body.add(left,weight=1)
-        ttk.Label(left,text='Chapter').pack(anchor='w')
+        left=ttk.Frame(body,padding=(0,0,6,0));body.add(left,weight=1)
+        ttk.Label(left,text='Chapter',font='TkHeadingFont').pack(anchor='w')
         self.chapter=ttk.Combobox(left,state='readonly',values=CHAPTERS,width=25);self.chapter.current(0);self.chapter.pack(fill='x',pady=4)
         self.chapter.bind('<<ComboboxSelected>>',self.change_chapter)
-        self.search=tk.StringVar();ttk.Entry(left,textvariable=self.search).pack(fill='x',pady=(0,6))
+        ttk.Label(left,text='Name, ID or command  (Ctrl+F)',wraplength=184).pack(anchor='w',pady=(4,2))
+        search_row=ttk.Frame(left);search_row.pack(fill='x')
+        self.search=tk.StringVar();self.search_box=ttk.Entry(search_row,textvariable=self.search,width=12)
+        self.search_box.pack(side='left',fill='x',expand=True)
+        ttk.Button(search_row,text='Clear',width=5,command=lambda:self.search.set('')).pack(side='right',padx=(4,0))
+        self.bind('<Control-f>',self.focus_search)
+        self.search_box.bind('<Escape>',lambda _:self.search.set(''))
         self.search.trace_add('write',lambda *_:self.populate())
-        ttk.Label(left,text='Search event names, IDs or commands').pack(anchor='w')
+        self.results=tk.StringVar()
+        ttk.Label(left,textvariable=self.results,font='TkHeadingFont').pack(anchor='w',pady=(10,4))
         frame=ttk.Frame(left);frame.pack(fill='both',expand=True)
         self.list=tk.Listbox(frame,exportselection=False,width=32);bar=ttk.Scrollbar(frame,command=self.list.yview)
-        bar.pack(side='right',fill='y');self.list.config(yscrollcommand=bar.set);self.list.pack(fill='both',expand=True)
+        horizontal=ttk.Scrollbar(frame,orient='horizontal',command=self.list.xview);horizontal.pack(side='bottom',fill='x')
+        bar.pack(side='right',fill='y');self.list.config(yscrollcommand=bar.set,xscrollcommand=horizontal.set);self.list.pack(fill='both',expand=True)
         self.list.bind('<<ListboxSelect>>',self.select)
         right_shell=ttk.Frame(body);body.add(right_shell,weight=3)
         self.tabs=ttk.Notebook(right_shell);self.tabs.pack(fill='both',expand=True)
-        right=ttk.Frame(self.tabs);self.tabs.add(right,text='Commands')
+        right=ttk.Frame(self.tabs,padding=(8,6));self.tabs.add(right,text='Commands')
         self.reference_text=self.text_tab('Reference & live bytes')
         self.triggers_text=self.text_tab('Chapter triggers')
-        self.heading=tk.StringVar();ttk.Label(right,textvariable=self.heading,font=('Segoe UI',12,'bold')).pack(anchor='w')
+        self.heading=tk.StringVar();ttk.Label(right,textvariable=self.heading,font=('Segoe UI',12,'bold')).pack(fill='x')
         frame=ttk.Frame(right);frame.pack(fill='both',expand=True,pady=8)
-        self.commands=ttk.Treeview(frame,columns=('state','address','command'),show='headings',selectmode='browse',height=9)
-        for name,title,width in [('state','Capability',85),('address','PC address',85),('command','Command / loaded parameters',500)]:
-            self.commands.heading(name,text=title);self.commands.column(name,width=width,stretch=name=='command')
+        self.commands=ttk.Treeview(frame,columns=('state','address','command'),show='headings',selectmode='browse',height=6)
+        for name,title,width in [('state','Status',95),('address','PC address',95),('command','Command / loaded parameters',440)]:
+            anchor='w' if name=='command' else 'center'
+            self.commands.heading(name,text=title,anchor=anchor);self.commands.column(name,width=width,stretch=name=='command',anchor=anchor)
+        self.commands.tag_configure('readonly',foreground='#586274')
+        self.commands.tag_configure('pending',background='#fae6ac',foreground='#603d0f')
         bar=ttk.Scrollbar(frame,command=self.commands.yview);bar.pack(side='right',fill='y')
         self.commands.config(yscrollcommand=bar.set);self.commands.pack(fill='both',expand=True)
         self.commands.bind('<<TreeviewSelect>>',self.select_command)
         shell=ttk.Frame(right,height=190);shell.pack(fill='both',expand=True)
         self.parameters=scrollable_frame(shell,padding=8);self.parameter_canvas=self.parameters.master
+        self.parameter_canvas.configure(height=145,width=300)
         self.command_heading=tk.StringVar();ttk.Label(self.parameters,textvariable=self.command_heading,font=('Segoe UI',11,'bold')).pack(anchor='w')
         self.help=tk.StringVar();self.help_label=ttk.Label(self.parameters,textvariable=self.help,wraplength=680,justify='left',anchor='nw')
         self.fields=ttk.Frame(self.parameters);self.fields.pack(fill='x')
         self.help_label.pack(anchor='w',pady=8)
         self.raw=tk.StringVar();self.raw_label=ttk.Label(self.parameters,textvariable=self.raw,font=('Consolas',10),wraplength=680,justify='left');self.raw_label.pack(anchor='w',pady=8)
         self.parameters.bind('<Configure>',self.wrap_parameter_help,add='+')
-        actions=ttk.Frame(right);actions.pack(fill='x',pady=8)
-        self.dialogue_button=ttk.Button(actions,text='Open in Dialogue Editor…',command=self.open_dialogue,state='disabled');self.dialogue_button.pack(side='right',padx=6)
-        self.ai_button=ttk.Button(actions,text='Inspect selected AI…',command=self.inspect_ai,state='disabled');self.ai_button.pack(side='right',padx=6)
-        self.audio_button=ttk.Button(actions,text='Preview audio…',command=self.preview_audio,state='disabled');self.audio_button.pack(side='right')
+        actions=ttk.Frame(right);actions.pack(side='bottom',fill='x',pady=6,before=frame)
+        self.dialogue_button=ttk.Button(actions,text='Open in Dialogue Editor…',command=self.open_dialogue,state='disabled')
+        self.ai_button=ttk.Button(actions,text='Inspect selected AI…',command=self.inspect_ai,state='disabled')
+        self.audio_button=ttk.Button(actions,text='Preview audio…',command=self.preview_audio,state='disabled')
         ttk.Button(actions,text='Reload script',command=self.reload).pack(side='left')
         ttk.Button(actions,text='Undo ROM',command=lambda:self.history(False)).pack(side='left',padx=6)
         ttk.Button(actions,text='Redo ROM',command=lambda:self.history(True)).pack(side='left')
-        linked=ttk.Frame(right);linked.pack(fill='x')
+        linked=ttk.Frame(right);linked.pack(side='bottom',fill='x',before=actions)
         for label,kind in [('Reinforcements','reinforcements'),('Conversations','conversations'),('Objectives','objectives'),('Village Rewards','villages')]:
             ttk.Button(linked,text=label,command=lambda k=kind:self.open_linked(k)).pack(side='left',padx=3)
-        self.status=tk.StringVar();ttk.Label(self,textvariable=self.status,padding=8,wraplength=1120,relief='sunken').pack(side='bottom',fill='x')
+        self.status=tk.StringVar();ttk.Label(self,textvariable=self.status,padding=8,wraplength=900,background='#142941',foreground='#fff4d6').pack(side='bottom',fill='x',before=body)
         self.visible=[]
         self.focus_event(event_id if event_id is not None else catalogue()['entries'][0]['id'])
         self.protocol('WM_DELETE_WINDOW',self.close);self.bind('<F5>',lambda _:self.launch())
@@ -77,15 +88,25 @@ class EventCommandWindow(tk.Toplevel):
     def put(self,text,value):
         text.config(state='normal');text.delete('1.0','end');text.insert('1.0',value);text.config(state='disabled')
 
+    def focus_search(self,_):
+        self.search_box.focus_set()
+        self.search_box.selection_range(0,'end')
+        return 'break'
+
     def populate(self):
         query=self.search.get().strip().casefold();chapter=self.chapter.current()
         self.visible=[i for i,e in enumerate(catalogue()['entries']) if e['chapter']==chapter and query in (f"{e['id']:03X} {e['id']} "+e['label']+' '+e.get('source','')+' '+' '.join(c['name'] for c in e['commands'])).casefold()]
         self.visible.sort(key=lambda i:catalogue()['entries'][i]['id'])
+        count=len(self.visible)
+        self.results.set('No matching events' if not count else f'{count} event'+('s' if count!=1 else ''))
         self.list.delete(0,'end')
+        self.list.xview_moveto(0)
         for i in self.visible:
             e=catalogue()['entries'][i];count=sum(c['editable'] for c in e['commands'])
             self.list.insert('end',f"{e['id']:03X} · {e['label']} ({count} editable)")
-        if self.current in self.visible:self.list.selection_set(self.visible.index(self.current))
+        if self.current in self.visible:
+            row=self.visible.index(self.current)
+            self.list.selection_set(row);self.list.see(row)
 
     def change_chapter(self,_=None):
         if not self.settle():
@@ -138,7 +159,10 @@ class EventCommandWindow(tk.Toplevel):
         if self.command in self.drafts:
             self.drafts[self.command]=tuple(str(options.get(var.get(),var.get())) for var,options in zip(self.variables,self.field_options))
             item=str(self.command)
-            if self.commands.exists(item):self.commands.set(item,'state','Editable *' if self.drafts[self.command]!=self.loaded.get(self.command) else 'Editable')
+            if self.commands.exists(item):
+                changed=self.drafts[self.command]!=self.loaded.get(self.command)
+                self.commands.set(item,'state','Pending' if changed else 'Editable')
+                self.commands.item(item,tags=('pending',) if changed else ())
     def pending(self):
         self.remember_command();return self.model is not None and self.drafts!=self.loaded
     def settle(self):
@@ -152,12 +176,15 @@ class EventCommandWindow(tk.Toplevel):
         if index==self.current:return
         if self.settle():self.load(index)
         else:
-            self.list.selection_clear(0,'end');self.list.selection_set(self.visible.index(self.current))
+            self.list.selection_clear(0,'end')
+            if self.current not in self.visible:self.search.set('')
+            if self.current in self.visible:self.list.selection_set(self.visible.index(self.current))
     def load(self,index):
         self.current=index;self.model=None;self.command=None;self.variables=[];self.field_options=[];self.drafts={};self.loaded={}
         self.commands.delete(*self.commands.get_children());self.command_heading.set('');self.help.set('');self.raw.set('')
         self.clear_parameter_fields()
         self.audio_button.config(state='disabled');self.ai_button.config(state='disabled');self.dialogue_button.config(state='disabled')
+        for button in (self.dialogue_button,self.ai_button,self.audio_button):button.pack_forget()
         self.heading.set(catalogue()['entries'][index]['label'])
         self.show_reference(index)
         try:self.model=EventCommands(self.rom,index)
@@ -165,13 +192,13 @@ class EventCommandWindow(tk.Toplevel):
             self.status.set('Editing disabled: '+str(error));self.tabs.select(self.reference_text.master);return
         for i,c in enumerate(self.model.commands):
             if c['editable']:self.drafts[i]=tuple(map(str,self.model.values(i)))
-            self.commands.insert('','end',iid=str(i),values=('Editable' if c['editable'] else 'Read-only',f'{self.model.profile["start"]+c["offset"]:06X}',self.model.describe(i)))
+            self.commands.insert('','end',iid=str(i),tags=() if c['editable'] else ('readonly',),values=('Editable' if c['editable'] else 'Read-only',f'{self.model.profile["start"]+c["offset"]:06X}',self.model.describe(i)))
         self.loaded=self.drafts.copy()
         if self.model.commands:
             selected=next(iter(self.drafts),0);self.commands.selection_set(str(selected));self.commands.see(str(selected));self.select_command()
         if not self.model.commands:
             self.status.set('Read-only layout: '+self.model.entry.get('unsupported','No decoded commands.'));self.tabs.select(self.reference_text.master);return
-        self.status.set('Loaded live operands from a verified layout. Edits remain pending until Write to ROM. No commands are inserted or removed.')
+        self.status.set(f'{len(self.drafts)} of {len(self.model.commands)} commands editable. Changes stay pending until Write to ROM. Script length and order are preserved.')
     def select_command(self,_=None):
         selected=self.commands.selection()
         if not selected or self.model is None:return
@@ -183,6 +210,9 @@ class EventCommandWindow(tk.Toplevel):
             self.after_cancel(self._parameter_reset);self._parameter_reset=None
         c=self.model.commands[index];self.dialogue_button.config(state='normal' if c['opcode'] in (0x0c,0x14) else 'disabled');self.ai_button.config(state='normal' if c['opcode']==0x24 else 'disabled');self.command_heading.set(f'Command {index+1} · '+c['name'].replace('_',' ').title())
         self.audio_button.config(state='normal' if c['opcode'] in (0x0e,0x11,0x12) else 'disabled')
+        for button in (self.dialogue_button,self.ai_button,self.audio_button):
+            if button.instate(['disabled']):button.pack_forget()
+            else:button.pack(side='right',padx=4)
         self.help.set(HELP.get(schema(c),'Read-only command. Use the linked dialogue, reinforcement, conversation or objective editor where supported.'))
         if not c['editable']:
             raw=self.model.snapshot[c['offset']:c['offset']+c['size']]

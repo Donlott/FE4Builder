@@ -36,11 +36,8 @@ class App(tk.Tk):
         from ui_common import ContextStore
         self.ui_context=ContextStore();self.ui_context_ready=False
         self.field_controls=[];self._rendering=False;self.advanced_expanded=False;self.usage_index=None
-        style = ttk.Style(self)
-        style.theme_use('vista' if 'vista' in style.theme_names() else 'clam')
-        style.configure('Title.TLabel', font=('Segoe UI', 17, 'bold'))
-        style.configure('Subtitle.TLabel', foreground='#526274')
-        style.configure('Changed.TLabel',foreground='#905300');style.configure('Error.TLabel',foreground='#b12b2b');style.configure('Warning.TLabel',foreground='#926400')
+        import ui_theme
+        ui_theme.install(self)
         menu = tk.Menu(self)
         file = tk.Menu(menu, tearoff=False)
         file.add_command(label='Open ROM…', command=self.open_rom, accelerator='Ctrl+O')
@@ -65,49 +62,66 @@ class App(tk.Tk):
         menu.add_cascade(label='Emulator',menu=emulator_menu)
         menu.add_command(label='Patches',command=self.edit_patches)
         self.config(menu=menu)
-        bar = ttk.Frame(self, padding=12)
-        self.top_bar=bar
+        self.toolbar = ttk.Frame(self)
+        bar = ttk.Frame(self.toolbar, padding=(14, 8), style='Banner.TFrame')
         bar.pack(fill='x')
-        ttk.Label(bar, text='FE4Builder', style='Title.TLabel').pack(side='left')
-        self.breadcrumb = ttk.Label(bar, text='  /  Main Menu', style='Subtitle.TLabel')
-        self.breadcrumb.pack(side='left')
-        ttk.Button(bar, text='Main Menu', command=self.show_menu).pack(side='left', padx=16)
-        self.back_button=ttk.Button(bar,text='Back',command=self.link_back,state='disabled')
+        emblem = BUILDER_DIR/'assets'/'sigurd-standing.png'
+        self.emblem = tk.PhotoImage(master=self, file=str(emblem)) if emblem.exists() else ''
+        ttk.Label(bar, text='FE4Builder', image=self.emblem, compound='left',
+                  style='Brand.TLabel').pack(side='left')
+        ttk.Button(bar, text='Save a copy...', command=self.save, style='Banner.TButton').pack(side='right')
+        ttk.Button(bar, text='Open ROM...', command=self.open_rom, style='Banner.TButton').pack(side='right', padx=8)
+        ttk.Button(bar, text='Main Menu', command=self.show_menu, style='Banner.TButton').pack(side='left', padx=14)
+        self.back_button=ttk.Button(bar,text='Back',command=self.link_back,state='disabled',style='Banner.TButton')
         self.back_button.pack(side='left')
-        ttk.Button(bar, text='Save a copy…', command=self.save).pack(side='right')
-        ttk.Button(bar, text='Open ROM…', command=self.open_rom).pack(side='right', padx=8)
-        self.file_label = ttk.Label(self, text='Open a Fire Emblem 4 ROM to begin.', padding=(12, 4))
-        self.file_label.pack(fill='x')
-        history_bar=ttk.Frame(self,padding=(12,4))
-        self.history_bar=history_bar
+        self.breadcrumb = ttk.Label(bar, style='Trail.TLabel')
+        self.breadcrumb.pack(side='left', fill='x', expand=True)
+        tk.Frame(self.toolbar,bg=ui_theme.GOLD,height=2).pack(fill='x')
+        history_bar=ttk.Frame(self.toolbar,padding=(12,5))
         history_bar.pack(fill='x')
         self.undo_button=ttk.Button(history_bar,text='Undo',command=lambda: self.history_step(False),state='disabled')
         self.undo_button.pack(side='left')
         self.redo_button=ttk.Button(history_bar,text='Redo',command=lambda: self.history_step(True),state='disabled')
         self.redo_button.pack(side='left',padx=6)
         ttk.Button(history_bar,text='Change History / Backups',command=self.show_history).pack(side='left',padx=6)
-        ttk.Label(history_bar,text='Automatic backup before every overwrite',style='Subtitle.TLabel').pack(side='left',padx=12)
-        self.save_indicator=tk.StringVar(value='No ROM loaded')
-        self.save_state_label=ttk.Label(self,textvariable=self.save_indicator,padding=(12,2),foreground='#905300')
-        self.save_state_label.pack(fill='x')
-        ttk.Button(history_bar,text='Save & Launch (F5)',command=self.save_and_launch).pack(side='right')
+        ttk.Button(history_bar,text='Save & Launch (F5)',command=self.save_and_launch,style='Primary.TButton').pack(side='right')
         ttk.Button(history_bar,text='Emulator...',command=self.configure_emulator).pack(side='right',padx=8)
+        info=ttk.Frame(self.toolbar)
+        info.pack(fill='x')
+        self.save_indicator=tk.StringVar()
+        self.save_state_label=ttk.Label(info,textvariable=self.save_indicator,padding=(12,3),style='Footer.TLabel')
+        self.save_state_label.pack(side='right')
+        self.file_label = ttk.Label(info, padding=(12,3),style='Footer.TLabel',cursor='hand2')
+        self.file_label.pack(fill='x',expand=True)
+        self.file_label.bind('<Button-1>',lambda event:self.show_rom_path())
         from home_menu import build_home
         self.home=build_home(self)
         body = self.body = ttk.Panedwindow(self, orient='horizontal')
         left = ttk.Frame(body, width=245)
         body.add(left, weight=0)
-        self.table_label = ttk.Label(left, text='Character table')
+        self.table_label = ttk.Label(left, text='Character table', style='Section.TLabel')
         self.table_label.pack(anchor='w')
         self.table = ttk.Combobox(left, state='readonly', values=[m.name.replace('FE4 ', '') for m in self.modules])
         self.table.current(0)
         self.table.pack(fill='x', pady=(5, 12))
         self.table.bind('<<ComboboxSelected>>', self.change_table)
         self.search = tk.StringVar()
-        ttk.Entry(left, textvariable=self.search).pack(fill='x')
-        ttk.Label(left, text='Search by name or record number', style='Subtitle.TLabel').pack(anchor='w', pady=(3, 8))
+        find = ttk.Frame(left)
+        find.pack(fill='x')
+        self.record_search = ttk.Entry(find, textvariable=self.search)
+        self.record_search.pack(side='left',fill='x',expand=True)
+        ttk.Button(find,text='Clear',command=lambda:self.search.set('')).pack(side='right',padx=(4,0))
+        self.record_search.bind('<Escape>',lambda event:self.search.set(''))
+        self.record_search.bind('<Return>',self.open_search_result)
+        self.bind('<Control-f>',self.focus_record_search,add='+')
+        ttk.Label(left, text='Find by name or hex ID   Ctrl+F', style='Subtitle.TLabel').pack(anchor='w', pady=(3, 6))
         self.search.trace_add('write', lambda *_: self.populate())
+        self.result_count=ttk.Label(left,style='Subtitle.TLabel')
+        self.result_count.pack(side='bottom',anchor='w',pady=(4,0))
         self.list = tk.Listbox(left, font=('Segoe UI', 11), activestyle='none', exportselection=False)
+        records=ttk.Scrollbar(left,command=self.list.yview)
+        records.pack(side='right',fill='y')
+        self.list.configure(yscrollcommand=records.set)
         self.list.pack(fill='both', expand=True)
         self.list.bind('<<ListboxSelect>>', self.select)
         right = ttk.Frame(body, padding=(14, 0, 0, 0))
@@ -118,17 +132,13 @@ class App(tk.Tk):
         self.address.pack(anchor='w', pady=(4, 8))
         actions = ttk.Frame(right)
         actions.pack(fill='x', pady=(0, 8))
-        self.apply_button = ttk.Button(actions, text='Write to ROM', command=self.write_original, state='disabled')
+        self.apply_button = ttk.Button(actions, text='Write to ROM', style='Primary.TButton', command=self.write_original, state='disabled')
         self.apply_button.pack(side='right')
         ttk.Button(actions, text='Reload record', command=self.reload).pack(side='right', padx=8)
         self.name_button = ttk.Button(actions,text='Edit character name…',command=self.edit_selected_name,state='disabled')
-        self.name_button.pack(side='left')
         self.map_button=ttk.Button(actions,text='Map Army Editor...',command=self.edit_army_map,state='disabled')
-        self.map_button.pack(side='left',padx=8)
         self.sprite_button=ttk.Button(actions,text='Sprite sheets...',command=self.show_class_sprites,state='disabled')
-        self.sprite_button.pack(side='left',padx=8)
         self.item_browser_button=ttk.Button(actions,text='Browse items...',command=self.browse_items,state='disabled')
-        self.item_browser_button.pack(side='left',padx=8)
         self.portrait_frame=ttk.Frame(right)
         self.portrait_label=tk.Label(self.portrait_frame,bg='#172238',cursor='hand2')
         self.portrait_label.bind('<Button-1>',lambda e:self.open_linked_portrait())
@@ -180,7 +190,7 @@ class App(tk.Tk):
         self.validation_label.pack(side='left',fill='x',expand=True)
         ttk.Button(help_actions,text='Check record / Shared data...',command=self.check_current_record).pack(side='right')
         ttk.Button(help_actions,text='Go to first issue',command=self.focus_first_issue).pack(side='right',padx=6)
-        self.canvas = tk.Canvas(right, highlightthickness=0, background='#f0f0f0')
+        self.canvas = tk.Canvas(right, highlightthickness=0, background=ui_theme.PAPER)
         scroll = ttk.Scrollbar(right, orient='vertical', command=self.canvas.yview)
         scroll.pack(side='right', fill='y')
         self.canvas.pack(fill='both', expand=True)
@@ -200,17 +210,8 @@ class App(tk.Tk):
         self.bind('<Control-z>',lambda e: self.history_step(False))
         self.bind('<Control-y>',lambda e: self.history_step(True))
         self.protocol('WM_DELETE_WINDOW', self.close)
-        from rom_selector import last_rom
-        self.last_rom_path=last_rom()
-        self.rom_selector=ttk.Frame(self,padding=36)
-        ttk.Label(self.rom_selector,text='Choose a Fire Emblem 4 ROM',style='Title.TLabel').pack(anchor='w',pady=(0,12))
-        ttk.Label(self.rom_selector,text='Open a ROM to access the editors. Your last ROM location is remembered.',style='Subtitle.TLabel').pack(anchor='w',pady=(0,24))
-        ttk.Button(self.rom_selector,text='Browse for ROM…',command=self.open_rom).pack(anchor='w',ipadx=24,ipady=12)
-        ttk.Label(self.rom_selector,text='Last opened ROM',font=('Segoe UI',11,'bold')).pack(anchor='w',pady=(28,8))
-        self.last_rom_label=ttk.Label(self.rom_selector,wraplength=850)
-        self.last_rom_label.pack(anchor='w')
-        self.reopen_button=ttk.Button(self.rom_selector,text='Open last ROM',command=lambda:self.open_rom(self.last_rom_path))
-        self.reopen_button.pack(anchor='w',pady=12,ipadx=24,ipady=8)
+        from rom_selector import build_rom_selector
+        build_rom_selector(self)
         self.show_rom_selector()
         from ui_common import fit_window
         fit_window(self)
@@ -438,7 +439,8 @@ class App(tk.Tk):
     def refresh_draft_state(self):
         if self._rendering or not hasattr(self,'save_indicator'):return
         dirty=bool(self.rom and (self.pending() or self.rom.dirty))
-        self.save_indicator.set('Unsaved changes to the opened ROM — Ctrl+S writes; Save a copy keeps this editing target' if dirty else 'No pending edits — automatic backups protect every overwrite' if self.rom else 'Choose a ROM to begin')
+        self.save_indicator.set('Unsaved changes  |  Ctrl+S writes to ROM' if dirty else 'No pending edits  |  Automatic backups')
+        self.save_state_label.configure(foreground='#933c15' if dirty else '#285948')
         self.apply_button.config(state='normal' if dirty and self.record is not None else 'disabled')
         self.title(self.title().removesuffix(' *')+(' *' if dirty else ''))
         issues=getattr(self,'current_issues',[])
@@ -655,9 +657,7 @@ class App(tk.Tk):
             self.show_rom_selector();return
         if not self.settle():
             return
-        self.top_bar.pack(fill='x',before=self.save_state_label)
-        self.file_label.pack(fill='x',before=self.save_state_label)
-        self.history_bar.pack(fill='x',before=self.save_state_label)
+        self.show_toolbar()
         self.remember_editor()
         # Discarded field edits must not reappear when reopening the editor.
         if self.record is not None:
@@ -667,13 +667,21 @@ class App(tk.Tk):
         self.body.pack_forget()
         self.rom_selector.pack_forget()
         self.home.pack(fill='both', expand=True, before=self.status_label)
-        self.breadcrumb.config(text='  /  Main Menu')
+        self.breadcrumb.config(text='')
         self.title('FE4Builder — Main Menu')
         self.refresh_draft_state()
 
+    def show_toolbar(self):
+        if not self.toolbar.winfo_manager():
+            self.status_label.pack(fill='x',side='bottom')
+            self.toolbar.pack(fill='x',before=self.status_label)
+
     def show_rom_selector(self):
-        self.home.pack_forget();self.body.pack_forget();self.history_bar.pack_forget();self.top_bar.pack_forget();self.file_label.pack_forget()
-        self.rom_selector.pack(fill='both',expand=True,before=self.status_label)
+        self.home.pack_forget()
+        self.body.pack_forget()
+        self.toolbar.pack_forget()
+        self.status_label.pack_forget()
+        self.rom_selector.pack(fill='both',expand=True)
         self.last_rom_label.config(text=self.last_rom_path or 'No ROM has been opened yet.')
         self.reopen_button.config(state='normal' if self.last_rom_path else 'disabled')
         self.breadcrumb.config(text='  /  ROM Selector')
@@ -899,9 +907,7 @@ class App(tk.Tk):
         if not linked:
             self.navigation.clear()
             self.back_button.config(state='disabled')
-        self.top_bar.pack(fill='x',before=self.save_state_label)
-        self.file_label.pack(fill='x',before=self.save_state_label)
-        self.history_bar.pack(fill='x',before=self.save_state_label)
+        self.show_toolbar()
         self.mode = mode
         self.record = None
         try:
@@ -1019,15 +1025,37 @@ class App(tk.Tk):
         self.table.config(values=[m.name.replace('FE4 ', '') for m in modules])
         self.table.current(0)
         self.record = None
-        self.file_label.config(text=f'{rom.path.name}  |  {len(rom.data):,} bytes  |  Copier header: {rom.header} bytes')
-        self.populate()
-        self.list.selection_set(0)
-        self.select()
+        name=rom.path.name
+        if len(name)>50:
+            name=name[:29]+'...'+name[-18:]
+        self.file_label.config(text=f'{name}   |   {len(rom.data):,} bytes   |   Header {rom.header} B   |   Show path')
+        # Defer record decoding until an editor is actually opened.
+        if not selecting and not self.home.winfo_manager():
+            self.populate()
+            self.list.selection_set(0)
+            self.select()
         self.last_rom_path=str(rom.path.resolve())
         try:remember(rom.path)
         except OSError as error:self.status.set(f'ROM opened, but its location could not be remembered: {error}')
+        if self.home.winfo_ismapped():self.refresh_home()
         if selecting:self.show_menu()
         return True
+
+    def focus_record_search(self,event):
+        if self.body.winfo_ismapped():
+            self.record_search.focus_set()
+            self.record_search.selection_range(0,'end')
+            return 'break'
+
+    def open_search_result(self,event):
+        if self.visible:
+            self.list.selection_clear(0,'end')
+            self.list.selection_set(0)
+            self.list.activate(0)
+            self.list.see(0)
+            self.list.focus_set()
+            self.select()
+        return 'break'
 
     def populate(self):
         module = self.modules[self.table.current()]
@@ -1037,6 +1065,7 @@ class App(tk.Tk):
         from item_expansion import enabled,ITEM_MODULE
         allowed = set(enabled(self.rom,'slots')) if self.rom and module.name=='FE4 Player Weapon Editor' else set(enabled(self.rom,'items')) if self.rom and module.name==ITEM_MODULE else None
         self.visible = [i for i, name in enumerate(names) if (allowed is None or i+first in allowed) and query in f'{i+first:02X} {name}'.lower()]
+        self.result_count.configure(text=f'{len(self.visible)} records' if self.visible else 'No matches. Clear the search.')
         self.list.delete(0, 'end')
         for i in self.visible:
             self.list.insert('end', f'{i+first:02X}  {names[i]}')
@@ -1119,6 +1148,11 @@ class App(tk.Tk):
         self.name_button.config(state='normal' if any(f.name=='Char Name' for f in module.fields) else 'disabled')
         self.map_button.config(state='normal' if self.mode=='Army Editor' and table<12 else 'disabled')
         self.sprite_button.config(state='normal' if self.mode=='Class Editor' else 'disabled')
+        for action in (self.name_button,self.map_button,self.sprite_button):
+            if action.instate(['disabled']):
+                action.pack_forget()
+            else:
+                action.pack(side='left',padx=(0,8))
         self.update_portrait_preview(module,index)
         from item_art import ItemArt
         self.item_art=ItemArt(self.rom)

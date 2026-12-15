@@ -4,13 +4,32 @@ from tkinter import ttk
 
 
 def build_home(app):
-    home=ttk.Frame(app,padding=24)
-    ttk.Label(home,text='FE4Builder editors',style='Title.TLabel').pack(anchor='w')
-    header=ttk.Frame(home);header.pack(fill='x',pady=(8,16))
-    ttk.Label(header,text='Choose a category or search for a tool.',style='Subtitle.TLabel').pack(side='left')
-    ttk.Label(header,text='Find editor').pack(side='left',padx=(28,8))
-    search=tk.StringVar();ttk.Entry(header,textvariable=search,width=36).pack(side='left',fill='x',expand=True)
-    tabs=ttk.Notebook(home);tabs.pack(fill='both',expand=True)
+    home = ttk.Frame(app, padding=(16, 8))
+    navy, gold, ivory = '#142941', '#e8c579', '#fffaf0'
+    header = tk.Frame(home, bg=navy)
+    header.pack(fill='x')
+    tk.Frame(home, bg='#be9149', height=3).pack(fill='x', pady=(0, 10))
+    portrait = tk.Label(header, bg=navy, bd=0)
+    portrait.pack(side='left', padx=(12, 10))
+    tk.Label(header, text='Editor directory', bg=navy, fg=ivory,
+             font=('Georgia', 17, 'bold')).pack(side='left')
+    search = tk.StringVar(master=home)
+    ttk.Button(header, text='Clear', width=7, command=lambda: search.set('')).pack(
+        side='right', padx=(8, 16))
+    entry = ttk.Entry(header, textvariable=search, width=32)
+    app.home_entry = entry
+    entry.pack(side='right', pady=14)
+    tk.Label(header, text='Find editor  /  Ctrl+F', bg=navy, fg=gold).pack(side='right', padx=10)
+    tabs = ttk.Notebook(home)
+    tabs.pack(fill='both', expand=True)
+
+    def focus_search(event):
+        if home.winfo_ismapped():
+            entry.focus_set()
+            entry.selection_range(0, 'end')
+            return 'break'
+    app.bind('<Control-f>', focus_search, add='+')
+    entry.bind('<Escape>', lambda event: search.set(''))
     editor=lambda mode:lambda:app.show_editor(mode)
     groups={
         'Characters':[
@@ -51,19 +70,141 @@ def build_home(app):
             ('Patches','Install or remove optional game-code features.',app.edit_patches)]}
     all_tools=[(category,*tool) for category,tools in groups.items() for tool in tools]
     app.home_tools=all_tools;app.home_tabs=tabs;app.home_search=search
-    def cards(frame,tools):
-        for widget in frame.winfo_children():widget.destroy()
-        columns=3 if len(tools)>6 else 2
-        for column in range(columns):frame.columnconfigure(column,weight=1)
-        for i,(name,description,command) in enumerate(tools):
-            card=ttk.Frame(frame,padding=12,relief='groove')
-            card.grid(row=i//columns,column=i%columns,sticky='nsew',padx=8,pady=8)
-            ttk.Button(card,text=name,command=command).pack(fill='x',ipady=8)
-            ttk.Label(card,text=description,wraplength=240 if columns==3 else 360,style='Subtitle.TLabel').pack(anchor='w',pady=(8,0))
+    # Standing unit previews use (character ID, faction palette).
+    units = {'Character Editor': (1, 0), 'Class Editor': (8, 0),
+             'Enemy Editor': (69, 1), 'Holy Character Editor': (25, 1),
+             'Army Editor': (3, 0), 'Map Army Editor': (6, 0),
+             'Children Settings': (25, 0), 'Character Settings': (2, 0)}
+    icons = {'Shop Editor': 32, 'Stat Bonus Editor': 106, 'Event Editor': 48,
+             'Village Rewards': 74, 'AI Viewer': 35, 'Map Editor': 58,
+             'Recruitment & Conversations': 22, 'Reinforcement Editor': 34,
+             'Dialogue Editor': 59, 'Music & Sound Player': 36, 'Patches': 11}
+    badges = []
+
+    def refresh_art(event=None):
+        if app.rom is None:
+            return
+        from portraits import Portrait, export_png
+        from item_art import ItemArt
+        try:
+            face = Portrait(app.rom, 0)
+            portrait.image = tk.PhotoImage(master=home, data=export_png(face.rows, face.colors))
+            portrait.configure(image=portrait.image)
+        except (ValueError, IndexError, tk.TclError, RuntimeError):
+            portrait.configure(image='')
+        from map_sprites import MapSprites
+        sprites = MapSprites(app.rom)
+        try:
+            atlas = ItemArt(app.rom)
+        except (ValueError, IndexError, KeyError, RuntimeError):
+            atlas = None
+        for badge, name, index in badges:
+            try:
+                if name in units:
+                    rows, colors, _ = sprites.sprite(*units[name])
+                    # Remove transparent padding around the standing sprite.
+                    occupied = [i for i, row in enumerate(rows) if any(row)]
+                    rows = rows[occupied[0]:occupied[-1]+1]
+                elif atlas is not None:
+                    rows, colors = atlas.icon(icons.get(name, index))
+                else:
+                    badge.configure(image='')
+                    continue
+                badge.image = tk.PhotoImage(master=home, data=export_png(rows, colors)).zoom(2)
+                badge.configure(image=badge.image)
+            except (ValueError, IndexError, KeyError, tk.TclError, RuntimeError):
+                badge.configure(image='')
+    app.refresh_home = refresh_art
+    home.bind('<Map>', refresh_art)
+
+    def cards(frame, tools):
+        columns = 3 if len(tools) > 4 else 2
+        canvas = tk.Canvas(frame, highlightthickness=0, height=1, width=1,
+                           bg=ttk.Style(home).lookup('TFrame', 'background') or '#efe6d3')
+        scroll = ttk.Scrollbar(frame, command=canvas.yview)
+        canvas.pack(side='left', expand=True, fill='both')
+        content = ttk.Frame(canvas)
+        window = canvas.create_window(0, 0, anchor='nw', window=content)
+        labels = []
+        def layout(event):
+            canvas.itemconfigure(window, width=event.width)
+            for label in labels:
+                label.configure(wraplength=max(80, event.width//columns-90))
+            measure(content)
+        def measure(event):
+            canvas.configure(scrollregion=canvas.bbox(window))
+            if content.winfo_height() > canvas.winfo_height():
+                scroll.pack(side='right', fill='y')
+            else:
+                scroll.pack_forget()
+                canvas.yview_moveto(0)
+        canvas.bind('<Configure>', layout)
+        content.bind('<Configure>', measure)
+        def wheel(event):
+            if content.winfo_height() > canvas.winfo_height():
+                canvas.yview_scroll(-1 if event.num == 4 or event.delta > 0 else 1, 'units')
+        def bind_wheel(widget):
+            for key in ('<MouseWheel>', '<Button-4>', '<Button-5>'):
+                widget.bind(key, wheel)
+        bind_wheel(canvas)
+        bind_wheel(content)
+        for column in range(columns):
+            content.columnconfigure(column, weight=1, uniform='tools')
+        for i,(name, description, command) in enumerate(tools):
+            card = tk.Frame(content, highlightthickness=1, highlightbackground='#c8b893',
+                            bg=ivory, cursor='hand2')
+            card.grid(row=i//columns, column=i%columns, sticky='nsew', padx=5, pady=5)
+            badge = tk.Label(card, text=f'{i+1:02}', fg=gold, bg=navy, padx=4, pady=4)
+            badge.pack(side='left', padx=(10, 8))
+            badges.append((badge, name, i))
+            title = tk.Button(card, text=name, anchor='w', bg=ivory, fg=navy,
+                              activebackground='#f6e7c4', activeforeground=navy,
+                              font=('Segoe UI', 10, 'bold'), bd=0, relief='flat',
+                              highlightcolor='#987026', highlightbackground=ivory,
+                              command=command, justify='left', padx=0, pady=2)
+            title.pack(fill='x', padx=(0, 8), pady=(14, 0))
+            detail = tk.Label(card, text=description, anchor='nw', justify='left',
+                              bg=ivory, fg='#465663', padx=2, pady=0)
+            detail.pack(fill='both', expand=True, padx=(0, 8), pady=(3, 14))
+            labels.extend((title, detail))
+            title.bind('<Return>', lambda event, run=command: run())
+            def reveal(event, card=card):
+                y = card.winfo_y()
+                if y < canvas.canvasy(0) or y+card.winfo_height() > canvas.canvasy(canvas.winfo_height()):
+                    canvas.yview_moveto(y / max(1, content.winfo_height()))
+            title.bind('<FocusIn>', reveal)
+            card.bind('<Enter>', lambda event, c=card: c.configure(highlightbackground='#926726'))
+            card.bind('<Leave>', lambda event, c=card: c.configure(highlightbackground='#c8b893'))
+            for widget in (card, badge, detail):
+                widget.bind('<ButtonRelease-1>', lambda event, run=command: run())
+            for widget in (card, badge, detail, title):
+                bind_wheel(widget)
     for category,tools in groups.items():
         frame=ttk.Frame(tabs,padding=8);tabs.add(frame,text=category);cards(frame,tools)
     results=ttk.Frame(tabs,padding=8)
     previous=[None]
+    listing = tk.Listbox(results, font='TkDefaultFont', exportselection=False,
+                         activestyle='none', bg=ivory, fg=navy, selectbackground=navy,
+                         selectforeground=ivory, bd=0)
+    matches = []
+    def open_selected(event=None):
+        if matches and listing.curselection() and tabs.select() == str(results):
+            matches[listing.curselection()[0]][3]()
+    def focus_results(event):
+        if matches and tabs.select() == str(results):
+            listing.focus_set()
+            return 'break'
+    entry.bind('<Return>', open_selected)
+    entry.bind('<Down>', focus_results)
+    listing.bind('<Escape>', lambda event: (search.set(''), entry.focus_set()))
+    listing.bind('<Double-1>', open_selected)
+    listing.bind('<Return>', open_selected)
+    launch = ttk.Button(results, text='Open selected editor', command=open_selected)
+    launch.pack(side='bottom', anchor='w', pady=8)
+    scroll = ttk.Scrollbar(results, command=listing.yview)
+    scroll.pack(side='right', fill='y')
+    listing.config(yscrollcommand=scroll.set)
+    listing.pack(fill='both', expand=True)
     def filter_tools(*_):
         query=search.get().strip().casefold()
         if not query:
@@ -71,18 +212,19 @@ def build_home(app):
             if previous[0] in tabs.tabs():tabs.select(previous[0])
             return
         if str(results) not in tabs.tabs():previous[0]=tabs.select();tabs.add(results,text='Search results')
-        # A scrolling list keeps broad queries usable at the minimum window size.
-        for widget in results.winfo_children():widget.destroy()
-        listing=tk.Listbox(results,font=('Segoe UI',12),exportselection=False)
-        matches=[tool for tool in all_tools if query in ' '.join(tool[:3]).casefold()]
-        for category,name,description,_ in matches:listing.insert('end',f'{category}  /  {name} — {description}')
-        scroll=ttk.Scrollbar(results,command=listing.yview);scroll.pack(side='right',fill='y')
-        listing.config(yscrollcommand=scroll.set);listing.pack(fill='both',expand=True)
-        def open_selected(_=None):
-            if listing.curselection():matches[listing.curselection()[0]][3]()
-        listing.bind('<Double-1>',open_selected);listing.bind('<Return>',open_selected)
-        ttk.Button(results,text='Open selected editor',command=open_selected).pack(anchor='w',pady=8)
-        if not matches:listing.insert('end','No matching editors.')
+        listing.delete(0, 'end')
+        words = query.split()
+        matches[:] = [tool for tool in all_tools
+                      if all(word in ' '.join(tool[:3]).casefold() for word in words)]
+        matches.sort(key=lambda tool: not tool[1].casefold().startswith(query))
+        for category, name, description, _ in matches:
+            listing.insert('end', f'  {name}    /    {category}    -    {description}')
+        if matches:
+            listing.selection_set(0)
+            listing.activate(0)
+        else:
+            listing.insert('end', '  No matches. Try a shorter search or press Escape to clear.')
+        launch.configure(state='normal' if matches else 'disabled')
         tabs.select(results)
     search.trace_add('write',filter_tools)
     return home
