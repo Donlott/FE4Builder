@@ -138,6 +138,16 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='epilogue_dozel_exit',name='Send Dozel’s Epilogue Group out of Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb297e6:
         command.update(routine='epilogue_edda_entrance',name='Bring Edda’s Epilogue Group into Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb297fd:
+        command.update(routine='epilogue_edda_exit',name='Send Edda’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb2981b:
+        command.update(routine='epilogue_velthomer_entrance',name='Bring Velthomer’s Epilogue Group into Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29832:
+        command.update(routine='epilogue_velthomer_exit',name='Send Velthomer’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29850:
+        command.update(routine='epilogue_chalphy_entrance',name='Bring Chalphy’s Epilogue Group into Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29867:
+        command.update(routine='epilogue_chalphy_exit',name='Send Chalphy’s Epilogue Group out of Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
         command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:
@@ -303,6 +313,16 @@ def build(rom,source):
                         command.update(routine='epilogue_dozel_exit',name='Send Dozel’s Epilogue Group out of Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb297e6:
                         command.update(routine='epilogue_edda_entrance',name='Bring Edda’s Epilogue Group into Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb297fd:
+                        command.update(routine='epilogue_edda_exit',name='Send Edda’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb2981b:
+                        command.update(routine='epilogue_velthomer_entrance',name='Bring Velthomer’s Epilogue Group into Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29832:
+                        command.update(routine='epilogue_velthomer_exit',name='Send Velthomer’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29850:
+                        command.update(routine='epilogue_chalphy_entrance',name='Bring Chalphy’s Epilogue Group into Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29867:
+                        command.update(routine='epilogue_chalphy_exit',name='Send Chalphy’s Epilogue Group out of Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
                         command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:

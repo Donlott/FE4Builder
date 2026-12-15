@@ -131121,9 +131121,10 @@
           "offset": 369,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Edda\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_edda_exit"
         },
         {
           "offset": 373,
@@ -131145,9 +131146,10 @@
           "offset": 375,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Velthomer\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_velthomer_entrance"
         },
         {
           "offset": 379,
@@ -131266,9 +131268,10 @@
           "offset": 409,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Velthomer\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_velthomer_exit"
         },
         {
           "offset": 413,
@@ -131290,9 +131293,10 @@
           "offset": 415,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Chalphy\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_chalphy_entrance"
         },
         {
           "offset": 419,
@@ -131411,9 +131415,10 @@
           "offset": 449,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Chalphy\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_chalphy_exit"
         },
         {
           "offset": 453,
