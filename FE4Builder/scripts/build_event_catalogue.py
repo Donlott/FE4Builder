@@ -58,7 +58,7 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='restore_player_phase_music',name='Restore Phase Music on Player Phase')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x91b08e:
         command.update(routine='active_unit_coordinates',name='Copy Active Unit Coordinates to Event Unit Slot 1')
-    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57,0xb1dc43):
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57,0xb1dc43,0x9d8927):
         command.update(routine='warp_away_slot1',name='Warp Away Unit at Slot 1')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8e9b2a:
         command.update(routine='event_dance',name='Play Event Dance Animation')
@@ -78,7 +78,7 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='ch9_stat_position',name='Show Event Stat Gains at Fixed Coordinates - Chapter 9')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9d915b:
         command.update(routine='stat_position',name='Show Event Stat Gains at Fixed Coordinates')
-    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0xb0cfde,0x8d8be5):
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0xb0cfde,0x8d8be5,0x8e99bc,0x9dc0fa):
         command.update(routine='holy_weapon_shine',name='Play Holy Weapon Shine at Slot 1')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9dc421:
         command.update(routine='stored_music',name='Set Stored Phase Music')
@@ -148,6 +148,10 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='epilogue_chalphy_entrance',name='Bring Chalphy’s Epilogue Group into Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29867:
         command.update(routine='epilogue_chalphy_exit',name='Send Chalphy’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29885:
+        command.update(routine='epilogue_silesse_entrance',name='Bring Silesse’s Epilogue Group into Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb2989c:
+        command.update(routine='epilogue_silesse_exit',name='Send Silesse’s Epilogue Group out of Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
         command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:
@@ -233,7 +237,7 @@ def build(rom,source):
                         command.update(routine='restore_player_phase_music',name='Restore Phase Music on Player Phase')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x91b08e:
                         command.update(routine='active_unit_coordinates',name='Copy Active Unit Coordinates to Event Unit Slot 1')
-                    if int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57,0xb1dc43):
+                    if int.from_bytes(rom[at+1:at+4],'little') in (0xb290a0,0x8fbb9e,0x8d8c57,0xb1dc43,0x9d8927):
                         command.update(routine='warp_away_slot1',name='Warp Away Unit at Slot 1')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x8e9b2a:
                         command.update(routine='event_dance',name='Play Event Dance Animation')
@@ -253,7 +257,7 @@ def build(rom,source):
                         command.update(routine='ch9_stat_position',name='Show Event Stat Gains at Fixed Coordinates - Chapter 9')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x9d915b:
                         command.update(routine='stat_position',name='Show Event Stat Gains at Fixed Coordinates')
-                    if int.from_bytes(rom[at+1:at+4],'little') in (0xb0cfde,0x8d8be5):
+                    if int.from_bytes(rom[at+1:at+4],'little') in (0xb0cfde,0x8d8be5,0x8e99bc,0x9dc0fa):
                         command.update(routine='holy_weapon_shine',name='Play Holy Weapon Shine at Slot 1')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x9dc421:
                         command.update(routine='stored_music',name='Set Stored Phase Music')
@@ -323,6 +327,10 @@ def build(rom,source):
                         command.update(routine='epilogue_chalphy_entrance',name='Bring Chalphy’s Epilogue Group into Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb29867:
                         command.update(routine='epilogue_chalphy_exit',name='Send Chalphy’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb29885:
+                        command.update(routine='epilogue_silesse_entrance',name='Bring Silesse’s Epilogue Group into Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb2989c:
+                        command.update(routine='epilogue_silesse_exit',name='Send Silesse’s Epilogue Group out of Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
                         command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:

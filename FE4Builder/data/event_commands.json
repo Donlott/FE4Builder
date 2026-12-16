@@ -33511,9 +33511,10 @@
           "offset": 281,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 285,
@@ -33535,9 +33536,10 @@
           "offset": 290,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Warp Away Unit at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "warp_away_slot1"
         },
         {
           "offset": 294,
@@ -56253,9 +56255,10 @@
           "offset": 31,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Holy Weapon Shine at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "holy_weapon_shine"
         },
         {
           "offset": 35,
@@ -60585,9 +60588,10 @@
           "offset": 34,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Holy Weapon Shine at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "holy_weapon_shine"
         },
         {
           "offset": 38,
@@ -131440,9 +131444,10 @@
           "offset": 455,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Bring Silesse\u2019s Epilogue Group into Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_silesse_entrance"
         },
         {
           "offset": 459,
@@ -131561,9 +131566,10 @@
           "offset": 489,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Send Silesse\u2019s Epilogue Group out of Belhalla",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "epilogue_silesse_exit"
         },
         {
           "offset": 493,
