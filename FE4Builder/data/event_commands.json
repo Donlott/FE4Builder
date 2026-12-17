@@ -7256,9 +7256,10 @@
           "offset": 17,
           "opcode": 77,
           "size": 11,
-          "name": "RUN_EVENT_CONDITION_UNSKIPPABLE / SET_SCRIPTED_ACTION",
+          "name": "Set Scripted Action - Battle ($0B)",
           "condition": 95,
-          "editable": false
+          "editable": true,
+          "action": 11
         },
         {
           "offset": 28,
@@ -7721,9 +7722,10 @@
           "offset": 171,
           "opcode": 77,
           "size": 9,
-          "name": "RUN_EVENT_CONDITION_UNSKIPPABLE / SET_SCRIPTED_ACTION",
+          "name": "Set Scripted Action - Takeover Scene ($06)",
           "condition": 95,
-          "editable": false
+          "editable": true,
+          "action": 6
         },
         {
           "offset": 180,
@@ -7810,6 +7812,22 @@
           [
             13,
             3
+          ],
+          [
+            19,
+            2
+          ],
+          [
+            21,
+            1
+          ],
+          [
+            22,
+            1
+          ],
+          [
+            24,
+            2
           ],
           [
             34,
@@ -8004,6 +8022,18 @@
             1
           ],
           [
+            173,
+            2
+          ],
+          [
+            175,
+            1
+          ],
+          [
+            176,
+            1
+          ],
+          [
             182,
             2
           ],
@@ -8016,7 +8046,7 @@
             2
           ]
         ],
-        "hash": "be9b7476dd605726f0326efbd020b06dba09d27ac79396e18d4cdcae15b455cb"
+        "hash": "f7e1e7630cc849bd4fd3947b0d275f2d8aaeca991f45b67636ca734bbaac57ea"
       }
     },
     {
@@ -161965,6 +161995,22 @@
           3
         ],
         [
+          19,
+          2
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          22,
+          1
+        ],
+        [
+          24,
+          2
+        ],
+        [
           34,
           1
         ],
@@ -162157,6 +162203,18 @@
           1
         ],
         [
+          173,
+          2
+        ],
+        [
+          175,
+          1
+        ],
+        [
+          176,
+          1
+        ],
+        [
           182,
           2
         ],
@@ -162169,7 +162227,7 @@
           2
         ]
       ],
-      "hash": "be9b7476dd605726f0326efbd020b06dba09d27ac79396e18d4cdcae15b455cb"
+      "hash": "f7e1e7630cc849bd4fd3947b0d275f2d8aaeca991f45b67636ca734bbaac57ea"
     },
     {
       "start": 3245454,

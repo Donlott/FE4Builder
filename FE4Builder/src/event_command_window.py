@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk,messagebox
 from rom import number
 from events import hex_dump,CHAPTERS
-from event_commands import EventCommands,SCRIPTED_BATTLES,catalogue,FIELDS,HELP,schema,character_options,audio_kind,audio_options,deployment_options,talk_options,BACKGROUNDS,CASTLE_NAMES,CASTLE_NAME_COLORS,ITEM_GRANT_COMMANDS,FACTION_GROUP_COMMANDS,FACTION_AI_COMMANDS,FACTION_HOSTILITY,faction_groups,unit_groups,group_units
+from event_commands import EventCommands,SCRIPTED_ACTIONS,SCRIPTED_BATTLES,catalogue,FIELDS,HELP,schema,character_options,audio_kind,audio_options,deployment_options,talk_options,BACKGROUNDS,CASTLE_NAMES,CASTLE_NAME_COLORS,ITEM_GRANT_COMMANDS,FACTION_GROUP_COMMANDS,FACTION_AI_COMMANDS,FACTION_HOSTILITY,faction_groups,unit_groups,group_units
 from ui_common import ask_unsaved,scrollable_frame
 
 class EventCommandWindow(tk.Toplevel):
@@ -219,6 +219,14 @@ class EventCommandWindow(tk.Toplevel):
             self.raw.set('Loaded command bytes (read-only):\n'+hex_dump(raw,self.model.profile['start']+c['offset']))
             self._parameter_reset=self.after_idle(self.reset_parameter_view);return
         if FIELDS.get(schema(c)):self.fields.pack(fill='x',before=self.help_label)
+        scripted=schema(c) in SCRIPTED_ACTIONS.values()
+        if scripted:
+            offset=c['offset']
+            extra='No target ($FFFF)'
+            if c['action']==11:
+                pointer=int.from_bytes(self.model.snapshot[offset+9:offset+11],'little')
+                extra=f'Battle pointer ${pointer:04X} (event bank)'
+            ttk.Label(self.fields,text=f"Locked: Action type ${c['action']:02X}    {extra}",style='Subtitle.TLabel').grid(row=0,column=0,columnspan=2,sticky='w')
         meteor_tabs={}
         meteor_rows={}
         if schema(c)=='asm_belhalla_meteors':
@@ -232,7 +240,7 @@ class EventCommandWindow(tk.Toplevel):
                 meteor_rows[title]=0
         for i,(label,offset,size,low,high) in enumerate(FIELDS.get(schema(c),[])):
             field_parent=self.fields
-            field_row=i
+            field_row=i+int(scripted)
             if meteor_tabs:
                 title='Casters' if label.startswith('Caster') else ' '.join(label.split()[:2])
                 field_parent=meteor_tabs[title]
@@ -368,7 +376,7 @@ class EventCommandWindow(tk.Toplevel):
                 old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown value (preserve only)'
                 options={f'{name} [ID {value}]':value for value,name in known.items()}
-            if schema(c) in ('undeploy_unit','remove_unit','replace_unit','asm_hide_unit','asm_appearance') or (schema(c)=='deploy_group_child' and i in (2,3)):
+            if (scripted and i in (0,3)) or schema(c) in ('undeploy_unit','remove_unit','replace_unit','asm_hide_unit','asm_appearance') or (schema(c)=='deploy_group_child' and i in (2,3)):
                 from event_commands import undeploy_options
                 known=undeploy_options(self.rom);old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unknown character (preserve only)'

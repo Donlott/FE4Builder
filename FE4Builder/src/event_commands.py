@@ -269,6 +269,10 @@ def check_item_options(rom):
     from rom import Field
     return {key:name for key,name in rom.field_options(Field('Item',0,1,{},reference='FE4 Weapon List.txt')).items() if key!=255}
 
+SCRIPTED_ACTIONS = {6: 'scripted_takeover', 11: 'scripted_battle'}
+FIELDS['scripted_takeover'] = [('Acting character',2,2,1,696),('Action X',4,1,0,63),('Action Y',5,1,0,63)]
+FIELDS['scripted_battle'] = FIELDS['scripted_takeover'] + [('Target character',7,2,1,696)]
+
 def schema(command):
     if command.get('routine')=='clear_battle_data':return 'asm_clear_battle_data'
     if command.get('routine')=='restore_player_phase_music':return 'asm_restore_player_phase_music'
@@ -332,6 +336,8 @@ def schema(command):
     if command.get('routine')=='father_match':return 'asm_father_match'
     if command.get('routine')=='stat_gains':return 'asm_stat_gains'
     if command.get('routine')=='hide_unit':return 'asm_hide_unit'
+    if command['opcode']==0x4d and command.get('condition')==0x5f:
+        return SCRIPTED_ACTIONS.get(command.get('action'),0x4d)
     if command['opcode']==0x4a:return {0x34:'remove_chapter_struct',0x6d:'add_castle_money',0x78:'save_chapter_turncount',0x49:'character_sprite',0x4a:'register_group_sprites',0x4b:'load_faction_group',0x4c:'set_faction_group',0x4d:'set_faction_hostility',0x4f:'deploy_group_child',0x50:'set_unit_position',0x76:'replace_unit',0x70:'add_unit_stat',0x53:'change_unit_faction',0x54:'add_unit_money',0x55:'subtract_unit_money',0x57:'give_item',0x58:'give_item_equip',0x5a:'send_inventory_supply',0x5b:'give_item_forced',0x60:'modify_love_points',0x36:'set_permanent_flag',0x61:'set_unit_castle',0x62:'location_takeover',0x63:'delete_faction_ai',0x64:'revive_faction_ai',0x69:'talk_unmarried',0x6a:'child_talk_target',0x6f:'open_village',0x71:'remove_area_restriction',0x65:'remove_unit',0x66:'undeploy_unit',0x4e:'deploy_group',0x5c:'update_locations_map_changes',0x68:'talk_target'}.get(command.get('condition'),command['opcode'])
     return command['opcode']
 
@@ -535,6 +541,16 @@ HELP.update({
     0x02:'Read-only. Continue at the destination regardless of the previous test result. This skips or repeats part of a script; it is not an Else command and does not return automatically. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP; native opcode 02.',
     0x03:'Read-only. Continue at the destination if the stored test result is True; otherwise continue with the next command. Use a preceding check such as Check Chapter Flag. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP_TRUE; native opcode 03.',
     0x04:'Read-only. Continue at the destination if the stored test result is False; otherwise continue with the next command. Use a preceding check such as Check Chapter Flag. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP_FALSE; native opcode 04.'})
+
+HELP['scripted_battle'] = (
+    'Queue a scripted battle at the selected tile. The original scene has Gandolf attack Midir at Yngvi. '
+    'Both units must be available when this runs. Changing the actor or target here leaves the separate battle script, '
+    'its participant IDs, dialogue and subsequent Hide Unit command unchanged. Mismatches may disrupt the scene. '
+    'Action $0B and the battle pointer are locked.')
+HELP['scripted_takeover'] = (
+    'Queue an action at the selected tile without a target. The original scene uses DiMaggio at Yngvi '
+    'after Set Location Takeover changes ownership. Edit ownership separately. The precise effect of action $06 '
+    'is unverified. The action type and no-target value ($FFFF) are locked.')
 
 def field_bits(command,index):
     if schema(command) in SCRIPTED_BATTLES:return ((1,0),(8,3),(0xff00,8))[index % 3]
@@ -833,6 +849,11 @@ class EventCommands:
     def _describe(self,index):
         command=self.commands[index];fields=FIELDS.get(schema(command),[])
         values=self.values(index)
+        if schema(command) in SCRIPTED_ACTIONS.values():
+            names=undeploy_options(self.rom)
+            actor,x,y=values[:3]
+            target=' against '+names.get(values[3],str(values[3])) if len(values)==4 else ''
+            return f"{command['name']} - {names.get(actor,str(actor))}{target} at ({x}, {y})"
         if schema(command)=='character_sprite':
             return 'Prepare character map sprite · '+character_options(self.rom).get(values[0],f'Character 0x{values[0]:04X}')
         if command['opcode']==0x3b:
@@ -993,6 +1014,8 @@ class EventCommands:
             if schema(command)=='character_sprite' and (len(values)!=1 or type(values[0]) is not int or values[0] not in character_options(self.rom)):
                 raise ValueError('Choose a character with a valid map-sprite assignment.')
             if len(values)!=len(fields):raise ValueError('Incorrect command parameter count.')
+            if schema(command)=='scripted_battle' and values[0]==values[3] and list(values)!=self.values(index):
+                raise ValueError('Choose a different target for the scripted battle.')
             if schema(command) in ('deploy_group','register_group_sprites'):
                 if type(values[0]) is not int or values[0] not in unit_groups(self.rom):raise ValueError('Choose a valid Army deployment group.')
                 group_units(self.rom,values[0])
@@ -1018,6 +1041,8 @@ class EventCommands:
                 raise ValueError('First generation ID must not exceed the last generation ID.')
             for field_index,((label,offset,size,low,high),value,old) in enumerate(zip(fields,values,self.values(index))):
                 if type(value) is not int or (not low<=value<=high and value!=old):raise ValueError(f'{label} must be {low}–{high}.')
+                if schema(command) in SCRIPTED_ACTIONS.values() and field_index in (0,3) and value!=old and value not in undeploy_options(self.rom):
+                    raise ValueError('Choose a listed character for the scripted action.')
                 if schema(command)=='asm_belhalla_meteors' and label.endswith('direction') and value!=old and value not in BELHALLA_DIRECTIONS:
                     raise ValueError('Choose direction code 0 or 4.')
                 if schema(command)=='asm_father_match' and value!=old and value not in undeploy_options(self.rom):

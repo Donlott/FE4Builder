@@ -30,6 +30,18 @@ def command_tables(source):
 
 RENAMED={2:'GO_TO',3:'JUMP_IF_TRUE',4:'JUMP_IF_FALSE',8:'CHECK_CHAPTER_FLAG',0x3b:'MAP_TRANSITION'}
 
+def mark_editable(command,rom,at):
+    if command['opcode']==0x4d:
+        command['editable']=False
+        if command.get('condition')==0x5f:
+            action=rom[at+6]
+            if action==11 and command['size']==11:
+                command.update(action=action,name='Set Scripted Action - Battle ($0B)',editable=True)
+            elif action==6 and command['size']==9 and rom[at+7:at+9]==bytes.fromhex('ffff'):
+                command.update(action=action,name='Set Scripted Action - Takeover Scene ($06)',editable=True)
+    else:
+        command['editable']=schema(command) in FIELDS
+
 def read_command(rom,at,start,limit,main,conditions):
     if at<start or at>=limit:raise ValueError('Command is outside the verified script span.')
     offset=at-start;op=rom[at];child=None
@@ -181,7 +193,7 @@ def read_command(rom,at,start,limit,main,conditions):
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8fbf19:
         command.update(routine='father_match',name='Set Talk Target if Father Matches')
     if op in RENAMED:command['legacy_name']=name
-    command['editable']=schema(command) in FIELDS and op!=0x4d
+    mark_editable(command,rom,at)
     return command
 
 def decode_commands(rom,event,main,conditions):
@@ -367,7 +379,7 @@ def build(rom,source):
                         command.update(routine='belhalla_meteors',name='Play Belhalla Mage Attack Sequence')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x8fbf19:
                         command.update(routine='father_match',name='Set Talk Target if Father Matches')
-                command['editable']=schema(command) in FIELDS and command['opcode']!=0x4d
+                mark_editable(command,rom,event['start']+command['offset'])
             row=cached;row['source']=event['source'];entries.append(row);continue
         start=event['start']
         try:
