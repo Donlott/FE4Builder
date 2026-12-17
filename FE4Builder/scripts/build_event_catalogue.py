@@ -3,7 +3,7 @@ import argparse,hashlib,json,re,sys
 from pathlib import Path
 B=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(B/'src'))
-from event_commands import FIELDS,schema,HIDE_UNIT_ADDRESS,CHECK_ITEM_ADDRESS,FALLBACK_WEAPON_ADDRESS,STAT_POSITION_ADDRESS,STORED_MUSIC_ADDRESS,ALIVE_RANGE_ADDRESS,APPEARANCE_CHARACTER_ADDRESSES,CH8_WARP_EFFECTS,WARP_OUT_ADDRESS,WARP_IN_ADDRESS,DAUGHTER_TALK_ADDRESS,TRAINING_CHECK_ADDRESS,BELHALLA_ADDRESS,FATHER_MATCH_ADDRESS,CANDIDATE_TALK_ADDRESS,STRENGTH_STAT_POSITION_ADDRESS,CH9_STAT_POSITION_ADDRESS,TRAINING_ROUND_ADDRESS,TRAINING_ROUNDS
+from event_commands import FIELDS,schema,HIDE_UNIT_ADDRESS,CHECK_ITEM_ADDRESS,FALLBACK_WEAPON_ADDRESS,STAT_POSITION_ADDRESS,STORED_MUSIC_ADDRESS,ALIVE_RANGE_ADDRESS,APPEARANCE_CHARACTER_ADDRESSES,CH8_WARP_EFFECTS,WARP_OUT_ADDRESS,WARP_IN_ADDRESS,DAUGHTER_TALK_ADDRESS,TRAINING_CHECK_ADDRESS,BELHALLA_ADDRESS,FATHER_MATCH_ADDRESS,CANDIDATE_TALK_ADDRESS,STRENGTH_STAT_POSITION_ADDRESS,CH9_STAT_POSITION_ADDRESS,TRAINING_ROUND_ADDRESS,SCRIPTED_BATTLES
 from portraits import pc_address
 
 def definitions(path):
@@ -70,6 +70,8 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='training_round2',name='Play Scripted Training Fight - Round 2')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb29289:
         command.update(routine='training_round3',name='Play Scripted Training Fight - Round 3')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9dc73e:
+        command.update(routine='arvis_attack',name='Play Scripted Battle - Arvis Attacks Sigurd')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb291ef:
         command.update(routine='training_round',name='Play Scripted Training Fight - Round 1')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9d91b9:
@@ -78,7 +80,7 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='ch9_stat_position',name='Show Event Stat Gains at Fixed Coordinates - Chapter 9')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9d915b:
         command.update(routine='stat_position',name='Show Event Stat Gains at Fixed Coordinates')
-    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0xb0cfde,0x8d8be5,0x8e99bc,0x9dc0fa):
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little') in (0xb0cfde,0x8d8be5,0x8e99bc,0x9dc0fa,0xb1e583):
         command.update(routine='holy_weapon_shine',name='Play Holy Weapon Shine at Slot 1')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x9dc421:
         command.update(routine='stored_music',name='Set Stored Phase Music')
@@ -152,6 +154,10 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='epilogue_silesse_entrance',name='Bring Silesse’s Epilogue Group into Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb2989c:
         command.update(routine='epilogue_silesse_exit',name='Send Silesse’s Epilogue Group out of Belhalla')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x8294cf:
+        command.update(routine='belhalla_epilogue',name='Play Battle of Belhalla Epilogue')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1e7a1:
+        command.update(routine='world_map_epilogue',name='Start World Map Epilogue')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
         command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:
@@ -164,6 +170,8 @@ def read_command(rom,at,start,limit,main,conditions):
         command.update(routine='setup_epilogue',name='Set Up Epilogue')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb298ff:
         command.update(routine='refresh_all_units',name='Refresh All Units - Clear Acted and Sleep Flags')
+    if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1e8af:
+        command.update(routine='julius_death_effect',name='Start Julius’s Death Effect')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0xb1e8b8:
         command.update(routine='faction_death_fade_wait',name='Wait for Faction Death Fade')
     if op==0x45 and int.from_bytes(rom[at+1:at+4],'little')==0x81b259:
@@ -249,6 +257,8 @@ def build(rom,source):
                         command.update(routine='training_round2',name='Play Scripted Training Fight - Round 2')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb29289:
                         command.update(routine='training_round3',name='Play Scripted Training Fight - Round 3')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x9dc73e:
+                        command.update(routine='arvis_attack',name='Play Scripted Battle - Arvis Attacks Sigurd')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb291ef:
                         command.update(routine='training_round',name='Play Scripted Training Fight - Round 1')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x9d91b9:
@@ -257,7 +267,7 @@ def build(rom,source):
                         command.update(routine='ch9_stat_position',name='Show Event Stat Gains at Fixed Coordinates - Chapter 9')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x9d915b:
                         command.update(routine='stat_position',name='Show Event Stat Gains at Fixed Coordinates')
-                    if int.from_bytes(rom[at+1:at+4],'little') in (0xb0cfde,0x8d8be5,0x8e99bc,0x9dc0fa):
+                    if int.from_bytes(rom[at+1:at+4],'little') in (0xb0cfde,0x8d8be5,0x8e99bc,0x9dc0fa,0xb1e583):
                         command.update(routine='holy_weapon_shine',name='Play Holy Weapon Shine at Slot 1')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x9dc421:
                         command.update(routine='stored_music',name='Set Stored Phase Music')
@@ -331,6 +341,10 @@ def build(rom,source):
                         command.update(routine='epilogue_silesse_entrance',name='Bring Silesse’s Epilogue Group into Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb2989c:
                         command.update(routine='epilogue_silesse_exit',name='Send Silesse’s Epilogue Group out of Belhalla')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0x8294cf:
+                        command.update(routine='belhalla_epilogue',name='Play Battle of Belhalla Epilogue')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb1e7a1:
+                        command.update(routine='world_map_epilogue',name='Start World Map Epilogue')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb296dd:
                         command.update(routine='epilogue_agustria_entrance',name='Bring Agustria’s Epilogue Group into Belhalla')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb296a8:
@@ -343,6 +357,8 @@ def build(rom,source):
                         command.update(routine='setup_epilogue',name='Set Up Epilogue')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb298ff:
                         command.update(routine='refresh_all_units',name='Refresh All Units - Clear Acted and Sleep Flags')
+                    if int.from_bytes(rom[at+1:at+4],'little')==0xb1e8af:
+                        command.update(routine='julius_death_effect',name='Start Julius’s Death Effect')
                     if int.from_bytes(rom[at+1:at+4],'little')==0xb1e8b8:
                         command.update(routine='faction_death_fade_wait',name='Wait for Faction Death Fade')
                     if int.from_bytes(rom[at+1:at+4],'little')==0x81b259:
@@ -374,7 +390,7 @@ def build(rom,source):
             if schema(c)=='asm_appearance':
                 absolute.update((address,2) for address in APPEARANCE_CHARACTER_ADDRESSES)
             elif c['editable']:
-                absolute.update(((FATHER_MATCH_ADDRESS if schema(c)=='asm_father_match' else BELHALLA_ADDRESS if schema(c)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(c)=='asm_training_check' else CANDIDATE_TALK_ADDRESS if schema(c)=='asm_candidate_talk' else DAUGHTER_TALK_ADDRESS if schema(c)=='asm_parent_talk' else CH8_WARP_EFFECTS[schema(c)][0] if schema(c) in CH8_WARP_EFFECTS else WARP_OUT_ADDRESS if schema(c)=='asm_warp_out' else WARP_IN_ADDRESS if schema(c)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(c)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(c)=='asm_stored_music' else TRAINING_ROUNDS[schema(c)][0] if schema(c) in TRAINING_ROUNDS else STRENGTH_STAT_POSITION_ADDRESS if schema(c)=='asm_strength_stat_position' else CH9_STAT_POSITION_ADDRESS if schema(c)=='asm_ch9_stat_position' else STAT_POSITION_ADDRESS if schema(c)=='asm_stat_position' else FALLBACK_WEAPON_ADDRESS if schema(c)=='asm_fallback_weapon' else CHECK_ITEM_ADDRESS if schema(c)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(c)=='asm_hide_unit' else start+c['offset'])+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
+                absolute.update(((FATHER_MATCH_ADDRESS if schema(c)=='asm_father_match' else BELHALLA_ADDRESS if schema(c)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(c)=='asm_training_check' else CANDIDATE_TALK_ADDRESS if schema(c)=='asm_candidate_talk' else DAUGHTER_TALK_ADDRESS if schema(c)=='asm_parent_talk' else CH8_WARP_EFFECTS[schema(c)][0] if schema(c) in CH8_WARP_EFFECTS else WARP_OUT_ADDRESS if schema(c)=='asm_warp_out' else WARP_IN_ADDRESS if schema(c)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(c)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(c)=='asm_stored_music' else SCRIPTED_BATTLES[schema(c)][0] if schema(c) in SCRIPTED_BATTLES else STRENGTH_STAT_POSITION_ADDRESS if schema(c)=='asm_strength_stat_position' else CH9_STAT_POSITION_ADDRESS if schema(c)=='asm_ch9_stat_position' else STAT_POSITION_ADDRESS if schema(c)=='asm_stat_position' else FALLBACK_WEAPON_ADDRESS if schema(c)=='asm_fallback_weapon' else CHECK_ITEM_ADDRESS if schema(c)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(c)=='asm_hide_unit' else start+c['offset'])+offset,size) for _,offset,size,_,_ in FIELDS[schema(c)])
             if c['opcode'] in (0x27,0x3f):absolute.add((start+c['offset']+(7 if c['opcode']==0x27 else 1),3))
     base={(p['start'],p['length']):p for p in companions}
     profiles=[]

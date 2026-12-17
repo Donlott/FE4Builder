@@ -55,3 +55,36 @@ class TrainingRoundTests(unittest.TestCase):
                     rom.data[address+relative]^=mask
                     with self.assertRaises(ValueError):EventCommands(rom,index)
                     rom.data[address+relative]^=mask
+
+    def test_arvis_attack_preserves_special_flag_and_native_code(self):
+        base = Rom(next(ROOT.glob('*.sfc')))
+        index = next(i for i, entry in enumerate(catalogue()['entries'])
+                     if any(schema(c)=='asm_arvis_attack' for c in entry['commands']))
+        for header in (0, 512):
+            rom = copy(base)
+            rom.header = header
+            rom.data = bytearray(header) + base.data[base.header:]
+            address = header + 0x1dc75b
+            expected = bytearray(rom.data)
+            model = EventCommands(rom, index)
+            n = next(i for i,c in enumerate(model.commands) if schema(c)=='asm_arvis_attack')
+            self.assertTrue(model.commands[n]['editable'])
+            self.assertIn('Arvis Attacks Sigurd', model.describe(n))
+            self.assertEqual(model.values(n), [1, 0, 1])
+            for invalid in ([2,0,1], [1,2,1], [1,0,81]):
+                with self.assertRaises(ValueError):
+                    model.write({n:invalid})
+                self.assertEqual(rom.data, expected)
+            for values, word in [([0,1,80],0x5048), ([1,0,0],0x0041), ([1,0,1],0x0141)]:
+                model.write({n:values})
+                expected[address:address+2] = word.to_bytes(2,'little')
+                self.assertEqual(rom.data, expected)
+                with self.assertRaises(ValueError):
+                    model.write({n:values})
+                model = EventCommands(rom,index)
+                self.assertEqual(model.values(n), values)
+            for delta,mask in [(0,0x40),(-1,1),(22,1),(61,1)]:
+                rom.data[address+delta] ^= mask
+                with self.assertRaises(ValueError):
+                    EventCommands(rom,index)
+                rom.data[address+delta] ^= mask

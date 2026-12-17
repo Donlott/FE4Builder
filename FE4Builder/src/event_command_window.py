@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk,messagebox
 from rom import number
 from events import hex_dump,CHAPTERS
-from event_commands import EventCommands,catalogue,FIELDS,HELP,schema,character_options,audio_kind,audio_options,deployment_options,talk_options,BACKGROUNDS,CASTLE_NAMES,CASTLE_NAME_COLORS,ITEM_GRANT_COMMANDS,FACTION_GROUP_COMMANDS,FACTION_AI_COMMANDS,FACTION_HOSTILITY,faction_groups,unit_groups,group_units
+from event_commands import EventCommands,SCRIPTED_BATTLES,catalogue,FIELDS,HELP,schema,character_options,audio_kind,audio_options,deployment_options,talk_options,BACKGROUNDS,CASTLE_NAMES,CASTLE_NAME_COLORS,ITEM_GRANT_COMMANDS,FACTION_GROUP_COMMANDS,FACTION_AI_COMMANDS,FACTION_HOSTILITY,faction_groups,unit_groups,group_units
 from ui_common import ask_unsaved,scrollable_frame
 
 class EventCommandWindow(tk.Toplevel):
@@ -249,7 +249,7 @@ class EventCommandWindow(tk.Toplevel):
                 options={name:value for value,name in FACTION_HOSTILITY.items()}
                 old=self.model.values(index)[i]
                 if old not in FACTION_HOSTILITY:options[f'Existing value (${old:02X})']=old
-            if schema(c) in ('asm_training_round','asm_training_round2','asm_training_round3'):
+            if schema(c) in SCRIPTED_BATTLES:
                 if i % 3==0:options={'Event Unit Slot 1 attacks':0,'Event Unit Slot 2 attacks':1}
                 elif i % 3==1:options={'Hit':0,'Miss':1}
             if schema(c) in ('asm_warp_in','asm_warp_out','asm_ch8_warp_in','asm_ch8_warp_out') and i==3:

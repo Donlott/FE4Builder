@@ -67132,9 +67132,10 @@
           "offset": 311,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Scripted Battle - Arvis Attacks Sigurd",
           "condition": null,
-          "editable": false
+          "editable": true,
+          "routine": "arvis_attack"
         },
         {
           "offset": 315,
@@ -67148,9 +67149,10 @@
           "offset": 316,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Battle of Belhalla Epilogue",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "belhalla_epilogue"
         },
         {
           "offset": 320,
@@ -68977,6 +68979,10 @@
             2
           ],
           [
+            445,
+            2
+          ],
+          [
             508,
             1
           ],
@@ -70189,7 +70195,7 @@
             2
           ]
         ],
-        "hash": "389a8389344a9315825d725de154cc27b1b0910c333012a4ccb6cc3075dcbc60"
+        "hash": "8a71b3bdf92717ea3e8046d8748410456d2d6cc0c287a715b15bfe844ddd4250"
       }
     },
     {
@@ -129701,9 +129707,10 @@
           "offset": 34,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Play Holy Weapon Shine at Slot 1",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "holy_weapon_shine"
         },
         {
           "offset": 38,
@@ -131703,9 +131710,10 @@
           "offset": 527,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Start World Map Epilogue",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "world_map_epilogue"
         },
         {
           "offset": 531,
@@ -132640,9 +132648,10 @@
           "offset": 5,
           "opcode": 69,
           "size": 4,
-          "name": "RUN_ASM",
+          "name": "Start Julius\u2019s Death Effect",
           "condition": null,
-          "editable": false
+          "editable": false,
+          "routine": "julius_death_effect"
         },
         {
           "offset": 9,
@@ -184589,6 +184598,10 @@
           2
         ],
         [
+          445,
+          2
+        ],
+        [
           508,
           1
         ],
@@ -185801,7 +185814,7 @@
           2
         ]
       ],
-      "hash": "389a8389344a9315825d725de154cc27b1b0910c333012a4ccb6cc3075dcbc60"
+      "hash": "8a71b3bdf92717ea3e8046d8748410456d2d6cc0c287a715b15bfe844ddd4250"
     },
     {
       "start": 1952301,

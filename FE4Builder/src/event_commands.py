@@ -235,9 +235,15 @@ FIELDS['asm_training_round2'] = [('Attacking unit', 29, 2, 0, 1)]
 TRAINING_ROUNDS['asm_training_round3'] = (0x329289, bytes.fromhex('2218de84a9007e8525a9814f8524a920008500a902008502221be482a909008d4a05a9007e8d5d05a9814f8d5c052265e482a908008d4a05a9007e8d5d05a9814f8d5c052265e482a909008d4a05a9007e8d5d05a9814f8d5c052265e482a908008d4a05a9007e8d5d05a9814f8d5c052265e482a9ffff8d4a05a9007e8d5d05a9814f8d5c052265e482221893b26b'), 3)
 FIELDS['asm_training_round3'] = [('Exchange 1 attacking unit', 29, 2, 0, 1), ('Exchange 2 attacking unit', 51, 2, 0, 1), ('Exchange 3 attacking unit', 73, 2, 0, 1), ('Exchange 4 attacking unit', 95, 2, 0, 1)]
 # Each packed result stores attacker bit 0, miss bit 3, and a damage byte.
-for _training_key in TRAINING_ROUNDS:
-    _exchanges = FIELDS[_training_key]
-    FIELDS[_training_key] = [field for exchange,(_,offset,_,_,_) in enumerate(_exchanges,1)
+# The Chapter 5 attack uses the same packed result but inlines the slot setup.
+SCRIPTED_BATTLES = {**TRAINING_ROUNDS, 'asm_arvis_attack': (0x1dc73e, bytes.fromhex(
+    '2218de84a9007e8525a9814f8524a920008500a902008502221be482a94101'
+    '8d4a05a9007e8d5d05a9814f8d5c052265e482a9ffff8d4a05a9007e8d5d05'
+    'a9814f8d5c052265e482ad22178500ad2417850222cff09e227894826b'), None)}
+FIELDS['asm_arvis_attack'] = [('Attacking unit',29,2,0,1)]
+for _battle_key in SCRIPTED_BATTLES:
+    _exchanges = FIELDS[_battle_key]
+    FIELDS[_battle_key] = [field for exchange,(_,offset,_,_,_) in enumerate(_exchanges,1)
         for field in [(('' if len(_exchanges)==1 else f'Exchange {exchange} ')+label,offset,2,0,maximum)
                       for label,maximum in [('Attacking unit',1),('Outcome',1),('Displayed damage',80)]]]
 
@@ -269,7 +275,7 @@ def schema(command):
     if command.get('routine')=='active_unit_coordinates':return 'asm_active_unit_coordinates'
     if command.get('routine')=='warp_away_slot1':return 'asm_warp_away_slot1'
     if command.get('routine')=='event_dance':return 'asm_event_dance'
-    if command.get('routine') in ('training_round2','training_round3'):return 'asm_'+command['routine']
+    if command.get('routine') in ('training_round2','training_round3','arvis_attack'):return 'asm_'+command['routine']
     if command.get('routine')=='training_round':return 'asm_training_round'
     if command.get('routine')=='strength_stat_position':return 'asm_strength_stat_position'
     if command.get('routine')=='ch9_stat_position':return 'asm_ch9_stat_position'
@@ -311,12 +317,15 @@ def schema(command):
     if command.get('routine')=='epilogue_chalphy_exit':return 'asm_epilogue_chalphy_exit'
     if command.get('routine')=='epilogue_silesse_entrance':return 'asm_epilogue_silesse_entrance'
     if command.get('routine')=='epilogue_silesse_exit':return 'asm_epilogue_silesse_exit'
+    if command.get('routine')=='belhalla_epilogue':return 'asm_belhalla_epilogue'
+    if command.get('routine')=='world_map_epilogue':return 'asm_world_map_epilogue'
     if command.get('routine')=='epilogue_agustria_entrance':return 'asm_epilogue_agustria_entrance'
     if command.get('routine')=='epilogue_new_thracia_entrance':return 'asm_epilogue_new_thracia_entrance'
     if command.get('routine')=='epilogue_isaach_entrance':return 'asm_epilogue_isaach_entrance'
     if command.get('routine')=='epilogue_castle_group':return 'asm_epilogue_castle_group'
     if command.get('routine')=='setup_epilogue':return 'asm_setup_epilogue'
     if command.get('routine')=='refresh_all_units':return 'asm_refresh_all_units'
+    if command.get('routine')=='julius_death_effect':return 'asm_julius_death_effect'
     if command.get('routine')=='faction_death_fade_wait':return 'asm_faction_death_fade_wait'
     if command.get('routine')=='inventory_overflow':return 'asm_inventory_overflow'
     if command.get('routine')=='belhalla_meteors':return 'asm_belhalla_meteors'
@@ -395,6 +404,8 @@ HELP.update({
     'asm_epilogue_chalphy_exit':'After the Chalphy ending dialogue, send the group prepared by Set Up Epilogue from Belhalla (42, 24) to (39, 31). Blue sprites move at speed 4 and start 45 ticks apart. Each sprite disappears on arrival and the game places its unit inside castle ID 0. This command starts movement without waiting for it to finish. The original event uses Wait Until Map Sprites Halting and Yield before continuing to Silesse. This command skips the participant check and leaves the True/False result unchanged. No direct parameters. Read-only. Native routine B2/9867.',
     'asm_epilogue_silesse_entrance':'Check the main participants prepared by Set Up Epilogue, from Ced through Lewyn’s daughter. If none qualify for Silesse, the result is False and the original event jumps to the final dialogue sequence. Otherwise the result is True. The group moves from each participant’s Event Slot 1 position to Belhalla (42, 24) using blue sprites at speed 4. Units start 20 ticks apart and enter castle ID 0 on arrival. Use Wait Until Map Sprites Halting before the dialogue because this command returns while movement is in progress. No direct parameters. Read-only. Native routine B2/9885.',
     'asm_epilogue_silesse_exit':'After the Silesse ending dialogue, send the group prepared by Set Up Epilogue from Belhalla (42, 24) to (45, 16). Blue sprites move at speed 4 and start 45 ticks apart. Each sprite disappears on arrival and the game places its unit inside castle ID 0. This command starts movement without waiting for it to finish. The original event uses Wait Until Map Sprites Halting and Yield before continuing to the final dialogue sequence. This command skips the participant check and leaves the True/False result unchanged. No direct parameters. Read-only. Native routine B2/989C.',
+    'asm_belhalla_epilogue':'Play the Chapter 5 ending narration after Arvis attacks Sigurd. The map turns sepia as the narration and first-generation portraits appear. The event waits until the scene fades to black. The attack and chapter cleanup are separate commands. In emulator tests, this scene left Sigurd alive with his HP unchanged. No direct parameters. Read-only. Native routine 82/94CF.',
+    'asm_world_map_epilogue':'Warning! This command leaves normal chapter gameplay. Use it only at the end of an event, immediately before End Event. It sets the current chapter ID to $FFFF, fades out the chapter map and starts the world map narration about the fate of the kingdoms of Jugdral. No direct parameters. Read-only. Native routine B1/E7A1.',
 
     'asm_epilogue_agustria_entrance':'Bring the prepared Agustria epilogue group into Belhalla. Check its range in the main participant table and set the event True/False result for a following conditional jump. Start asynchronous movement for the selected main and supporting participants toward (42, 24), using their Event Slot 1 coordinates, blue sprites, speed 4 and a 32-tick interval between movement launches. The shared helper places arriving units inside castle ID 0. Requires Set Up Epilogue to prepare participants and deployments. Follow with Wait Until Map Sprites Halting as the original ending script does; this call does not wait for everyone to arrive. The group range and timing belong to this wrapper; destination and movement settings are shared with other epilogue entrances. No direct parameters; read-only. Native routine B2/96DD.',
 
@@ -408,6 +419,7 @@ HELP.update({
 
     'asm_refresh_all_units':'Clear the grayed/acted and asleep deployment flags across the entire deployment table, for all factions. Read each buffered deployment state, clear these two flags, and store the result in both the active and buffered state tables. This makes acted units available again. It does not heal HP or restore weapon durability. Used during the Chapter 5 ending before the surviving units are arranged near Velthomer. No additional parameters. Native routine B2/98FF.',
 
+    'asm_julius_death_effect':'Warning! Use this effect in the original final chapter sequence. Outside that sequence, the effect may not finish. The battlefield fades to black and gradually reappears. The event resumes while the effect continues. The original script handles Julius’s death and removal separately with Faction Unit Death, Wait for Faction Death Fade and Remove Unit, in that order. No direct parameters. Read-only. Native routine B1/E8AF.',
     'asm_faction_death_fade_wait':'Wait for the preceding faction death/fade sequence before continuing the event. In the final chapter, this follows Faction Unit Death targeting Julius and precedes his removal. The wrapper only calls the engine event-halt helper; it does not select a character or faction or start the death effect itself. Use with the preceding animation sequence, rather than as a general timed pause. No additional parameters. Native routine B1/E8B8.',
 
     'asm_inventory_overflow':'Open the supply-selection interface for the unit recorded by an earlier item grant as having inventory overflow. Prepare that unit’s eighth item, start the interface, and clear the pending overflow marker. If no overflow is pending, return immediately. The earlier grant supplies the unit and item context. Chapter 2 calls this after the Knight Ring obtained popup. This call has no additional editable parameters. Native routine 81/B259.',
@@ -436,8 +448,9 @@ HELP.update({
 
     'asm_stored_music':'Set the stored phase-music track used by a later Restore Phase Music command. This routine writes the stored track without immediately requesting playback. The selector edits the shared native routine used by two Chapter 5 events, originally Army of Thracia. Both callers use the selected song. Native routine 9D/C421.',
 
-    'asm_holy_weapon_shine':'Play the holy-weapon shine presentation for the unit referenced by Event Unit Slot 1. Fill Slot 1 with a loaded, deployed character first. The routine clears the temporary battle-result workspace and prepares the unit’s class, position and weapon information before starting the effect and halting the event while it runs. Grant the weapon separately with Give Unit PID and Equip. In Chapter 4, the event gives Lewyn Forseti before the throne room dialogue, then fills Slot 1 with Lewyn and plays this effect. In Chapter 5, Sigurd receives Tyrfing before the dialogue with Byron. After removing Byron, the event fills Slot 1 with Sigurd and plays the shine. No direct parameters. Read-only. Identical native routines B0/CFDE, 8D/8BE5, 8E/99BC and 9D/C0FA share this name.',
+    'asm_holy_weapon_shine':'Play the holy-weapon shine presentation for the unit referenced by Event Unit Slot 1. Fill Slot 1 with a loaded, deployed character first. The routine clears the temporary battle-result workspace and prepares the unit’s class, position and weapon information before starting the effect and halting the event while it runs. Grant the weapon separately with Give Unit PID and Equip. In Chapter 4, the event gives Lewyn Forseti before the throne room dialogue, then fills Slot 1 with Lewyn and plays this effect. In Chapter 5, Sigurd receives Tyrfing before the dialogue with Byron. After removing Byron, the event fills Slot 1 with Sigurd and plays the shine. At Velthomer in the final chapter, Julia receives Naga before the hallway dialogue. The event then fills Slot 1 with Julia and plays the shine before restoring phase music. No direct parameters. Read-only. Identical native routines B0/CFDE, 8D/8BE5, 8E/99BC, 9D/C0FA and B1/E583 share this name.',
 
+    'asm_arvis_attack':'Play one scripted attack using Event Unit Slots 1 and 2. In the Chapter 5 ending, Slot 2 (Arvis) attacks Slot 1 (Sigurd). Choose which slot attacks, Hit or Miss, and a damage value from 0 to 80. A miss ignores damage. In emulator tests this value did not reduce actual HP or kill the target. The editor preserves the original $0040 flag, whose purpose remains unconfirmed. These settings change the native routine for all callers. The ending narration runs separately. Native routine 9D/C73E.',
     'asm_training_round2':'Play the scripted Chapter 7 training fight using Event Unit Slots 1 and 2. Choose the attacker, Hit/Miss outcome and displayed damage (0–80) for each exchange in execution order. Damage is an animation result and does not reduce actual unit HP; verified in completed emulator tests of all three rounds. Damage is ignored for a miss. Actual HP changes, dialogue and stat rewards require separate gameplay commands. Prepare and deploy both units with registered map sprites before calling this routine. These controls edit the shared native routine. Other battle flags, instruction bytes and terminators remain protected. Native routine B2/923C.',
 
     'asm_training_round3':'Play the scripted Chapter 7 training fight using Event Unit Slots 1 and 2. Choose the attacker, Hit/Miss outcome and displayed damage (0–80) for each exchange in execution order. Damage is an animation result and does not reduce actual unit HP; verified in completed emulator tests of all three rounds. Damage is ignored for a miss. Actual HP changes, dialogue and stat rewards require separate gameplay commands. Prepare and deploy both units with registered map sprites before calling this routine. These controls edit the shared native routine. Other battle flags, instruction bytes and terminators remain protected. Native routine B2/9289.',
@@ -524,7 +537,7 @@ HELP.update({
     0x04:'Read-only. Continue at the destination if the stored test result is False; otherwise continue with the next command. Use a preceding check such as Check Chapter Flag. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP_FALSE; native opcode 04.'})
 
 def field_bits(command,index):
-    if schema(command) in TRAINING_ROUNDS:return ((1,0),(8,3),(0xff00,8))[index % 3]
+    if schema(command) in SCRIPTED_BATTLES:return ((1,0),(8,3),(0xff00,8))[index % 3]
     if command['opcode'] in (0x22,0x25):return {5:(15,0),6:(96,5),8:(16,4)}.get(index,(65535 if index==0 else 255,0))
     if command['opcode']==0x3b:return (63,0) if index==0 else (192,6)
     if command['opcode']==0x27:return {3:(7,0),5:(16,4)}.get(index,(65535 if index==0 else 255,0))
@@ -717,8 +730,8 @@ class EventCommands:
                 normalized[offset:offset+size]=STRENGTH_STAT_POSITION_SIGNATURE[offset:offset+size]
             if bytes(normalized)!=STRENGTH_STAT_POSITION_SIGNATURE:
                 raise ValueError('Fixed stat-gain display routine differs from the verified code.')
-        self.training_round_states={}
-        for key,(address,signature,_) in TRAINING_ROUNDS.items():
+        self.battle_round_states={}
+        for key,(address,signature,_) in SCRIPTED_BATTLES.items():
             if not any(schema(c)==key for c in self.commands):continue
             start=address+rom.header
             snapshot=bytes(rom.data[start:start+len(signature)])
@@ -729,8 +742,8 @@ class EventCommands:
                 reference=int.from_bytes(signature[offset:offset+size],'little')
                 normalized[offset:offset+size]=((raw & ~mask) | (reference & mask)).to_bytes(size,'little')
             if bytes(normalized)!=signature:
-                raise ValueError('Training fight routine differs from the verified code.')
-            self.training_round_states[key]=snapshot
+                raise ValueError('Scripted battle routine differs from the verified code.')
+            self.battle_round_states[key]=snapshot
 
         self.check_item_snapshot=None
         if any(schema(c)=='asm_check_item' for c in self.commands):
@@ -793,8 +806,8 @@ class EventCommands:
             return [int.from_bytes(self.stored_music_snapshot[1:3],'little')]
         if schema(command)=='asm_stat_position':
             return [int.from_bytes(self.stat_position_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_stat_position']]
-        if schema(command) in TRAINING_ROUNDS:
-            return [(int.from_bytes(self.training_round_states[schema(command)][offset:offset+size],'little') & field_bits(command,i)[0]) >> field_bits(command,i)[1] for i,(_,offset,size,_,_) in enumerate(FIELDS[schema(command)])]
+        if schema(command) in SCRIPTED_BATTLES:
+            return [(int.from_bytes(self.battle_round_states[schema(command)][offset:offset+size],'little') & field_bits(command,i)[0]) >> field_bits(command,i)[1] for i,(_,offset,size,_,_) in enumerate(FIELDS[schema(command)])]
         if schema(command)=='asm_ch9_stat_position':
             return [int.from_bytes(self.ch9_stat_position_snapshot[offset:offset+size],'little') for _,offset,size,_,_ in FIELDS['asm_ch9_stat_position']]
         if schema(command)=='asm_strength_stat_position':
@@ -890,8 +903,8 @@ class EventCommands:
             return action+' Scripted Appearance · '+undeploy_options(self.rom).get(values[0],str(values[0]))
         if schema(command)=='asm_alive_range':
             return f'Check Any Unit Alive in Generation Range · Faction {values[0]} · IDs {values[1]}–{values[2]}'
-        if schema(command) in TRAINING_ROUNDS:
-            return f'Play Scripted Training Fight - Round {TRAINING_ROUNDS[schema(command)][2]} · '+'; '.join(f'Slot {values[i]+1}: '+('Miss' if values[i+1] else f'Hit, {values[i+2]} displayed damage') for i in range(0,len(values),3))
+        if schema(command) in SCRIPTED_BATTLES:
+            return command['name']+' · '+'; '.join(f'Slot {values[i]+1}: '+('Miss' if values[i+1] else f'Hit, {values[i+2]} displayed damage') for i in range(0,len(values),3))
         if schema(command) in ('asm_stat_position','asm_ch9_stat_position','asm_strength_stat_position'):
             return f'Show Event Stat Gains at Fixed Coordinates · ({values[0]}, {values[1]})'
         if schema(command)=='asm_fallback_weapon':
@@ -957,7 +970,7 @@ class EventCommands:
         return command['name'].replace('_',' ').title()+(' · '+', '.join(f'{field[0]}: {value}' for field,value in zip(fields,values)) if fields else '')
     def write(self,updates):
         current=EventCommands(self.rom,self.index)
-        if current.pointer!=self.pointer or current.snapshot!=self.snapshot or current.hide_snapshot!=self.hide_snapshot or current.fallback_weapon_snapshot!=self.fallback_weapon_snapshot or current.check_item_snapshot!=self.check_item_snapshot or current.training_round_states!=self.training_round_states or current.strength_stat_position_snapshot!=self.strength_stat_position_snapshot or current.ch9_stat_position_snapshot!=self.ch9_stat_position_snapshot or current.stat_position_snapshot!=self.stat_position_snapshot or current.stored_music_snapshot!=self.stored_music_snapshot or current.alive_range_snapshot!=self.alive_range_snapshot or current.appearance_state!=self.appearance_state or current.ch8_warp_states!=self.ch8_warp_states or current.warp_out_snapshot!=self.warp_out_snapshot or current.warp_in_snapshot!=self.warp_in_snapshot or current.candidate_talk_snapshot!=self.candidate_talk_snapshot or current.parent_talk_snapshot!=self.parent_talk_snapshot or current.training_check_snapshot!=self.training_check_snapshot or current.belhalla_state!=self.belhalla_state or current.father_match_snapshot!=self.father_match_snapshot:
+        if current.pointer!=self.pointer or current.snapshot!=self.snapshot or current.hide_snapshot!=self.hide_snapshot or current.fallback_weapon_snapshot!=self.fallback_weapon_snapshot or current.check_item_snapshot!=self.check_item_snapshot or current.battle_round_states!=self.battle_round_states or current.strength_stat_position_snapshot!=self.strength_stat_position_snapshot or current.ch9_stat_position_snapshot!=self.ch9_stat_position_snapshot or current.stat_position_snapshot!=self.stat_position_snapshot or current.stored_music_snapshot!=self.stored_music_snapshot or current.alive_range_snapshot!=self.alive_range_snapshot or current.appearance_state!=self.appearance_state or current.ch8_warp_states!=self.ch8_warp_states or current.warp_out_snapshot!=self.warp_out_snapshot or current.warp_in_snapshot!=self.warp_in_snapshot or current.candidate_talk_snapshot!=self.candidate_talk_snapshot or current.parent_talk_snapshot!=self.parent_talk_snapshot or current.training_check_snapshot!=self.training_check_snapshot or current.belhalla_state!=self.belhalla_state or current.father_match_snapshot!=self.father_match_snapshot:
             raise ValueError('Event bytes changed while this editor was open. Reload before writing.')
         if any(type(i) is int and 0<=i<len(self.commands) and (self.commands[i]['opcode'] in (0x23,0x28) or schema(self.commands[i]) in ('deploy_group','register_group_sprites','deploy_group_child')) for i in updates) and current.group_snapshot!=self.group_snapshot:
             raise ValueError('Army deployment data changed. Reload before editing group loads.')
@@ -1088,7 +1101,7 @@ class EventCommands:
                             edits[operand+self.rom.header]=value.to_bytes(2,'little')
                         details.append(f'Appearance character {old} → {value} in placement and reveal helpers')
                         continue
-                    address=(FATHER_MATCH_ADDRESS if schema(command)=='asm_father_match' else BELHALLA_ADDRESS if schema(command)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(command)=='asm_training_check' else CANDIDATE_TALK_ADDRESS if schema(command)=='asm_candidate_talk' else DAUGHTER_TALK_ADDRESS if schema(command)=='asm_parent_talk' else CH8_WARP_EFFECTS[schema(command)][0] if schema(command) in CH8_WARP_EFFECTS else WARP_OUT_ADDRESS if schema(command)=='asm_warp_out' else WARP_IN_ADDRESS if schema(command)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(command)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(command)=='asm_stored_music' else TRAINING_ROUNDS[schema(command)][0] if schema(command) in TRAINING_ROUNDS else STRENGTH_STAT_POSITION_ADDRESS if schema(command)=='asm_strength_stat_position' else CH9_STAT_POSITION_ADDRESS if schema(command)=='asm_ch9_stat_position' else STAT_POSITION_ADDRESS if schema(command)=='asm_stat_position' else FALLBACK_WEAPON_ADDRESS if schema(command)=='asm_fallback_weapon' else CHECK_ITEM_ADDRESS if schema(command)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(command)=='asm_hide_unit' else self.profile['start']+command['offset'])+offset+self.rom.header
+                    address=(FATHER_MATCH_ADDRESS if schema(command)=='asm_father_match' else BELHALLA_ADDRESS if schema(command)=='asm_belhalla_meteors' else TRAINING_CHECK_ADDRESS if schema(command)=='asm_training_check' else CANDIDATE_TALK_ADDRESS if schema(command)=='asm_candidate_talk' else DAUGHTER_TALK_ADDRESS if schema(command)=='asm_parent_talk' else CH8_WARP_EFFECTS[schema(command)][0] if schema(command) in CH8_WARP_EFFECTS else WARP_OUT_ADDRESS if schema(command)=='asm_warp_out' else WARP_IN_ADDRESS if schema(command)=='asm_warp_in' else ALIVE_RANGE_ADDRESS if schema(command)=='asm_alive_range' else STORED_MUSIC_ADDRESS if schema(command)=='asm_stored_music' else SCRIPTED_BATTLES[schema(command)][0] if schema(command) in SCRIPTED_BATTLES else STRENGTH_STAT_POSITION_ADDRESS if schema(command)=='asm_strength_stat_position' else CH9_STAT_POSITION_ADDRESS if schema(command)=='asm_ch9_stat_position' else STAT_POSITION_ADDRESS if schema(command)=='asm_stat_position' else FALLBACK_WEAPON_ADDRESS if schema(command)=='asm_fallback_weapon' else CHECK_ITEM_ADDRESS if schema(command)=='asm_check_item' else HIDE_UNIT_ADDRESS if schema(command)=='asm_hide_unit' else self.profile['start']+command['offset'])+offset+self.rom.header
                     encoded_value=value+1 if schema(command)=='asm_alive_range' and field_index==2 else value
                     mask,shift=field_bits(command,field_index)
                     previous=int.from_bytes(edits.get(address,self.rom.data[address:address+size]),'little')
