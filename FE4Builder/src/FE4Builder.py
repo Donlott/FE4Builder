@@ -749,6 +749,16 @@ class App(tk.Tk):
         from ai_window import open_ai_window
         return self.prepare_window(open_ai_window(self,chapter,faction,number),restore=chapter is None)
 
+    def edit_scripted_battle(self,source=None):
+        from scripted_battle import ScriptedBattle
+        from scripted_battle_window import BattleWindow
+        if not self.rom or not self.settle():return
+        try:model=ScriptedBattle(self.rom)
+        except ValueError as error:
+            messagebox.showerror('Cannot open scripted battle',str(error),parent=source or self)
+            return
+        return self.prepare_window(BattleWindow(self,model,source),restore=False)
+
     def edit_events(self,event_id=None):
         from event_command_window import open_event_command_window
         return self.prepare_window(open_event_command_window(self,event_id),restore=event_id is None)

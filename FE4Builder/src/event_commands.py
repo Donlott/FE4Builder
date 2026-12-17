@@ -546,6 +546,7 @@ HELP['scripted_battle'] = (
     'Queue a scripted battle at the selected tile. The original scene has Gandolf attack Midir at Yngvi. '
     'Both units must be available when this runs. Changing the actor or target here leaves the separate battle script, '
     'its participant IDs, dialogue and subsequent Hide Unit command unchanged. Mismatches may disrupt the scene. '
+    'Use the Scripted Battle Editor to update both sets of participants together. '
     'Action $0B and the battle pointer are locked.')
 HELP['scripted_takeover'] = (
     'Queue an action at the selected tile without a target. The original scene uses DiMaggio at Yngvi '

@@ -393,7 +393,8 @@ def build(rom,source):
     # Preserve Prologue entry indices for existing callers; append the other scripts.
     refreshed={e['id']:e for e in entries}
     entries=[refreshed[e['id']] for e in existing['entries'] if e['id'] in refreshed]+[e for e in entries if e['id'] not in old]
-    absolute=set()
+    from scripted_battle import BATTLE_MASKS
+    absolute=set(BATTLE_MASKS)
     for p in companions:
         absolute.update((p['start']+at,n) for at,n in p['masks'])
     for e in entries:

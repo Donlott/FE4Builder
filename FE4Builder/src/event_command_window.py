@@ -224,6 +224,7 @@ class EventCommandWindow(tk.Toplevel):
             offset=c['offset']
             extra='No target ($FFFF)'
             if c['action']==11:
+                ttk.Button(self.fields,text='Scripted Battle Editor...',command=self.open_scripted_battle).grid(row=5,column=0,columnspan=2,sticky='w',pady=4)
                 pointer=int.from_bytes(self.model.snapshot[offset+9:offset+11],'little')
                 extra=f'Battle pointer ${pointer:04X} (event bank)'
             ttk.Label(self.fields,text=f"Locked: Action type ${c['action']:02X}    {extra}",style='Subtitle.TLabel').grid(row=0,column=0,columnspan=2,sticky='w')
@@ -684,6 +685,11 @@ class EventCommandWindow(tk.Toplevel):
         try:value=number(self.drafts[self.command][0])
         except ValueError:messagebox.showerror('Invalid audio selection','Choose a named music/effect option before previewing.',parent=self);return
         self.app.open_audio(kind,value,autoplay=True)
+
+    def open_scripted_battle(self):
+        if not self.settle():return
+        if self.pending():self.load(self.current)
+        return self.app.edit_scripted_battle(self)
 
     def open_route(self):
         if self.model is None or self.command is None:return

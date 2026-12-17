@@ -44,6 +44,7 @@ def build_home(app):
         'Maps & Events':[
             ('Objectives & Progression','Existing seize / defeat triggers, ending events and global defeat rules.',app.edit_objectives),
             ('Event Editor','Edit chapter events, unit commands, dialogue, audio, camera routes and flags.',app.edit_events),
+            ('Scripted Battle Editor','Edit the Prologue duel, dialogue and attack outcome.',app.edit_scripted_battle),
             ('AI Viewer','Inspect faction AI groups, behavior scripts, assigned units and shared uses.',app.view_ai),
             ('Reinforcement Editor','Change existing spawn positions, movement speeds and verified turn triggers.',app.edit_reinforcements),
             ('Recruitment & Conversations','Existing talk participants, dialogue links and recruitment commands.',app.edit_conversations),
