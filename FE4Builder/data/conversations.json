@@ -378,7 +378,10 @@
       "labels": [
         "Prologue Sigurd Arvis Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        19
+      ]
     },
     {
       "chapter": 0,
@@ -442,7 +445,10 @@
       "labels": [
         "Prologue Sigurd Arvis Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        19
+      ]
     },
     {
       "chapter": 1,
@@ -512,7 +518,10 @@
       "labels": [
         "Chapter01Sigurd Ayra Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        4
+      ]
     },
     {
       "chapter": 1,
@@ -582,7 +591,10 @@
       "labels": [
         "Chapter01Edain Jamke Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        3
+      ]
     },
     {
       "chapter": 1,
@@ -1132,7 +1144,10 @@
       "labels": [
         "Chapter01Crossknight Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        52
+      ]
     },
     {
       "chapter": 2,
@@ -1219,7 +1234,11 @@
         "Chapter02Beowulf Talk Success",
         "Chapter02Beowulf Talk No Money"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        27,
+        47
+      ]
     },
     {
       "chapter": 2,
@@ -1289,7 +1308,10 @@
       "labels": [
         "Chapter02Sigurd Lachesis Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        24
+      ]
     },
     {
       "chapter": 2,
@@ -1359,7 +1381,10 @@
       "labels": [
         "Chapter02Lewyn Erinys Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        25
+      ]
     },
     {
       "chapter": 2,
@@ -1966,7 +1991,10 @@
       "labels": [
         "Chapter03Lachesis Eldigan Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        23
+      ]
     },
     {
       "chapter": 3,
@@ -2029,7 +2057,10 @@
       "labels": [
         "Chapter03Sylvale Commander Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        43
+      ]
     },
     {
       "chapter": 3,
@@ -3057,7 +3088,10 @@
       "labels": [
         "Chapter05Sigurd Byron Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        37
+      ]
     },
     {
       "chapter": 5,
@@ -3120,7 +3154,10 @@
       "labels": [
         "Chapter05Sigurd Byron Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        37
+      ]
     },
     {
       "chapter": 5,
@@ -3183,7 +3220,10 @@
       "labels": [
         "Chapter05Anyone Aida Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        40
+      ]
     },
     {
       "chapter": 5,
@@ -6601,7 +6641,10 @@
       "labels": [
         "Chapter07Dahna Army Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        53
+      ]
     },
     {
       "chapter": 8,
@@ -7415,7 +7458,10 @@
       "labels": [
         "Chapter09Leif Altena Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        40
+      ]
     },
     {
       "chapter": 9,
@@ -7485,7 +7531,10 @@
       "labels": [
         "Chapter09Seliph Altena Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        42
+      ]
     },
     {
       "chapter": 9,
@@ -7555,7 +7604,10 @@
       "labels": [
         "Chapter09Seliph Altena Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        42
+      ]
     },
     {
       "chapter": 9,
@@ -8241,7 +8293,10 @@
       "labels": [
         "Chapter10Seliph Palmarch Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        43
+      ]
     },
     {
       "chapter": 10,
@@ -8964,7 +9019,11 @@
         "Chapter Final Seliph Julia Talk Manfroy Dead",
         "Chapter Final Seliph Julia Talk Manfroy Alive"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        60,
+        73
+      ]
     },
     {
       "chapter": 11,
@@ -9027,7 +9086,10 @@
       "labels": [
         "Chapter Final Altena Arion Talk"
       ],
-      "unparsed": []
+      "unparsed": [],
+      "original_flags": [
+        61
+      ]
     },
     {
       "chapter": 11,

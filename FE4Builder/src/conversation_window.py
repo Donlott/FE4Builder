@@ -2,7 +2,7 @@ from ui_common import ask_unsaved
 """Chapter talk participants, existing recruitment commands and dialogue links."""
 import tkinter as tk
 from tkinter import ttk,messagebox
-from conversations import catalogue,Conversation,character_names
+from conversations import catalogue,Conversation,character_names,availability
 from events import CHAPTERS,catalogue as event_catalogue
 
 class ConversationWindow(tk.Toplevel):
@@ -39,6 +39,8 @@ class ConversationWindow(tk.Toplevel):
             ttk.Label(fields,text=label).grid(row=row,column=0,sticky='w',padx=(0,10),pady=4)
             box=ttk.Combobox(fields,textvariable=var,state='readonly',width=44);box.grid(row=row,column=1,sticky='ew',pady=4);self.boxes.append(box)
         fields.columnconfigure(1,weight=1)
+        self.availability_frame=ttk.LabelFrame(edit,text='Availability · saved ROM',padding=10)
+        self.availability_frame.pack(fill='x',pady=(10,0))
         self.recruit_frame=ttk.LabelFrame(edit,text='Existing recruitment commands',padding=10);self.recruit_frame.pack(fill='x',pady=12)
         self.recruit_vars=[]
         dialogue=ttk.LabelFrame(edit,text='Dialogue in this event',padding=10);dialogue.pack(fill='x')
@@ -93,6 +95,8 @@ class ConversationWindow(tk.Toplevel):
         if self.current in self.visible:self.list.selection_set(self.visible.index(self.current))
 
     def clear(self):
+        self.flag_boxes=[]
+        for child in self.availability_frame.winfo_children():child.destroy()
         self.model=None;self.heading.set('');self.info.set('');self.initiator.set('');self.target.set('')
         for box in self.boxes:box.config(state='disabled')
         for child in self.recruit_frame.winfo_children():child.destroy()
@@ -111,11 +115,9 @@ class ConversationWindow(tk.Toplevel):
         for var,value,box in zip((self.initiator,self.target),(a,b),self.boxes):
             var.set(next(label for label,key in self.options.items() if key==value))
             box.config(values=list(self.options),state='readonly' if e['editable'] else 'disabled')
-        flags=[]
-        for at in e['checks']:
-            flag=self.rom.data[at+self.rom.header+1];flags.append(f'${flag:02X}')
+        self.show_availability()
         route='Participants editable' if e['editable'] else 'Participants read-only: substitute-aware or unverified Talk availability'
-        self.info.set(f'{route}.\nTalk flags: {", ".join(flags)} · {len(e["tables"])} linked table entries · {len(e["markers"])} linked Talk targets\n'
+        self.info.set(f'{route}.\n'
                       'Events: '+', '.join(f'${value:03X}' for value in e['events'])+'. Conditions and story actions are shown in the reference tabs.')
         for r,on in zip(e['recruits'],self.model.enabled):
             var=tk.BooleanVar(value=on);self.recruit_vars.append(var)
@@ -132,7 +134,35 @@ class ConversationWindow(tk.Toplevel):
         self.put(self.action_text,'\n\n'.join(f'Event ${event:03X}\n'+byid[event]['source'] for event in e['events'] if event in byid))
         self.loaded=self.values();self.status.set('Changes are staged until Write to ROM. Script size and ROM size stay unchanged.')
 
-    def values(self):return (self.initiator.get(),self.target.get(),tuple(v.get() for v in self.recruit_vars))
+    def show_availability(self):
+        lines,links=availability(self.model,self.model.pair,self.name)
+        frame=self.availability_frame
+        ttk.Label(frame,text='\n'.join(lines),wraplength=620,justify='left').pack(anchor='w')
+        if self.model.flags:
+            options=[f'{i:02d} (${i:02X}) — {label}' for i,label in self.model.flag_options().items()]
+            for i,(flag,group) in enumerate(zip(self.model.flags,self.model.flag_groups)):
+                label='Required OFF flag'
+                if len(group)>2:label+=' · Shared by both directions'
+                if len(self.model.flags)>1:label+=' · '+self.model.entry['labels'][i]
+                ttk.Label(frame,text=label,wraplength=620).pack(anchor='w',pady=(6,2))
+                box=ttk.Combobox(frame,state='readonly',values=options,width=36)
+                box.current(flag)
+                box.pack(fill='x')
+                self.flag_boxes.append(box)
+            ttk.Label(frame,text='Changing the flag updates the Talk menu and trigger together. Other events still use their original flags. Unnamed flags may be in use.',wraplength=610).pack(anchor='w',pady=(5,0))
+        elif self.model.entry['tables']:
+            ttk.Label(frame,text='Flag locked for this substitute-aware route.').pack(anchor='w')
+        for event_id,index,label,rule,hint in links:
+            row=ttk.Frame(frame)
+            row.pack(fill='x',pady=(7,0))
+            ttk.Button(row,text='Open activation event…',
+                       command=lambda e=event_id,i=index:self.view_event(e,i)).pack(side='right')
+            ttk.Label(row,text=f'{label} · Command {index+1}\n{rule}\nOriginal trigger — {hint}',
+                      wraplength=380,justify='left').pack(side='left',fill='x',expand=True)
+
+    def values(self):
+        return (self.initiator.get(),self.target.get(),tuple(v.get() for v in self.recruit_vars),
+                tuple(box.current() for box in self.flag_boxes))
     def pending(self):return self.model is not None and self.values()!=self.loaded
 
     def settle(self):
@@ -161,7 +191,16 @@ class ConversationWindow(tk.Toplevel):
         if self.app.rom is not self.rom:messagebox.showerror('ROM changed','Reopen this editor for the current ROM.',parent=self);return False
         before=bytes(self.rom.data)
         try:
-            a,b,on=self.values();details=self.model.write(self.options[a],self.options[b],list(on))
+            a,b,on,flags=self.values()
+            if list(flags)!=self.model.flags:
+                labels=self.model.flag_options()
+                changes=[f'{old} → {new} ({labels[new]})' for old,new in zip(self.model.flags,flags) if old!=new]
+                if not messagebox.askyesno('Change Talk availability?',
+                        '\n'.join(changes)+'\n\nThis changes which flag must be OFF. It does not change the flag state in a save. '
+                        'Shared flags can enable or disable other conversations and story events. '
+                        'Commands that set or clear the previous flag will stay unchanged.\n\nWrite these changes?',parent=self):
+                    return False
+            details=self.model.write(self.options[a],self.options[b],list(on),flags)
             self.rom.save_original('Conversation: '+self.heading.get(),details)
         except (ValueError,KeyError,OSError) as error:
             self.rom.data[:]=before;messagebox.showerror('Cannot save conversation',str(error),parent=self);return False
@@ -184,12 +223,16 @@ class ConversationWindow(tk.Toplevel):
             if i in window.visible:window.list.selection_clear(0,'end');window.list.selection_set(window.visible.index(i))
             window.bind('<Destroy>',lambda event:self.child_closed(window,event))
 
-    def view_event(self):
+    def view_event(self,event_id=None,command=None):
         if self.model is None or not self.settle():return
         ids=self.model.entry['events']
-        window=self.app.edit_events(ids[0] if ids else None)
+        window=self.app.edit_events(event_id if event_id is not None else (ids[0] if ids else None))
         if window:
             window.transient(self)
+            if command is not None and window.model and window.commands.exists(str(command)):
+                window.commands.selection_set(str(command))
+                window.commands.see(str(command))
+                window.select_command()
             window.bind('<Destroy>',lambda event:self.child_closed(window,event),add='+')
 
     def launch(self):return self.app.save_and_launch(save_callback=self.save,parent=self)

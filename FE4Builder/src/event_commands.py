@@ -631,7 +631,9 @@ class EventCommands:
         at=0xfe8bf+self.entry['id']*3+rom.header;self.pointer=bytes(rom.data[at:at+3])
         if len(self.pointer)!=3 or pc_address(int.from_bytes(self.pointer,'little'))!=self.profile['start']:
             raise ValueError('This event has moved. Editing requires its verified original location.')
-        self.snapshot=checked(rom,self.profile);self.commands=self.entry['commands']
+        from event_structure import decode as decode_script
+        self.snapshot=checked(rom,self.profile)
+        self.commands=decode_script(self.entry,self.snapshot)
         self.father_match_snapshot=None
         if any(schema(c)=='asm_father_match' for c in self.commands):
             start=FATHER_MATCH_ADDRESS+rom.header
@@ -1119,6 +1121,9 @@ class EventCommands:
                     raise ValueError(f'{label}: choose a listed option.')
                 if command['opcode'] in (0x0c,0x14) and field_index==0 and value!=old and value not in {o['pointer'] for o in self.dialogues()}:
                     raise ValueError('Dialogue scene: choose a supported scene from Find dialogue.')
+                if command.get('shared_scene') and field_index==0:
+                    from scripted_battle import private
+                    if private(value):raise ValueError('Choose a non-private dialogue for this inserted command.')
                 if value!=old and audio_kind(command) and value not in audio_options(command):
                     raise ValueError(f'{label}: choose an ID from the audio catalogue. Existing unknown values may be kept unchanged.')
                 if value!=old:

@@ -4,6 +4,17 @@ from functools import lru_cache
 from rom import DATA_DIR
 
 @lru_cache(maxsize=1)
+def talk_flags():
+    # Keep original groups stable even if a user assigns two talks the same flag.
+    from conversations import catalogue
+    groups={}
+    for entry in catalogue()['entries']:
+        for i,flag in enumerate(entry.get('original_flags',())):
+            groups.setdefault((entry['chapter'],flag),[]).extend(
+                (entry['checks'][i]+1,entry['tables'][i]+2))
+    return groups
+
+@lru_cache(maxsize=1)
 def profiles():
     data=json.loads((DATA_DIR/'conversations.json').read_text(encoding='utf-8'))
     result={(p['start'],p['length']):p for p in data['profiles']}
@@ -18,6 +29,13 @@ def checked(rom,profile):
     start=profile['start']+rom.header;end=start+profile['length']
     if start<rom.header or end>len(rom.data):raise ValueError('Event data is outside this ROM.')
     raw=bytes(rom.data[start:end]);masked=bytearray(raw)
+    for (_,original),addresses in talk_flags().items():
+        local=[a-profile['start'] for a in addresses if profile['start']<=a<end-rom.header]
+        if not local:continue
+        values={rom.data[a+rom.header] for a in addresses if a+rom.header<len(rom.data)}
+        if len(values)!=1 or max(values)>=80 or max(addresses)+rom.header>=len(rom.data):
+            raise ValueError('Linked Talk flags disagree or are outside the supported range.')
+        for offset in local:masked[offset]=original
     for address in profile.get('objectives',[]):
         if raw[address-profile['start']] not in (2,0x0f):raise ValueError('An objective command has an unsupported opcode.')
     for switch in profile.get('switches',[]):
@@ -35,6 +53,11 @@ def checked(rom,profile):
         # commands, flags and event destinations still have to match exactly.
         masked[at:at+3]=original
     for at,size in profile['masks']:masked[at:at+size]=bytes(size)
+    if hashlib.sha256(masked).hexdigest()!=profile['hash']:
+        from event_structure import by_span,decode
+        entry=by_span().get((profile['start'],profile['length']))
+        if entry:
+            decode(entry,raw,masked)
     if hashlib.sha256(masked).hexdigest()!=profile['hash']:
         raise ValueError('This event layout differs from the supported reference. Editing is disabled to preserve custom code.')
     if changed_dialogues:

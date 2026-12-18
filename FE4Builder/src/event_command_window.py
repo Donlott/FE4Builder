@@ -1,4 +1,5 @@
-"""Chapter command editor: edit verified operands, keep the surrounding script intact."""
+"""Chapter command editor with fixed-size structural drafts."""
+from event_structure import ScriptDraft
 import tkinter as tk
 from tkinter import ttk,messagebox
 from rom import number
@@ -18,7 +19,7 @@ class EventCommandWindow(tk.Toplevel):
         ttk.Label(top,text='Event Editor',style='Title.TLabel').pack(side='left')
         ttk.Button(top,text='Write to ROM',style='Primary.TButton',command=self.save).pack(side='right')
         ttk.Button(top,text='Save & Launch (F5)',command=self.launch).pack(side='right',padx=8)
-        ttk.Label(self,text='Choose an event, then select a command to inspect or edit. Route edits create private copies. Test edited scenes in-game.',padding=(12,0)).pack(anchor='w')
+        ttk.Label(self,text='Event list sizes show reference blocks. Only verified layouts show live sizes. Route edits create private copies.',padding=(12,0)).pack(anchor='w')
         body=ttk.Panedwindow(self,orient='horizontal');body.pack(fill='both',expand=True,padx=12,pady=8)
         left=ttk.Frame(body,padding=(0,0,6,0));body.add(left,weight=1)
         ttk.Label(left,text='Chapter',font='TkHeadingFont').pack(anchor='w')
@@ -45,17 +46,31 @@ class EventCommandWindow(tk.Toplevel):
         self.reference_text=self.text_tab('Reference & live bytes')
         self.triggers_text=self.text_tab('Chapter triggers')
         self.heading=tk.StringVar();ttk.Label(right,textvariable=self.heading,font=('Segoe UI',12,'bold')).pack(fill='x')
+        self.size_info=tk.StringVar()
+        ttk.Label(right,textvariable=self.size_info,justify='left',wraplength=640).pack(anchor='w')
+        tools=ttk.Frame(right)
+        tools.pack(fill='x',pady=(3,0))
+        self.structure_buttons={}
+        for action,label in [('insert','Insert…'),('delete','Delete'),('duplicate','Duplicate'),
+                             ('up','Move up'),('down','Move down')]:
+            button=ttk.Button(tools,text=label,width=len(label)+2,state='disabled',
+                              command=lambda op=action:self.edit_structure(op))
+            button.pack(side='left',padx=(0,3))
+            self.structure_buttons[action]=button
+        self.capacity=tk.StringVar()
+        ttk.Label(tools,textvariable=self.capacity).pack(side='left',padx=4)
         frame=ttk.Frame(right);frame.pack(fill='both',expand=True,pady=8)
         self.badges = make_badges(self)
         self.categories = {key:name for name, keys in command_groups(HELP).items() for key in keys}
         style = ttk.Style(self)
         style.layout('Command.Treeview.Item', [('Treeitem.padding', {'sticky':'nswe', 'children':[
             ('Treeitem.image', {'sticky':''})]})])
-        self.commands=ttk.Treeview(frame,columns=('state','address','command'),show='tree headings',
+        self.commands=ttk.Treeview(frame,columns=('state','address','command','size'),
+                                   displaycolumns=('state','address','size','command'),show='tree headings',
                                    style='Command.Treeview',selectmode='browse',height=6)
         self.commands.heading('#0',text='Type')
         self.commands.column('#0',width=46,minwidth=46,stretch=False,anchor='center')
-        for name,title,width in [('state','Status',95),('address','PC address',95),('command','Command / loaded parameters',440)]:
+        for name,title,width in [('state','Status',88),('address','PC address',95),('size','Bytes',54),('command','Command / loaded parameters',380)]:
             anchor='w' if name=='command' else 'center'
             self.commands.heading(name,text=title,anchor=anchor);self.commands.column(name,width=width,stretch=name=='command',anchor=anchor)
         self.commands.tag_configure('readonly',foreground='#586274')
@@ -115,7 +130,7 @@ class EventCommandWindow(tk.Toplevel):
         self.list.xview_moveto(0)
         for i in self.visible:
             e=catalogue()['entries'][i];count=sum(c['editable'] for c in e['commands'])
-            self.list.insert('end',f"{e['id']:03X} · {e['label']} ({count} editable)")
+            self.list.insert('end',f"{e['id']:03X} · {e['profile']['length']} B · {e['label']} ({count} editable)")
         if self.current in self.visible:
             row=self.visible.index(self.current)
             self.list.selection_set(row);self.list.see(row)
@@ -172,11 +187,11 @@ class EventCommandWindow(tk.Toplevel):
             self.drafts[self.command]=tuple(str(options.get(var.get(),var.get())) for var,options in zip(self.variables,self.field_options))
             item=str(self.command)
             if self.commands.exists(item):
-                changed=self.drafts[self.command]!=self.loaded.get(self.command)
+                changed=self.row_changed(self.command)
                 self.commands.set(item,'state','Pending' if changed else 'Editable')
                 self.commands.item(item,tags=('pending',) if changed else ())
     def pending(self):
-        self.remember_command();return self.model is not None and self.drafts!=self.loaded
+        self.remember_command();return self.model is not None and (self.structure.dirty or self.drafts!=self.loaded)
     def settle(self):
         if not self.pending():return True
         answer=ask_unsaved(self,'Write the staged event command changes to the opened ROM?')
@@ -192,35 +207,82 @@ class EventCommandWindow(tk.Toplevel):
             if self.current not in self.visible:self.search.set('')
             if self.current in self.visible:self.list.selection_set(self.visible.index(self.current))
     def load(self,index):
+        self.capacity.set('')
+        for button in self.structure_buttons.values():button.configure(state='disabled')
         self.current=index;self.model=None;self.command=None;self.variables=[];self.field_options=[];self.drafts={};self.loaded={}
         self.commands.delete(*self.commands.get_children());self.command_label.configure(image='');self.command_heading.set('');self.help.set('');self.raw.set('')
         self.clear_parameter_fields()
         self.audio_button.config(state='disabled');self.ai_button.config(state='disabled');self.dialogue_button.config(state='disabled')
         for button in (self.dialogue_button,self.ai_button,self.audio_button):button.pack_forget()
         self.heading.set(catalogue()['entries'][index]['label'])
+        self.size_info.set('Current size unknown · Event layout could not be verified.')
         self.show_reference(index)
-        try:self.model=EventCommands(self.rom,index)
+        try:
+            self.structure=ScriptDraft(EventCommands(self.rom,index))
+            self.model=self.structure.model
         except ValueError as error:
             self.status.set('Editing disabled: '+str(error));self.tabs.select(self.reference_text.master);return
         for i,c in enumerate(self.model.commands):
             if c['editable']:self.drafts[i]=tuple(map(str,self.model.values(i)))
-            self.commands.insert('','end',iid=str(i),image=self.badges[self.categories[schema(c)]],tags=() if c['editable'] else ('readonly',),values=('Editable' if c['editable'] else 'Read-only',f'{self.model.profile["start"]+c["offset"]:06X}',self.model.describe(i)))
         self.loaded=self.drafts.copy()
-        if self.model.commands:
-            selected=next(iter(self.drafts),0);self.commands.selection_set(str(selected));self.commands.see(str(selected));self.select_command()
+        self.render_commands(next(iter(self.drafts),0))
         if not self.model.commands:
             self.status.set('Read-only layout: '+self.model.entry.get('unsupported','No decoded commands.'));self.tabs.select(self.reference_text.master);return
-        self.status.set(f'{len(self.drafts)} of {len(self.model.commands)} commands editable. Changes stay pending until Write to ROM. Script length and order are preserved.')
+        self.status.set('Delete commands to free bytes in the same section. Insert adds before the selection. Fixed commands separate sections.')
+
+    def row_changed(self,index):
+        base=self.structure.base
+        if index>=len(base.commands) or self.model.commands[index]!=base.commands[index]:return True
+        if self.drafts.get(index)!=self.loaded.get(index):return True
+        c=base.commands[index]
+        span=slice(c['offset'],c['offset']+c['size'])
+        return self.model.snapshot[span]!=base.snapshot[span]
+
+    def render_commands(self,selected):
+        self.command=None
+        self.variables=[];self.field_options=[]
+        self.commands.delete(*self.commands.get_children())
+        self.size_info.set(event_size_summary(self.model))
+        for i,c in enumerate(self.model.commands):
+            changed=self.row_changed(i)
+            state='Pending' if changed else 'Editable' if c['editable'] else 'Read-only'
+            tags=('pending',) if changed else () if c['editable'] else ('readonly',)
+            self.commands.insert('','end',iid=str(i),image=self.badges[self.categories[schema(c)]],tags=tags,
+                                 values=(state,f'{self.model.profile["start"]+c["offset"]:06X}',self.model.describe(i),c['size']))
+        if self.model.commands:
+            self.commands.selection_set(str(selected));self.commands.see(str(selected));self.select_command()
+
+    def edit_structure(self,action,template=None):
+        if self.model is None or self.command is None:return
+        self.remember_command()
+        if action=='insert' and template is None:
+            from event_picker import CommandPicker
+            return CommandPicker(self,self.structure.bounds(self.command)[-1])
+        try:
+            selected,self.drafts=self.structure.edit(self.command,action,self.drafts,template)
+        except ValueError as error:
+            messagebox.showinfo('Command edit unavailable',str(error),parent=self)
+            return
+        self.render_commands(selected)
+        if self.structure.waits:
+            self.status.set(f'{self.structure.waits} B left before fixed commands. Fill this space or saving will add Yield commands, which may delay the scene.')
+        else:
+            self.status.set('Staged command changes. Review parameters before writing. Reload script discards the draft.')
     def select_command(self,_=None):
         selected=self.commands.selection()
         if not selected or self.model is None:return
         index=int(selected[0])
         if index==self.command:return
         self.remember_command();self.command=index;self.variables=[];self.field_options=[]
+        first,last,_,_,_,free=self.structure.bounds(index)
+        self.capacity.set(f'Section · {free} B free'+(' · Fixed' if index==last else ''))
+        for op,enabled in [('insert',True),('delete',index<last),('duplicate',index<last),
+                           ('up',first<index<last),('down',index+1<last)]:
+            self.structure_buttons[op].configure(state='normal' if enabled else 'disabled')
         self.clear_parameter_fields()
         if self._parameter_reset is not None:
             self.after_cancel(self._parameter_reset);self._parameter_reset=None
-        c=self.model.commands[index];self.dialogue_button.config(state='normal' if c['opcode'] in (0x0c,0x14) else 'disabled');self.ai_button.config(state='normal' if c['opcode']==0x24 else 'disabled')
+        c=self.model.commands[index];self.dialogue_button.config(state='normal' if c['opcode'] in (0x0c,0x14) and not c.get('shared_scene') else 'disabled');self.ai_button.config(state='normal' if c['opcode']==0x24 else 'disabled')
         category=self.categories[schema(c)]
         self.command_label.configure(image=self.badges[category])
         self.command_heading.set(f'  {category} · {index+1} · '+c['name'].replace('_',' ').title())
@@ -229,6 +291,8 @@ class EventCommandWindow(tk.Toplevel):
             if button.instate(['disabled']):button.pack_forget()
             else:button.pack(side='right',padx=4)
         self.help.set(HELP.get(schema(c),'Read-only command. Use the linked dialogue, reinforcement, conversation or objective editor where supported.'))
+        if c.get('shared_scene'):
+            self.help.set('Inserted dialogue references an existing non-private scene. Choose the scene with Find dialogue.\n'+self.help.get())
         if not c['editable']:
             raw=self.model.snapshot[c['offset']:c['offset']+c['size']]
             self.raw.set('Loaded command bytes (read-only):\n'+hex_dump(raw,self.model.profile['start']+c['offset']))
@@ -666,11 +730,14 @@ class EventCommandWindow(tk.Toplevel):
 
     def open_dialogue(self):
         if self.model is None or self.command is None:return
-        command=self.command
+        node=self.model.commands[self.command]
+        if node.get('shared_scene'):return
         if not self.settle():return
         # Discard also restores the loaded pointer before opening its text.
         self.load(self.current)
-        node=self.model.commands[command]
+        if not self.model:return
+        command=next((i for i,c in enumerate(self.model.commands) if c['offset']==node['offset'] and c['opcode']==node['opcode']),None)
+        if command is None:return
         from dialogue import check_profile
         try:check_profile(self.rom)
         except ValueError as error:messagebox.showerror('Unsupported dialogue layout',str(error),parent=self);return
@@ -710,8 +777,12 @@ class EventCommandWindow(tk.Toplevel):
         if self.model is None or self.command is None:return
         command=self.command
         if self.model.commands[command]['opcode'] not in (0x27,0x3f):return
+        offset=self.model.commands[command]['offset']
         if not self.settle():return
         if self.pending():self.load(self.current)
+        if self.model is None:return
+        command=next((i for i,c in enumerate(self.model.commands) if c['offset']==offset and c['opcode'] in (0x27,0x3f)),None)
+        if command is None:return
         from route_window import RouteWindow
         try:RouteWindow(self,self.current,command,camera=self.model.commands[command]['opcode']==0x3f)
         except ValueError as error:messagebox.showerror('Route unavailable',str(error),parent=self)
@@ -728,7 +799,12 @@ class EventCommandWindow(tk.Toplevel):
                 for value,field in zip(values,FIELDS[schema(self.model.commands[i])]):
                     try:updates[i].append(number(value.strip()))
                     except ValueError:raise ValueError(f'Command {i+1}: {field[0]} needs a decimal number or 0x hexadecimal value.')
-            details=self.model.write(updates)
+            if self.structure.dirty:
+                warning='Write the new command order? Changes affect all callers of this block. Test the sequence in game.'
+                if self.structure.waits:
+                    warning+=f'\n\n{self.structure.waits} bytes cannot fit a safe jump. Each will become a Yield and may add one frame or affect input timing. Cancel to fill that space yourself.'
+                if not messagebox.askyesno('Write event structure',warning,parent=self):return False
+            details=self.structure.write(updates)
             if details:self.rom.save_original('Event commands: '+self.model.entry['label'],details)
         except (ValueError,OSError,OverflowError) as error:
             self.rom.data[:]=before;messagebox.showerror('Cannot save event commands',str(error),parent=self);return False
@@ -763,6 +839,23 @@ class EventCommandWindow(tk.Toplevel):
         super().destroy()
     def close(self):
         if self.settle():self.destroy()
+
+def event_size_summary(model):
+    start=model.profile['start']
+    total=len(model.snapshot)
+    used=sum(c['size'] for c in model.commands)
+    original=sum(c['size'] for c in model.entry['commands'])
+    free=original-used
+    lines=[f'Total event Block size {total:,} B  ·  PC ${start:06X}–${start+total-1:06X}',
+           f'Commands {used:,} B  ·  Other data {total-original:,} B'+(f'  ·  Unused total {free:,} B' if free else '')]
+    entries=catalogue()['entries']
+    shared=[f"${e['id']:03X}" for e in entries if e['profile']['start']==start and e['id']!=model.entry['id']]
+    adjacent=any(e['profile']['start']==start+total for e in entries)
+    lines.append('In-place growth: 0 B · Another event follows immediately.' if adjacent else
+                 'In-place growth unknown · No verified free space follows this block.')
+    if shared:
+        lines.append('Shared block · Changes also affect '+', '.join(shared))
+    return '\n'.join(lines)
 
 def open_event_command_window(app,event_id=None):
     if not app.rom:messagebox.showinfo('Open a ROM','Open a FE4 ROM first.',parent=app);return

@@ -1,0 +1,235 @@
+"""Fixed-address event assembly. Never use gaps or embedded data as capacity."""
+from copy import copy
+from functools import lru_cache
+
+# Commands with inline operands only. Original references used by other
+# editors, script branches, engine routines and linked records stay put.
+INLINE = {7,8,13,14,17,18,19,23,34,37,41,42,43,52,57,58,59,64,65,66,67,68,70,71,75,76,253,
+          'character_sprite','register_group_sprites','load_faction_group','set_faction_group',
+          'set_faction_hostility','set_unit_position','replace_unit','add_unit_stat',
+          'add_unit_money','subtract_unit_money','send_inventory_supply','modify_love_points',
+          'set_permanent_flag','set_unit_castle','delete_faction_ai','revive_faction_ai',
+          'remove_unit','undeploy_unit','update_locations_map_changes','add_castle_money',
+          'save_chapter_turncount','remove_chapter_struct','remove_area_restriction'}
+
+# The original occurrences have external references. New copies have none.
+NEW_ONLY = {12,20,35,36,40,'talk_target','talk_unmarried','child_talk_target',
+            'deploy_group','deploy_group_child','give_item','give_item_equip','give_item_forced'}
+
+
+def prefix(c):
+    return bytes((74,c['condition'])) if c['opcode']==74 else bytes((c['opcode'],))
+
+
+def fill_gap(entry,pos,limit):
+    """Use a same-bank absolute jump to the fixed command whenever it fits."""
+    size=limit-pos
+    start=entry['profile']['start']
+    target=(start&65535)+limit
+    # Avoid introducing a skip marker or terminator in the operand.
+    if size>=3 and target<65536 and target not in (0xfefe,0xffff) and not (size==3 and target>=0xfe00):
+        return b'\x02'+target.to_bytes(2,'little')+b'\xfd'*(size-3)
+    return b'\xfd'*size
+
+
+@lru_cache(maxsize=1)
+def templates():
+    from event_commands import catalogue,schema
+    result={}
+    for entry in catalogue()['entries']:
+        for c in entry['commands']:
+            if schema(c) in INLINE | NEW_ONLY:
+                result.setdefault(prefix(c),c)
+    return result
+
+
+def sections(entry, raw):
+    """Each run ends at an immovable command or the original terminator."""
+    from event_commands import schema
+    start=entry['profile']['start']
+    targets={int.from_bytes(raw[c['offset']+1:c['offset']+3],'little')-(start&65535)
+             for c in entry['commands'] if c['opcode'] in (2,3,4)}
+    run=[]
+    for c in entry['commands']:
+        at=c['offset']
+        if run and at!=run[-1]['offset']+run[-1]['size']:
+            raise ValueError('Non-contiguous event section.')
+        if at not in targets and schema(c) in INLINE:
+            run.append(c)
+            continue
+        first=run[0]['offset'] if run else at
+        yield first,at,c,run,c['opcode']==65535 and at not in targets
+        run=[]
+
+
+def decode(entry,raw,normalized=None):
+    """Validate new instructions and restore only original opcode bytes for hashing."""
+    result=[]
+    for first,limit,anchor,original,end in sections(entry,raw):
+        if normalized is not None:
+            for c in original:
+                head=prefix(c)
+                normalized[c['offset']:c['offset']+len(head)]=head
+            if end:
+                normalized[limit:limit+2]=b'\xff\xff'
+        pos=first
+        while pos<limit:
+            if end and raw[pos]==255:
+                break
+            if not end and raw[pos]==2 and raw[pos:limit]==fill_gap(entry,pos,limit):
+                break
+            head=raw[pos:pos+(2 if raw[pos]==74 else 1)]
+            c=templates().get(head)
+            if not c or pos+c['size']>limit:
+                raise ValueError('Invalid command or protected event boundary.')
+            if c['opcode'] in (8,75,76) and (raw[pos+1]>11 or raw[pos+2]>79):
+                raise ValueError('Invalid chapter or chapter flag.')
+            node=dict(c,offset=pos)
+            if c['opcode'] in (12,20):
+                from scripted_battle import private
+                pointer=int.from_bytes(raw[pos+1:pos+4],'little')
+                if not pointer or private(pointer):
+                    raise ValueError('Inserted dialogue needs an existing non-private scene.')
+                node['shared_scene']=True
+            result.append(node)
+            pos+=c['size']
+        if end:
+            if raw[pos:limit+2]!=b'\xff'*(limit+2-pos):
+                raise ValueError('Missing event terminator or invalid padding.')
+            anchor=dict(anchor,offset=pos)
+        result.append(anchor)
+    return result
+
+
+@lru_cache(maxsize=1)
+def by_span():
+    from event_commands import catalogue
+    return {(e['profile']['start'],e['profile']['length']):e for e in catalogue()['entries']}
+
+
+def sample(rom,key,chapter):
+    from event_commands import catalogue,schema,EventCommands
+    ordered=sorted(enumerate(catalogue()['entries']),key=lambda row:row[1]['chapter']!=chapter)
+    for i,entry in ordered:
+        if not any(schema(c)==key for c in entry['commands']):
+            continue
+        try:
+            source=EventCommands(rom,i)
+        except ValueError:
+            continue
+        for index,c in enumerate(source.commands):
+            if schema(c)==key:
+                at=c['offset']
+                if key in (12,20):
+                    from scripted_battle import private
+                    if private(source.values(index)[0]):continue
+                    c=dict(c,shared_scene=True)
+                return c,source.snapshot[at:at+c['size']],source.entry['label']+' · '+source.describe(index)
+    raise ValueError('No verified example of this command remains in the ROM.')
+
+
+class ScriptDraft:
+    def __init__(self,model):
+        self.base=model
+        self.model=copy(model)
+        self.parts=list(sections(model.entry,model.snapshot))
+        self.dirty=False
+        self.waits=0
+
+    def bounds(self,index):
+        commands=self.model.commands
+        i=0
+        for first,limit,anchor,_,end in self.parts:
+            j=i
+            while j<len(commands) and commands[j]['offset']<limit and commands[j]['opcode']!=65535:
+                j+=1
+            if i<=index<=j:
+                used=sum(c['size'] for c in commands[i:j])
+                return i,j,first,limit,end,limit-first-used
+            i=j+1
+        raise ValueError('Select a command in this event.')
+
+    def edit(self,index,action,drafts,template=None):
+        from event_commands import schema
+        i,j,first,limit,end,free=self.bounds(index)
+        m=self.model
+        rows=[(c,m.snapshot[c['offset']:c['offset']+c['size']],drafts.get(k))
+              for k,c in enumerate(m.commands)]
+        if action!='insert' and index==j:
+            raise ValueError('This command is fixed because it ends a section or has linked data.')
+        if action in ('insert','duplicate'):
+            if action=='duplicate':
+                row=rows[index]
+                index+=1
+            else:
+                c,data,_=template
+                if schema(c) not in INLINE | NEW_ONLY or len(data)!=c['size'] or not data.startswith(prefix(c)):
+                    raise ValueError('Invalid insert template.')
+                row=(c,data,None)
+            if len(row[1])>free:
+                raise ValueError(f'Needs {len(row[1])} bytes. Only {free} bytes are free in this section. Delete a command here first.')
+            rows.insert(index,row)
+            j+=1
+        elif action=='delete':
+            rows.pop(index)
+            j-=1
+        elif action in ('up','down'):
+            dest=index+(-1 if action=='up' else 1)
+            if not i<=dest<j:
+                raise ValueError('Cannot move across a protected boundary.')
+            rows[index],rows[dest]=rows[dest],rows[index]
+            index=dest
+        else:
+            raise ValueError('Unknown event edit.')
+        raw=bytearray(m.snapshot)
+        pos=first
+        for k in range(i,j):
+            c,data,values=rows[k]
+            raw[pos:pos+len(data)]=data
+            rows[k]=(dict(c,offset=pos),data,values)
+            pos+=len(data)
+        if end:
+            raw[pos:limit+2]=b'\xff'*(limit+2-pos)
+            c,data,values=rows[j]
+            rows[j]=(dict(c,offset=pos),data,values)
+        else:
+            raw[pos:limit]=fill_gap(m.entry,pos,limit)
+        m.snapshot=bytes(raw)
+        m.commands=[row[0] for row in rows]
+        self.dirty=m.snapshot!=self.base.snapshot or m.commands!=self.base.commands
+        self.waits=0
+        previous=0
+        for c in m.commands:
+            if c['offset']>previous and raw[previous]==253 and any(limit==c['offset'] and not final and first<=previous
+                                            for first,limit,_,_,final in self.parts):
+                self.waits+=c['offset']-previous
+            previous=c['offset']+c['size']
+        updated={k:values if values is not None else tuple(map(str,m.values(k)))
+                 for k,(c,_,values) in enumerate(rows) if c['editable']}
+        return index,updated
+
+    def write(self,updates):
+        from event_commands import EventCommands,schema
+        base=self.base
+        if not self.dirty:
+            return base.write(updates)
+        base.write({})  # Check stale data before staging any ROM writes.
+        rom=copy(base.rom)
+        rom.data=bytearray(base.rom.data)
+        start=base.profile['start']+rom.header
+        rom.data[start:start+len(base.snapshot)]=self.model.snapshot
+        live=EventCommands(rom,base.index)
+        positions={c['offset']:i for i,c in enumerate(live.commands)}
+        mapped={}
+        for k,values in updates.items():
+            c=self.model.commands[k]
+            target=positions.get(c['offset'])
+            if target is None or schema(live.commands[target])!=schema(c):
+                raise ValueError('Command layout changed. Reload the event.')
+            mapped[target]=values
+        details=live.write(mapped)
+        EventCommands(rom,base.index)
+        if rom.data==base.rom.data:
+            raise ValueError('The padding restores the original bytes. Fill the gap with another command or reload to discard the draft.')
+        base.rom.data[:]=rom.data
+        return ['Rearranged commands within the original event block.']+details

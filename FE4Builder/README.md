@@ -2,6 +2,28 @@
 
 Browse the [Event command reference](docs/event-commands.md) by function to find editable fields, usage examples and warnings. Regenerate it with `python scripts/build_command_reference.py` from this directory after changing the catalogue or editor help.
 
+## Rearranging event commands
+
+Open **Maps & Events → Event Editor**. Select a command and check the free bytes next to **Move down**. Each section ends at a fixed command such as a branch, jump destination, linked record or script terminator. Embedded data and neighboring sections keep their original addresses.
+
+1. **Delete** a command to reclaim its bytes. **Move up** and **Move down** reorder commands within a section.
+2. **Insert** opens a searchable list grouped by function. It adds a command before the selection, using example values from the open ROM. **Duplicate** copies the selected command and its staged fields immediately after it.
+3. Review the parameters, especially chapter numbers, characters and dialogue. Inserted dialogue can reference an existing non-private scene. Native routines and other commands with special layout requirements are excluded from the picker.
+4. **Write to ROM** saves the draft without growing the event. Unused space before a movable End Event remains reusable. Before a fixed boundary, the editor skips gaps of at least three bytes with a same-bank jump where possible. Those bytes remain available after reopening. If a safe jump cannot fit, the editor asks before filling the gap with Yield commands. Each can add one frame and change input timing. Fill the section yourself to avoid the delay.
+
+**Reload script** discards pending edits. **Undo ROM** and **Redo ROM** work after saving. Test both normal playback and skipping in the emulator. A sequence that fits can still depend on a missing unit, flag or earlier command.
+
+### Padding verification
+
+In Snes9x, the Prologue Edain Abduction event at `$B1:8168` reached its first dialogue command on the following frames from the same pre-event state. Both edited variants removed the 20-tick pause at offset 8. The four-byte variant also removed its following Yield.
+
+| Gap before dialogue at offset 12 | Yield fill | Jump to fixed dialogue |
+|---|---:|---:|
+| 3 bytes | 212 | 209 |
+| 4 bytes | 212 | 208 |
+
+The unedited event reached the dialogue on frame 228. All variants completed with normal playback and repeated Start input, including separate one- and two-byte Yield cases. The comparison measures interpreter timing in this scene. Input timing and later scene duration can still differ.
+
 ## Music & Sound Player
 
 Open **Graphics & Text → Music & Sound Player**, or select **Play Song**, **Play SFX Byte**, or **Play SFX Word** in Event Editor and click **Preview audio…**. The player itself is read-only; their existing operands can now be changed in Event Editor using the same catalogue. The browser currently lists **138 music IDs, 5 observed byte-effect IDs, and 15 observed word commands**, with reference-use labels and search. Music names come from the Nightmare list and can differ from your translation; this is not an exhaustive SFX-bank decoder.

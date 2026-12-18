@@ -3,10 +3,102 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 from rom import ROOT,Rom
-from conversations import catalogue,Conversation
+from conversations import catalogue,Conversation,availability
 
 class ConversationTests(unittest.TestCase):
     def setUp(self):self.rom=Rom(next(ROOT.glob('*.sfc')))
+
+    def test_talk_flags_roundtrip(self):
+        for header in (0,512):
+            rom=self.rom
+            if header:
+                rom.data[:0]=bytes(header)
+                rom.header=header
+            baseline=bytes(rom.data)
+            for i,e in enumerate(catalogue()['entries']):
+                m=Conversation(rom,i)
+                if not m.flags:continue
+                new=[79-j for j in range(len(m.flags))]
+                m.write(*m.pair,m.enabled,new)
+                expected=bytearray(baseline)
+                for j,at in enumerate(e['tables']):
+                    expected[at+header+2]=expected[e['checks'][j]+header+1]=new[j]
+                if i in (4,5,44,45,115,116):
+                    reverse={4:5,5:4,44:45,45:44,115:116,116:115}[i]
+                    other=Conversation(rom,reverse)
+                    self.assertEqual(other.flags,new)
+                    expected[other.entry['tables'][0]+header+2]=expected[other.entry['checks'][0]+header+1]=new[0]
+                self.assertTrue(rom.data==expected)
+                fresh=Conversation(rom,i)
+                self.assertEqual(fresh.flags,new)
+                fresh.write(*m.pair,m.enabled,m.flags)
+                self.assertTrue(rom.data==baseline)
+
+    def test_flag_guards(self):
+        m=Conversation(self.rom,16)
+        for flags in ([1,1],[80,2],[-1,2],[1],[]):
+            with self.assertRaises(ValueError):m.write(*m.pair,m.enabled,flags)
+        other=Conversation(self.rom,4)
+        Conversation(self.rom,5).write(260,1,[],[23])
+        with self.assertRaises(ValueError):other.write(*other.pair,other.enabled,[24])
+        self.rom.data[other.entry['tables'][0]+2]=24
+        with self.assertRaises(ValueError):Conversation(self.rom,4)
+
+    def test_flag_ui(self):
+        from FE4Builder import App
+        with tempfile.TemporaryDirectory(dir=ROOT/'FE4Builder/research') as folder:
+            path=Path(folder)/'test.sfc';path.write_bytes(self.rom.data)
+            app=App();app.withdraw();app.rom=Rom(path)
+            try:
+                w=app.edit_conversations();w.load(4)
+                self.assertEqual(w.flag_boxes[0].current(),19)
+                w.flag_boxes[0].current(23)
+                self.assertTrue(w.pending())
+                with patch('conversation_window.messagebox.askyesno',side_effect=[False,True]):
+                    self.assertFalse(w.save())
+                    self.assertTrue(path.read_bytes()==self.rom.data)
+                    self.assertTrue(w.save())
+                self.assertEqual(Conversation(Rom(path),5).flags,[23])
+                w.history(False)
+                self.assertTrue(path.read_bytes()==self.rom.data)
+                self.assertEqual(w.flag_boxes[0].current(),19)
+            finally:app.destroy()
+
+    def test_availability(self):
+        before=bytes(self.rom.data)
+        results={}
+        for i,e in enumerate(catalogue()['entries']):
+            model=Conversation(self.rom,i)
+            lines,links=availability(model,model.pair,str)
+            results[i]=str((lines,links))
+            if e['markers']:
+                self.assertTrue(links)
+        self.assertIn('Turn 3',results[0])
+        self.assertIn('Turn 2',results[2])
+        self.assertIn('Shares the event',results[4])
+        self.assertIn('19 ($13)',results[4])
+        self.assertIn('unmarried',results[9])
+        self.assertIn('10,000',results[16])
+        self.assertEqual(sum('Eligible initiators' in text for text in results.values()),2)
+        self.assertEqual(sum('Married pair' in text for text in results.values()),44)
+        self.assertEqual(sum('No verified' in text for text in results.values()),1)
+        self.assertTrue(before==self.rom.data)
+
+    def test_activation_button(self):
+        from FE4Builder import App
+        from event_commands import schema
+        app=App();app.withdraw();app.rom=self.rom
+        try:
+            w=app.edit_conversations();app.update()
+            w.availability_frame.winfo_children()[1].winfo_children()[0].invoke()
+            app.update()
+            child=next(x for x in app.winfo_children() if hasattr(x,'commands'))
+            index=int(child.commands.selection()[0])
+            self.assertEqual(schema(child.model.commands[index]),'talk_target')
+            self.assertEqual(tuple(child.model.values(index)),w.model.pair)
+            child.close();app.update()
+            self.assertEqual(w.current,0)
+        finally:app.destroy()
 
     def test_all_routes_and_recruitment_switches_roundtrip_exactly(self):
         before=bytes(self.rom.data);data=catalogue()
