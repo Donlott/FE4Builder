@@ -16,6 +16,7 @@
 !/FE4Builder/vendor/
 
 /FE4Builder/docs/*
+!/FE4Builder/docs/event-commands.md
 !/FE4Builder/docs/map-transition-research.md
 !/FE4Builder/docs/menu-text-research.md
 !/FE4Builder/docs/promotion-stats-research.md
@@ -44,6 +45,7 @@
 !/FE4Builder/assets/sigurd.ico
 !/FE4Builder/assets/sigurd-standing.png
 /FE4Builder/scripts/*
+!/FE4Builder/scripts/build_command_reference.py
 !/FE4Builder/scripts/build_release.py
 !/FE4Builder/scripts/build_event_catalogue.py
 !/FE4Builder/scripts/build_menu_text_catalogue.py

@@ -1,5 +1,7 @@
 # FE4Builder character editor
 
+Browse the [Event command reference](docs/event-commands.md) by function to find editable fields, usage examples and warnings. Regenerate it with `python scripts/build_command_reference.py` from this directory after changing the catalogue or editor help.
+
 ## Music & Sound Player
 
 Open **Graphics & Text → Music & Sound Player**, or select **Play Song**, **Play SFX Byte**, or **Play SFX Word** in Event Editor and click **Preview audio…**. The player itself is read-only; their existing operands can now be changed in Event Editor using the same catalogue. The browser currently lists **138 music IDs, 5 observed byte-effect IDs, and 15 observed word commands**, with reference-use labels and search. Music names come from the Nightmare list and can differ from your translation; this is not an exhaustive SFX-bank decoder.

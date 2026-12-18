@@ -3,6 +3,8 @@ import tkinter as tk
 from tkinter import ttk,messagebox
 from rom import number
 from events import hex_dump,CHAPTERS
+from event_categories import command_groups
+from event_badges import make_badges
 from event_commands import EventCommands,SCRIPTED_ACTIONS,SCRIPTED_BATTLES,catalogue,FIELDS,HELP,schema,character_options,audio_kind,audio_options,deployment_options,talk_options,BACKGROUNDS,CASTLE_NAMES,CASTLE_NAME_COLORS,ITEM_GRANT_COMMANDS,FACTION_GROUP_COMMANDS,FACTION_AI_COMMANDS,FACTION_HOSTILITY,faction_groups,unit_groups,group_units
 from ui_common import ask_unsaved,scrollable_frame
 
@@ -44,7 +46,15 @@ class EventCommandWindow(tk.Toplevel):
         self.triggers_text=self.text_tab('Chapter triggers')
         self.heading=tk.StringVar();ttk.Label(right,textvariable=self.heading,font=('Segoe UI',12,'bold')).pack(fill='x')
         frame=ttk.Frame(right);frame.pack(fill='both',expand=True,pady=8)
-        self.commands=ttk.Treeview(frame,columns=('state','address','command'),show='headings',selectmode='browse',height=6)
+        self.badges = make_badges(self)
+        self.categories = {key:name for name, keys in command_groups(HELP).items() for key in keys}
+        style = ttk.Style(self)
+        style.layout('Command.Treeview.Item', [('Treeitem.padding', {'sticky':'nswe', 'children':[
+            ('Treeitem.image', {'sticky':''})]})])
+        self.commands=ttk.Treeview(frame,columns=('state','address','command'),show='tree headings',
+                                   style='Command.Treeview',selectmode='browse',height=6)
+        self.commands.heading('#0',text='Type')
+        self.commands.column('#0',width=46,minwidth=46,stretch=False,anchor='center')
         for name,title,width in [('state','Status',95),('address','PC address',95),('command','Command / loaded parameters',440)]:
             anchor='w' if name=='command' else 'center'
             self.commands.heading(name,text=title,anchor=anchor);self.commands.column(name,width=width,stretch=name=='command',anchor=anchor)
@@ -56,7 +66,9 @@ class EventCommandWindow(tk.Toplevel):
         shell=ttk.Frame(right,height=190);shell.pack(fill='both',expand=True)
         self.parameters=scrollable_frame(shell,padding=8);self.parameter_canvas=self.parameters.master
         self.parameter_canvas.configure(height=145,width=300)
-        self.command_heading=tk.StringVar();ttk.Label(self.parameters,textvariable=self.command_heading,font=('Segoe UI',11,'bold')).pack(anchor='w')
+        self.command_heading=tk.StringVar()
+        self.command_label=ttk.Label(self.parameters,textvariable=self.command_heading,font=('Segoe UI',11,'bold'),compound='left')
+        self.command_label.pack(anchor='w')
         self.help=tk.StringVar();self.help_label=ttk.Label(self.parameters,textvariable=self.help,wraplength=680,justify='left',anchor='nw')
         self.fields=ttk.Frame(self.parameters);self.fields.pack(fill='x')
         self.help_label.pack(anchor='w',pady=8)
@@ -181,7 +193,7 @@ class EventCommandWindow(tk.Toplevel):
             if self.current in self.visible:self.list.selection_set(self.visible.index(self.current))
     def load(self,index):
         self.current=index;self.model=None;self.command=None;self.variables=[];self.field_options=[];self.drafts={};self.loaded={}
-        self.commands.delete(*self.commands.get_children());self.command_heading.set('');self.help.set('');self.raw.set('')
+        self.commands.delete(*self.commands.get_children());self.command_label.configure(image='');self.command_heading.set('');self.help.set('');self.raw.set('')
         self.clear_parameter_fields()
         self.audio_button.config(state='disabled');self.ai_button.config(state='disabled');self.dialogue_button.config(state='disabled')
         for button in (self.dialogue_button,self.ai_button,self.audio_button):button.pack_forget()
@@ -192,7 +204,7 @@ class EventCommandWindow(tk.Toplevel):
             self.status.set('Editing disabled: '+str(error));self.tabs.select(self.reference_text.master);return
         for i,c in enumerate(self.model.commands):
             if c['editable']:self.drafts[i]=tuple(map(str,self.model.values(i)))
-            self.commands.insert('','end',iid=str(i),tags=() if c['editable'] else ('readonly',),values=('Editable' if c['editable'] else 'Read-only',f'{self.model.profile["start"]+c["offset"]:06X}',self.model.describe(i)))
+            self.commands.insert('','end',iid=str(i),image=self.badges[self.categories[schema(c)]],tags=() if c['editable'] else ('readonly',),values=('Editable' if c['editable'] else 'Read-only',f'{self.model.profile["start"]+c["offset"]:06X}',self.model.describe(i)))
         self.loaded=self.drafts.copy()
         if self.model.commands:
             selected=next(iter(self.drafts),0);self.commands.selection_set(str(selected));self.commands.see(str(selected));self.select_command()
@@ -208,7 +220,10 @@ class EventCommandWindow(tk.Toplevel):
         self.clear_parameter_fields()
         if self._parameter_reset is not None:
             self.after_cancel(self._parameter_reset);self._parameter_reset=None
-        c=self.model.commands[index];self.dialogue_button.config(state='normal' if c['opcode'] in (0x0c,0x14) else 'disabled');self.ai_button.config(state='normal' if c['opcode']==0x24 else 'disabled');self.command_heading.set(f'Command {index+1} · '+c['name'].replace('_',' ').title())
+        c=self.model.commands[index];self.dialogue_button.config(state='normal' if c['opcode'] in (0x0c,0x14) else 'disabled');self.ai_button.config(state='normal' if c['opcode']==0x24 else 'disabled')
+        category=self.categories[schema(c)]
+        self.command_label.configure(image=self.badges[category])
+        self.command_heading.set(f'  {category} · {index+1} · '+c['name'].replace('_',' ').title())
         self.audio_button.config(state='normal' if c['opcode'] in (0x0e,0x11,0x12) else 'disabled')
         for button in (self.dialogue_button,self.ai_button,self.audio_button):
             if button.instate(['disabled']):button.pack_forget()
