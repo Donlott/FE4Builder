@@ -4,7 +4,7 @@ from pathlib import Path
 
 B=Path(__file__).resolve().parents[1]
 VERSION='0.1.0-preview'
-DATA=('ai','backgrounds','army_groups','audio','conversations','dialogue','event_commands','events','intro_assets','logo_layouts','menu_text','menu_text_hints','objectives','reinforcements','villages')
+DATA=('ai','backgrounds','army_groups','audio','conversations','dialogue','event_commands','events','flag_symbols','intro_assets','logo_layouts','menu_text','menu_text_hints','objectives','reinforcements','villages')
 
 WINDOWS=r'''@echo off
 setlocal

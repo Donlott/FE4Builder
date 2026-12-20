@@ -26,6 +26,9 @@
 /FE4Builder/src/*
 !/FE4Builder/src/*.py
 /FE4Builder/data/*
+*.sfc.flags.json
+*.smc.flags.json
+!/FE4Builder/data/flag_symbols.json
 !/FE4Builder/data/ai.json
 !/FE4Builder/data/backgrounds.json
 !/FE4Builder/data/army_groups.json

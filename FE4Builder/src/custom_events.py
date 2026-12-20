@@ -118,11 +118,15 @@ def configure(rom,slot,chapter,mode,value,phase,flag,enabled,name):
     return slot
 
 
-def describe(r):
+def describe(r,rom=None):
+    from event_flags import labels
+    def label(flag):
+        name=labels(rom).get(f"{r['chapter']}:{flag}") if rom else None
+        return f'{flag} ({name})' if name else str(flag)
     s=MODES[r['mode']]
     if r['mode']==1:s=f"Turn {r['value']} · "+('Player phase' if not r['phase'] else f"Faction slot {r['phase']}")
-    if r['mode']>=2:s=f"Chapter flag {r['value']} "+('ON' if r['mode']==2 else 'OFF')
-    return f"{s} · Completion flag {r['flag']}" + ('' if r['enabled'] else ' · Disabled')
+    if r['mode']>=2:s=f"Chapter flag {label(r['value'])} "+('ON' if r['mode']==2 else 'OFF')
+    return f"{s} · Completion flag {label(r['flag'])}" + ('' if r['enabled'] else ' · Disabled')
 
 
 def extras(rom):
@@ -132,7 +136,7 @@ def extras(rom):
     for slot,r in enumerate(records(block)):
         start=BASE+SPACE*(slot+1)
         result.append(dict(custom=slot,id=FIRST+slot,chapter=r['chapter'],label=r['name'],
-                           source=describe(r),settings=r,profile=dict(start=start,length=SPACE),
+                           source=describe(r,rom),settings=r,profile=dict(start=start,length=SPACE),
                            commands=[dict(offset=SPACE-2,opcode=65535,size=2,name='END_EVENT',editable=False)]))
     return result
 

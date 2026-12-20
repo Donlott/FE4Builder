@@ -22,7 +22,7 @@ class CheckChapterFlagTests(unittest.TestCase):
                     self.assertTrue(all(a==b or i in (at+1,at+2) for i,(a,b) in enumerate(zip(before,r.data))))
                     with self.assertRaises(ValueError):model.write({n:[0,22]})
         self.assertEqual(count,1);self.assertEqual(chapter_flag_options(0)[23],'Bridge Raised')
-        self.assertEqual(chapter_flag_options(1)[23],'Unnamed flag')
+        self.assertEqual(chapter_flag_options(1)[23],'Munnir Rally Vanguard')
     def test_gui_chapter_refresh_backup_and_undo(self):
         from FE4Builder import App
         rom=Rom(next(ROOT.glob('*.sfc')))
@@ -36,7 +36,7 @@ class CheckChapterFlagTests(unittest.TestCase):
                 self.assertIn('Azelle Died',w.variables[1].get())
                 original_flag=w.model.values(n)[1]
                 w.variables[0].set(next(k for k,v in w.field_options[0].items() if v==1))
-                self.assertIn('Unnamed flag',w.variables[1].get());self.assertEqual(w.field_options[1][w.variables[1].get()],original_flag)
+                self.assertIn('Sandima Battle Quote',w.variables[1].get());self.assertEqual(w.field_options[1][w.variables[1].get()],original_flag)
                 w.variables[0].set(next(k for k,v in w.field_options[0].items() if v==0));self.assertIn('Azelle Died',w.variables[1].get())
                 w.variables[1].set(next(k for k,v in w.field_options[1].items() if v==22))
                 with patch.object(app.rom,'save_original',side_effect=OSError('test')),patch('event_command_window.messagebox.showerror'):

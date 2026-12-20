@@ -598,16 +598,24 @@ def castle_context(rom,chapter):
         names[record['id']]=record['label'];snapshot.append(entry)
     return names,tuple(snapshot)
 
-def permanent_flag_options():
-    return {int(key):name for key,name in catalogue().get('permanent_flags',{}).items()}
+def permanent_flag_options(rom=None):
+    from event_flags import GLOBAL,options
+    defaults={int(key):name for key,name in catalogue().get('permanent_flags',{}).items()}
+    return options(rom,GLOBAL,defaults) if rom else defaults
 
 def undeploy_options(rom):
     from conversations import character_names
     return {key:name for key,name in character_names(rom).items() if 1<=key<=696}
 
-def chapter_flag_options(chapter):
+def chapter_flag_options(chapter,rom=None):
     known=catalogue().get('chapter_flags',{}).get(str(chapter),{})
-    return {i:known.get(str(i),'Unnamed flag') for i in range(80)}
+    from event_flags import symbols,words,options
+    names={}
+    if 0<=chapter<len(symbols()):
+        for symbol,i in symbols()[chapter].items():
+            names.setdefault(i,[]).append(words(symbol))
+    defaults={i:known.get(str(i),' / '.join(names.get(i,())) or 'Unnamed flag') for i in range(80)}
+    return options(rom,chapter,defaults) if rom else defaults
 
 def temporary_options(rom,index):
     if index==0:return character_options(rom)
@@ -889,7 +897,7 @@ class EventCommands:
             names=undeploy_options(self.rom)
             return (f'Deploy Unit Group Child · {unit_groups(self.rom).get(group,str(group))}'
                     f' · {names.get(original,str(original))} → {names.get(replacement,str(replacement))}'
-                    f' if {permanent_flag_options().get(flag,f"flag ${flag:02X}")}')
+                    f' if {permanent_flag_options(self.rom).get(flag,f"flag ${flag:02X}")}')
         if schema(command) in FACTION_GROUP_COMMANDS:
             slot,group=values
             name='Load Faction Group' if schema(command)=='load_faction_group' else 'Set Faction Group'
@@ -920,8 +928,14 @@ class EventCommands:
         if schema(command) in ITEM_GRANT_COMMANDS:
             name={'give_item_equip':'Give Unit PID and Equip','give_item_forced':'Give Unit PID (Forced)'}.get(schema(command),'Give Player Item')
             return name+' - '+give_recipients(self.rom).get(values[0],f'Unknown recipient ${values[0]:04X}')+' / '+player_item_options(self.rom).get(values[1],f'Unknown PID ${values[1]:02X}')+f' [PID ${values[1]:02X}]'
-        if schema(command)=='set_permanent_flag':
-            return 'Set Permanent Flag - '+permanent_flag_options().get(values[0],f'Unknown flag ${values[0]:02X}')
+        if schema(command) in ('set_permanent_flag',7):
+            action='Set' if schema(command)=='set_permanent_flag' else 'Check'
+            return f'{action} Permanent Flag {values[0]} - '+permanent_flag_options(self.rom).get(values[0],'Unknown flag')
+        if schema(command) in (8,75,76):
+            from events import CHAPTERS
+            chapter,flag=values
+            action={8:'Check Chapter Flag',75:'Set Flag if in Chapter',76:'Unset Flag if in Chapter'}[schema(command)]
+            return f'{action} · {CHAPTERS[chapter]} · {flag} - '+chapter_flag_options(chapter,self.rom)[flag]
         if schema(command)=='asm_father_match':
             names=undeploy_options(self.rom)
             character,father,target=[names.get(value,str(value)) for value in values]

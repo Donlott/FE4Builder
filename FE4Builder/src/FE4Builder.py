@@ -759,6 +759,10 @@ class App(tk.Tk):
             return
         return self.prepare_window(BattleWindow(self,model,source),restore=False)
 
+    def edit_event_flags(self):
+        from event_flag_window import FlagManager
+        if self.settle():return self.prepare_window(FlagManager(self))
+
     def edit_events(self,event_id=None):
         from event_command_window import open_event_command_window
         return self.prepare_window(open_event_command_window(self,event_id),restore=event_id is None)

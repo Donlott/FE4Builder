@@ -44,7 +44,7 @@ class Conversation:
     def flag_options(self):
         from event_commands import chapter_flag_options
         chapter=self.entry['chapter']
-        labels=chapter_flag_options(chapter)
+        labels=chapter_flag_options(chapter,self.rom)
         for other in catalogue()['entries']:
             if other['chapter']!=chapter:continue
             for i,t in enumerate(other['tables']):

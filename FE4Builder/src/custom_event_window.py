@@ -14,7 +14,6 @@ class TriggerWindow(tk.Toplevel):
         block=block_for(parent.rom,True)
         self.slot=entry['custom'] if entry else None
         chapter=parent.chapter.current()
-        self.used={r['flag'] for i,r in enumerate(records(block)) if i!=self.slot and r['chapter']==chapter}
         if self.slot is None and block[15]>=SLOTS:
             raise ValueError('All 24 event slots are in use. Edit an existing custom event.')
         super().__init__(parent)
@@ -34,13 +33,15 @@ class TriggerWindow(tk.Toplevel):
         self.turn.set(settings['value'] if self.mode.current()==1 else 1)
         self.phase=ttk.Combobox(body,state='readonly',values=['Player']+[f'Faction slot {i}' for i in range(1,7)])
         self.phase.current(settings.get('phase',0))
-        names=chapter_flag_options(chapter)
+        from event_flags import scan,suggested
+        uses,skipped=scan(parent.rom)
+        names=chapter_flag_options(chapter,parent.rom)
         labels=[f'{i} · {names[i]}' for i in range(80)]
         self.condition=ttk.Combobox(body,state='readonly',values=labels)
         self.condition.current(settings['value'] if self.mode.current()>1 else 0)
         self.done=ttk.Combobox(body,state='readonly',values=labels)
-        self.known={i for i in names if i<=LAST_NATIVE[chapter] or names[i]!='Unnamed flag'}
-        default=next((i for i in reversed(range(80)) if i not in self.used|self.known),-1)
+        self.known={i for i in names if i<=LAST_NATIVE[chapter] or (uses.get((chapter,i)) and i!=settings.get('flag'))}
+        default=-1 if skipped else suggested(parent.rom,chapter,uses) or -1
         flag=settings.get('flag',default)
         if flag>=0:self.done.current(flag)
         for row,(label,widget) in enumerate(zip(
@@ -88,7 +89,7 @@ class TriggerWindow(tk.Toplevel):
         rom=parent.rom
         flag=self.done.current()
         if flag in self.known and not messagebox.askyesno('Possible flag conflict',
-                'This flag is in the native event range. Sharing it can skip a scene or block progression. Use it anyway?',parent=self):return
+                'This flag is in the native range or has an indexed use. Sharing it can skip a scene or block progression. Use it anyway?',parent=self):return
         before=bytes(rom.data)
         try:
             if parent.app.rom is not rom:raise ValueError('Reopen the editor for the current ROM.')

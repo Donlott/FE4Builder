@@ -10,6 +10,14 @@ In Snes9x a controlled interrupt test on the translated routine produced 173 inc
 
 Browse the [Event command reference](docs/event-commands.md) by function to find editable fields, usage examples and warnings. Regenerate it with `python scripts/build_command_reference.py` from this directory after changing the catalogue or editor help.
 
+## Event Flag Manager
+
+Open **Maps & Events → Event Flag Manager** or use the button inside the Event Editor to inspect the selected flag. Pick a chapter or **Permanent flags**, search by ID, label or usage, then enter a custom name and choose **Save name**. Saving a blank name restores the default. Names appear in command rows, flag selectors and custom trigger settings.
+
+Names are stored next to the ROM in a separate file such as `MyHack.sfc.flags.json`. Copy or rename it along with the ROM to share labels. Changing a name leaves the ROM and save data untouched. ROM undo and redo do not change these labels.
+
+The live count includes saved script commands, Talk gates and custom trigger settings, including inactive ones. Double-click a linked use to jump to its event. Reference rows describe the original chapter and may differ from your edits. Suggestions avoid named flags, known references and the documented native range. Unindexed triggers and game code can still use a flag. Save command changes before checking usage.
+
 ## Creating a chapter event
 
 In **Maps & Events → Event Editor**, select a chapter and choose **New event**. Name the script, pick its trigger and choose an unused completion flag for that chapter. **Create event in ROM** saves an empty event with a backup. Use **Insert** before **End Event**, check the copied parameters, then choose **Write to ROM**. Use **Edit trigger** to rename, disable or retarget the event.

@@ -18,6 +18,8 @@ class EventCommandWindow(tk.Toplevel):
         self.transient(app);self.grab_set()
         top=ttk.Frame(self,padding=12);top.pack(fill='x')
         ttk.Label(top,text='Event Editor',style='Title.TLabel').pack(side='left')
+        from event_flag_window import FlagManager
+        ttk.Button(top,text='Event Flag Manager',command=lambda:FlagManager(app,self)).pack(side='left',padx=12)
         ttk.Button(top,text='Write to ROM',style='Primary.TButton',command=self.save).pack(side='right')
         ttk.Button(top,text='Save & Launch (F5)',command=self.launch).pack(side='right',padx=8)
         ttk.Label(self,text='New event creates a chapter trigger. Insert commands before End Event. Custom events have a fixed 1,024-byte limit.',padding=(12,0)).pack(anchor='w')
@@ -495,7 +497,7 @@ class EventCommandWindow(tk.Toplevel):
                 options={name:value for value,name in known.items()}
             if schema(c) in ('set_permanent_flag',0x07) or (schema(c)=='deploy_group_child' and i==1):
                 from event_commands import permanent_flag_options
-                known=permanent_flag_options();old=self.model.values(index)[i]
+                known=permanent_flag_options(self.rom);old=self.model.values(index)[i]
                 if old not in known:known[old]='Existing unnamed flag (preserve only)'
                 options={f'{name} [ID {value} / ${value:02X}]':value for value,name in known.items()}
             if schema(c)=='remove_chapter_struct':
@@ -519,7 +521,7 @@ class EventCommandWindow(tk.Toplevel):
                 from event_commands import chapter_flag_options
                 from events import CHAPTERS
                 chapter=number(self.drafts[index][0])
-                known=dict(enumerate(CHAPTERS)) if i==0 else chapter_flag_options(chapter)
+                known=dict(enumerate(CHAPTERS)) if i==0 else chapter_flag_options(chapter,self.rom)
                 old=number(self.drafts[index][i])
                 if old not in known:known[old]='Existing unsupported value (preserve only)'
                 options={f'{name} [ID {value}]':value for value,name in known.items()}
@@ -612,7 +614,7 @@ class EventCommandWindow(tk.Toplevel):
                 if value is None:
                     try:value=number(self.variables[1].get())
                     except ValueError:return
-                known=chapter_flag_options(chapter)
+                known=chapter_flag_options(chapter,self.rom)
                 if value not in known:known[value]='Existing unsupported value (preserve only)'
                 options={f'{name} [ID {key}]':key for key,name in known.items()}
                 self.field_options[1]=options
@@ -657,7 +659,7 @@ class EventCommandWindow(tk.Toplevel):
                 from event_commands import permanent_flag_options
                 text=self.variables[0].get();value=self.field_options[0].get(text)
                 if value is None:return
-                name=permanent_flag_options().get(value,'Unnamed flag')
+                name=permanent_flag_options(self.rom).get(value,'Unnamed flag')
                 self.help.set(HELP['set_permanent_flag']+f'\n\nSelected: {name} (ID {value}, ${value:02X}). This global flag will be set ON when this event executes. Changing the ROM command does not immediately change flags already stored in an existing save file.')
             self.variables[0].trace_add('write',explain_permanent);explain_permanent()
         if schema(c) in ('undeploy_unit','remove_unit','set_unit_castle'):
