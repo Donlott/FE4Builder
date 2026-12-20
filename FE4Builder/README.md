@@ -10,6 +10,18 @@ In Snes9x a controlled interrupt test on the translated routine produced 173 inc
 
 Browse the [Event command reference](docs/event-commands.md) by function to find editable fields, usage examples and warnings. Regenerate it with `python scripts/build_command_reference.py` from this directory after changing the catalogue or editor help.
 
+## Creating a chapter event
+
+In **Maps & Events → Event Editor**, select a chapter and choose **New event**. Name the script, pick its trigger and choose an unused completion flag for that chapter. **Create event in ROM** saves an empty event with a backup. Use **Insert** before **End Event**, check the copied parameters, then choose **Write to ROM**. Use **Edit trigger** to rename, disable or retarget the event.
+
+- **First map check** runs at the first available map check after the opening. A save already in progress can also trigger it.
+- **Turn and phase** checks a specific turn and faction slot. Use an unoccupied phase. Built-in events have priority and can cause a custom event to miss its turn. Custom events are checked in creation order.
+- **Chapter flag ON/OFF** checks the current flag state at map checks. The condition may already be true when play begins.
+
+The engine sets the completion flag when the event starts. Clearing it allows the event to run again if the condition still holds. An unnamed flag may be used by other edits. Test with a save from before the intended trigger.
+
+This experimental feature supports 24 scripts across all chapters, each up to 1,024 bytes including End Event. Empty scripts remain inactive. The first creation installs two event engine hooks and reserves blank bank $4E on compatible 8 MiB Project Naga ROMs. File size stays unchanged. Existing chapter condition tables are preserved. Undo the creation to revert installation before making further edits.
+
 ## Rearranging and expanding event commands
 
 Open **Maps & Events → Event Editor**. Select a command and check the free bytes next to **Move down**. Each section ends at a fixed command such as a branch, jump destination, linked record or script terminator. Embedded data and neighboring sections keep their original addresses.

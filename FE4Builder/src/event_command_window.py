@@ -13,17 +13,23 @@ class EventCommandWindow(tk.Toplevel):
     def __init__(self,app,event_id=None):
         super().__init__(app);self.app=app;self.rom=app.rom;self.current=None;self.model=None;self.command=None;self.variables=[];self.field_options=[];self.drafts={};self.loaded={};self._parameter_reset=None
         self.title('FE4Builder — Event Editor');self.geometry('1200x780');self.minsize(940,620)
+        self.refresh_entries()
         self.names=character_options(self.rom)
         self.transient(app);self.grab_set()
         top=ttk.Frame(self,padding=12);top.pack(fill='x')
         ttk.Label(top,text='Event Editor',style='Title.TLabel').pack(side='left')
         ttk.Button(top,text='Write to ROM',style='Primary.TButton',command=self.save).pack(side='right')
         ttk.Button(top,text='Save & Launch (F5)',command=self.launch).pack(side='right',padx=8)
-        ttk.Label(self,text='Insert or duplicate to grow a section. Overflow stages a private copy for this event ID. Review the new address before writing.',padding=(12,0)).pack(anchor='w')
+        ttk.Label(self,text='New event creates a chapter trigger. Insert commands before End Event. Custom events have a fixed 1,024-byte limit.',padding=(12,0)).pack(anchor='w')
         body=ttk.Panedwindow(self,orient='horizontal');body.pack(fill='both',expand=True,padx=12,pady=8)
         left=ttk.Frame(body,padding=(0,0,6,0));body.add(left,weight=1)
         ttk.Label(left,text='Chapter',font='TkHeadingFont').pack(anchor='w')
         self.chapter=ttk.Combobox(left,state='readonly',values=CHAPTERS,width=25);self.chapter.current(0);self.chapter.pack(fill='x',pady=4)
+        tools=ttk.Frame(left)
+        tools.pack(fill='x',pady=3)
+        ttk.Button(tools,text='New event...',command=self.new_event).pack(side='left',expand=True,fill='x')
+        self.trigger_button=ttk.Button(tools,text='Edit trigger...',command=lambda:self.new_event(True),state='disabled')
+        self.trigger_button.pack(side='left',expand=True,fill='x',padx=(4,0))
         self.chapter.bind('<<ComboboxSelected>>',self.change_chapter)
         ttk.Label(left,text='Name, ID or command  (Ctrl+F)',wraplength=184).pack(anchor='w',pady=(4,2))
         search_row=ttk.Frame(left);search_row.pack(fill='x')
@@ -101,7 +107,7 @@ class EventCommandWindow(tk.Toplevel):
             ttk.Button(linked,text=label,command=lambda k=kind:self.open_linked(k)).pack(side='left',padx=3)
         self.status=tk.StringVar();ttk.Label(self,textvariable=self.status,padding=8,wraplength=900,background='#142941',foreground='#fff4d6').pack(side='bottom',fill='x',before=body)
         self.visible=[]
-        self.focus_event(event_id if event_id is not None else catalogue()['entries'][0]['id'])
+        self.focus_event(event_id if event_id is not None else self.entries[0]['id'])
         self.protocol('WM_DELETE_WINDOW',self.close);self.bind('<F5>',lambda _:self.launch())
 
     def text_tab(self,title):
@@ -120,21 +126,42 @@ class EventCommandWindow(tk.Toplevel):
         self.search_box.selection_range(0,'end')
         return 'break'
 
+    def refresh_entries(self):
+        from custom_events import extras
+        from event_structure import decode
+        self.entries=list(catalogue()['entries'])
+        try:
+            for e in extras(self.rom):
+                at=self.rom.header+e['profile']['start']
+                raw=self.rom.data[at:at+e['profile']['length']]
+                self.entries.append(dict(e,commands=decode(e,bytes(raw))))
+        except ValueError as error:
+            messagebox.showerror('Custom events unavailable',str(error),parent=self)
+
+    def new_event(self,edit=False):
+        from custom_event_window import TriggerWindow
+        if self.app.rom is not self.rom or not self.settle():return
+        if self.pending():self.load(self.current)
+        try:return TriggerWindow(self,self.entries[self.current] if edit else None)
+        except ValueError as error:messagebox.showerror('Cannot configure event',str(error),parent=self)
+
     def populate(self):
         query=self.search.get().strip().casefold();chapter=self.chapter.current()
-        self.visible=[i for i,e in enumerate(catalogue()['entries']) if e['chapter']==chapter and query in (f"{e['id']:03X} {e['id']} "+e['label']+' '+e.get('source','')+' '+' '.join(c['name'] for c in e['commands'])).casefold()]
-        self.visible.sort(key=lambda i:catalogue()['entries'][i]['id'])
+        self.visible=[i for i,e in enumerate(self.entries) if e['chapter']==chapter and query in (f"{e['id']:03X} {e['id']} "+e['label']+' '+e.get('source','')+' '+' '.join(c['name'] for c in e['commands'])).casefold()]
+        self.visible.sort(key=lambda i:self.entries[i]['id'])
         count=len(self.visible)
         self.results.set('No matching events' if not count else f'{count} event'+('s' if count!=1 else ''))
         self.list.delete(0,'end')
         self.list.xview_moveto(0)
         for i in self.visible:
-            e=catalogue()['entries'][i];count=sum(c['editable'] for c in e['commands'])
+            e=self.entries[i];count=sum(c['editable'] for c in e['commands'])
             from event_storage import FIRST,END,TABLE,read
             at=TABLE+self.rom.header+3*e['id']
             start=int.from_bytes(self.rom.data[at:at+3],'little')
             size=f"{e['profile']['length']} B"
-            if FIRST<=start<END:
+            if 'custom' in e:
+                size='Custom' if e['settings']['enabled'] else 'Disabled'
+            elif FIRST<=start<END:
                 try:
                     from event_structure import decode
                     live,raw=read(self.rom,e,start)
@@ -148,24 +175,35 @@ class EventCommandWindow(tk.Toplevel):
 
     def change_chapter(self,_=None):
         if not self.settle():
-            if self.current is not None:self.chapter.current(catalogue()['entries'][self.current]['chapter'])
+            if self.current is not None:self.chapter.current(self.entries[self.current]['chapter'])
             return
         self.search.set('');self.populate()
         if self.visible:
             self.list.selection_set(0);self.load(self.visible[0]);self.tabs.select(0)
 
     def focus_event(self,event_id,address=None):
-        index=next((i for i,e in enumerate(catalogue()['entries']) if e['id']==event_id),None)
+        index=next((i for i,e in enumerate(self.entries) if e['id']==event_id),None)
         if index is None:return False
         if self.current is not None and not self.settle():return False
-        self.chapter.current(catalogue()['entries'][index]['chapter']);self.search.set('');self.populate()
+        self.chapter.current(self.entries[index]['chapter']);self.search.set('');self.populate()
         self.list.selection_clear(0,'end');self.list.selection_set(self.visible.index(index));self.list.see(self.visible.index(index));self.load(index)
         if address is not None:self.focus_reference(address)
         return True
 
     def show_reference(self,index):
         from events import catalogue as references,inspect
-        entry=catalogue()['entries'][index];source=next(e for e in references()['events'] if e['id']==entry['id'])
+        entry=self.entries[index]
+        custom='custom' in entry
+        self.trigger_button.configure(state='normal' if custom else 'disabled')
+        if custom:
+            start=entry['profile']['start']
+            self.reference_start=start
+            self.reference_line=3
+            at=self.rom.header+start
+            self.put(self.reference_text,entry['source']+'\n\n'+hex_dump(self.rom.data[at:at+entry['profile']['length']],start))
+            self.put(self.triggers_text,entry['source']+'\n\nUse Edit trigger to change these settings. Empty scripts are inactive.')
+            return
+        source=next(e for e in references()['events'] if e['id']==entry['id'])
         try:
             state=inspect(self.rom,source)
             heading='Reference annotation (may differ after edits). Live ROM bytes follow.\n\n'+source['source']+'\n\nLive ROM bytes:\n'
@@ -186,7 +224,7 @@ class EventCommandWindow(tk.Toplevel):
         start=getattr(self,'reference_start',address)
         if address>=start:
             # Custom live grants can be beyond the historical inspection span.
-            end=min(len(self.rom.data)-self.rom.header,max(start+catalogue()['entries'][self.current]['profile']['length'],address+7))
+            end=min(len(self.rom.data)-self.rom.header,max(start+self.entries[self.current]['profile']['length'],address+7))
             heading='Live event bytes (reference annotations are on the Chapter triggers tab).\n'
             self.put(self.reference_text,heading+hex_dump(bytes(self.rom.data[start+self.rom.header:end+self.rom.header]),start))
             line=2+(address-start)//16
@@ -225,7 +263,7 @@ class EventCommandWindow(tk.Toplevel):
         self.clear_parameter_fields()
         self.audio_button.config(state='disabled');self.ai_button.config(state='disabled');self.dialogue_button.config(state='disabled')
         for button in (self.dialogue_button,self.ai_button,self.audio_button):button.pack_forget()
-        self.heading.set(catalogue()['entries'][index]['label'])
+        self.heading.set(self.entries[index]['label'])
         self.size_info.set('Current size unknown · Event layout could not be verified.')
         self.show_reference(index)
         try:
@@ -239,6 +277,9 @@ class EventCommandWindow(tk.Toplevel):
         self.render_commands(next(iter(self.drafts),0))
         if not self.model.commands:
             self.status.set('Read-only layout: '+self.model.entry.get('unsupported','No decoded commands.'));self.tabs.select(self.reference_text.master);return
+        if 'custom' in self.model.entry:
+            self.status.set('Insert commands before End Event and write to ROM. Empty scripts stay inactive.')
+            return
         self.status.set('Insert adds before the selection. Fixed commands separate sections. Overflow stages relocation without expanding the ROM.')
 
     def row_changed(self,index):
@@ -829,7 +870,7 @@ class EventCommandWindow(tk.Toplevel):
             if details:self.rom.save_original('Event commands: '+self.model.entry['label'],details)
         except (ValueError,OSError,OverflowError) as error:
             self.rom.data[:]=before;messagebox.showerror('Cannot save event commands',str(error),parent=self);return False
-        self.app.refresh_after_history();self.populate();self.load(self.current);self.status.set('Saved to the original ROM with automatic backup and undo history.');return True
+        self.app.refresh_after_history();self.refresh_entries();self.populate();self.load(self.current);self.status.set('Saved to the original ROM with automatic backup and undo history.');return True
     def reload(self):
         if self.pending() and not messagebox.askyesno('Reload script','Discard the current command draft?',parent=self):return
         self.load(self.current)
@@ -837,12 +878,21 @@ class EventCommandWindow(tk.Toplevel):
         if not self.settle():return
         try:self.rom.redo() if redo else self.rom.undo()
         except (ValueError,OSError) as error:messagebox.showerror('History unavailable',str(error),parent=self);return
-        self.app.refresh_after_history();self.populate();self.load(self.current)
+        self.app.refresh_after_history()
+        index=self.current
+        self.current=None
+        self.refresh_entries()
+        if index is None or index>=len(self.entries):
+            index=next(i for i,e in enumerate(self.entries) if e['chapter']==self.chapter.current())
+        self.focus_event(self.entries[index]['id'])
     def launch(self):return self.app.save_and_launch(save_callback=self.save,parent=self)
     def open_linked(self,kind):
         if self.current is None or not self.settle():return
         if self.pending():self.load(self.current)
-        entry=catalogue()['entries'][self.current]
+        entry=self.entries[self.current]
+        if 'custom' in entry:
+            self.status.set('This event uses Edit trigger. Native event links do not apply.')
+            return
         if kind=='villages':
             window=self.app.edit_villages();rows=__import__('villages').entries();key='event_id'
         else:
@@ -865,6 +915,9 @@ def event_size_summary(model):
     start=model.profile['start']
     total=len(model.snapshot)
     used=sum(c['size'] for c in model.commands)
+    if 'custom' in model.entry:
+        return (f'Total event Block size {total:,} B  |  PC {start:06X}\n'
+                f'Commands {used} B  |  Free {total-used} B\n'+model.entry['source'])
     original=sum(c['size'] for c in model.entry['commands'])
     free=original-used
     lines=[f'Total event Block size {total:,} B  ·  PC ${start:06X}–${start+total-1:06X}',

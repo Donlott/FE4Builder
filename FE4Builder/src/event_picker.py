@@ -96,6 +96,8 @@ class CommandPicker(tk.Toplevel):
                 if c['size']<=self.free:
                     self.choice=example
                     note=f"{self.free-c['size']} B remaining after insertion."
+                elif 'custom' in self.parent.model.entry:
+                    note=f'Needs {c["size"]-self.free} more bytes. Custom events cannot grow beyond 1,024 bytes.'
                 else:
                     self.choice=example
                     note=f"Needs {c['size']-self.free} extra B. Relocation required on save."

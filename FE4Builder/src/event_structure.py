@@ -47,6 +47,9 @@ def sections(entry, raw):
     """Each run ends at an immovable command or the original terminator."""
     from event_commands import schema
     start=entry['profile']['start']
+    if 'custom' in entry:
+        yield 0,entry['profile']['length']-2,entry['commands'][0],[],True
+        return
     targets={int.from_bytes(raw[c['offset']+1:c['offset']+3],'little')-(start&65535)
              for c in entry['commands'] if c['opcode'] in (2,3,4)}
     run=[]
@@ -167,6 +170,8 @@ class ScriptDraft:
                     raise ValueError('Invalid insert template.')
                 row=(c,data,None)
             if len(row[1])>free:
+                if 'custom' in m.entry:
+                    raise ValueError('This custom event exceeds its 1,024 byte limit.')
                 from event_storage import grow
                 delta=len(row[1])-free
                 grow(self,limit,delta)
@@ -230,6 +235,9 @@ class ScriptDraft:
             store(rom,self.model.entry,self.model.snapshot)
         else:
             rom.data[start:start+len(base.snapshot)]=self.model.snapshot
+        if 'custom' in self.model.entry:
+            from custom_events import reseal
+            reseal(rom)
         live=EventCommands(rom,base.index)
         positions={c['offset']:i for i,c in enumerate(live.commands)}
         mapped={}

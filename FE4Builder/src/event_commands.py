@@ -627,17 +627,31 @@ def catalogue():return json.loads((DATA_DIR/'event_commands.json').read_text(enc
 
 class EventCommands:
     def __init__(self,rom,index):
-        self.rom=rom;self.index=index;self.entry=catalogue()['entries'][index];self.profile=self.entry['profile']
-        at=0xfe8bf+self.entry['id']*3+rom.header;self.pointer=bytes(rom.data[at:at+3])
+        self.rom=rom
+        self.index=index
         from event_structure import decode as decode_script
-        if len(self.pointer)!=3:raise ValueError('Missing event pointer.')
-        start=pc_address(int.from_bytes(self.pointer,'little'))
-        if start==self.profile['start']:
-            self.snapshot=checked(rom,self.profile)
-        else:
-            from event_storage import read
-            self.entry,self.snapshot=read(rom,self.entry,start)
+        entries=catalogue()['entries']
+        if index>=len(entries):
+            from custom_events import extras,SPACE
+            extra=extras(rom)
+            if index-len(entries)>=len(extra):raise ValueError('Custom event is no longer available.')
+            self.entry=extra[index-len(entries)]
             self.profile=self.entry['profile']
+            start=self.profile['start']
+            self.pointer=start.to_bytes(3,'little')
+            self.snapshot=bytes(rom.data[rom.header+start:rom.header+start+SPACE])
+        else:
+            self.entry=entries[index]
+            self.profile=self.entry['profile']
+            at=0xfe8bf+self.entry['id']*3+rom.header;self.pointer=bytes(rom.data[at:at+3])
+            if len(self.pointer)!=3:raise ValueError('Missing event pointer.')
+            start=pc_address(int.from_bytes(self.pointer,'little'))
+            if start==self.profile['start']:
+                self.snapshot=checked(rom,self.profile)
+            else:
+                from event_storage import read
+                self.entry,self.snapshot=read(rom,self.entry,start)
+                self.profile=self.entry['profile']
         self.commands=decode_script(self.entry,self.snapshot)
         self.father_match_snapshot=None
         if any(schema(c)=='asm_father_match' for c in self.commands):
@@ -999,6 +1013,8 @@ class EventCommands:
         return command['name'].replace('_',' ').title()+(' · '+', '.join(f'{field[0]}: {value}' for field,value in zip(fields,values)) if fields else '')
     def write(self,updates):
         current=EventCommands(self.rom,self.index)
+        if current.entry.get('settings')!=self.entry.get('settings'):
+            raise ValueError('Trigger settings changed. Reload the event.')
         if current.pointer!=self.pointer or current.snapshot!=self.snapshot or current.hide_snapshot!=self.hide_snapshot or current.fallback_weapon_snapshot!=self.fallback_weapon_snapshot or current.check_item_snapshot!=self.check_item_snapshot or current.battle_round_states!=self.battle_round_states or current.strength_stat_position_snapshot!=self.strength_stat_position_snapshot or current.ch9_stat_position_snapshot!=self.ch9_stat_position_snapshot or current.stat_position_snapshot!=self.stat_position_snapshot or current.stored_music_snapshot!=self.stored_music_snapshot or current.alive_range_snapshot!=self.alive_range_snapshot or current.appearance_state!=self.appearance_state or current.ch8_warp_states!=self.ch8_warp_states or current.warp_out_snapshot!=self.warp_out_snapshot or current.warp_in_snapshot!=self.warp_in_snapshot or current.candidate_talk_snapshot!=self.candidate_talk_snapshot or current.parent_talk_snapshot!=self.parent_talk_snapshot or current.training_check_snapshot!=self.training_check_snapshot or current.belhalla_state!=self.belhalla_state or current.father_match_snapshot!=self.father_match_snapshot:
             raise ValueError('Event bytes changed while this editor was open. Reload before writing.')
         if any(type(i) is int and 0<=i<len(self.commands) and (self.commands[i]['opcode'] in (0x23,0x28) or schema(self.commands[i]) in ('deploy_group','register_group_sprites','deploy_group_child')) for i in updates) and current.group_snapshot!=self.group_snapshot:
@@ -1146,6 +1162,9 @@ class EventCommands:
                     details.append(f'Command {index+1}: {label} {old} → {value}')
         # Validate the entire draft before touching memory; only write the selected operands.
         for address,data in edits.items():self.rom.data[address:address+len(data)]=data
+        if edits and 'custom' in self.entry:
+            from custom_events import reseal
+            reseal(self.rom)
         if edits and 'growth' in self.entry:
             from event_storage import reseal
             reseal(self.rom.data,self.rom.header,self.entry)
