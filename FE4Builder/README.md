@@ -26,6 +26,20 @@ In **Maps & Events → Event Editor**, select a chapter and choose **New event**
 - **Turn and phase** checks a specific turn and faction slot. Use an unoccupied phase. Built-in events have priority and can cause a custom event to miss its turn. Custom events are checked in creation order.
 - **Chapter flag ON/OFF** checks the current flag state at map checks. The condition may already be true when play begins.
 
+### Action triggers
+
+Use **New event** or **Edit trigger** to select an action. Reserve two unused chapter flags. The pending flag remembers a match while another scene is running. The completion flag prevents repeats. The game clears pending once completion is set. The Event Flag Manager indexes both. Keep them separate from other scripts and test from a save made before the action.
+
+| Trigger | What matches |
+| --- | --- |
+| Enter area | Choose a character and faction or allow any. Click **Map** and select opposite corners in either order. Both edges count. Click the same tile twice for a single tile. The game checks reported positions, so simply crossing a tile during movement can miss it. |
+| Character defeated | A unit with the chosen character ID dies. Shared IDs can match multiple units, regardless of who defeated them. |
+| Visit village | The chosen visitor or any character uses Visit at the selected village. Moving the village preserves its location ID. |
+| Visit castle menu | The chosen visitor or any character enters the selected castle’s services menu. |
+| Seize castle | The selected faction captures the chosen castle. A chapter-ending scene may leave no later map check for the custom event. |
+
+Built-in events have priority. A queued script runs at the next available check in the same chapter. It does not automatically receive the acting unit in a slot. Multiple matching actions before the script starts count as one pending event. If no spare flag is suggested, review the chapter in the Event Flag Manager before choosing manually.
+
 The engine sets the completion flag when the event starts. Clearing it allows the event to run again if the condition still holds. An unnamed flag may be used by other edits. Test with a save from before the intended trigger.
 
 This experimental feature supports 24 scripts across all chapters, each up to 1,024 bytes including End Event. Empty scripts remain inactive. The first creation installs two event engine hooks and reserves blank bank $4E on compatible 8 MiB Project Naga ROMs. File size stays unchanged. Existing chapter condition tables are preserved. Undo the creation to revert installation before making further edits.

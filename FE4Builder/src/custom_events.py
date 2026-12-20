@@ -1,6 +1,6 @@
 """ROM-resident, independently triggered event scripts for Project Naga."""
 from hashlib import sha256
-from struct import pack
+from struct import pack,unpack_from
 from event_commands import catalogue
 from events import CHAPTERS
 
@@ -11,7 +11,11 @@ SLOTS=24
 SPACE=1024
 META=0x6800
 MAGIC=b'FE4BEVTNEW1'
-MODES=('First map check','Turn and phase','Chapter flag ON','Chapter flag OFF')
+MODES=('First map check','Turn and phase','Chapter flag ON','Chapter flag OFF',
+       'Enter area','Character defeated','Visit village','Seize castle','Visit castle menu')
+AREA,DEFEAT,VISIT,SEIZE,CASTLE=range(4,9)
+PARAMS=0x7000
+ANY=65535
 HOOKS=((0xc1d8,bytes.fromhex('c93202b01c'),bytes.fromhex('5c00810eea')),
        (0x683be,bytes.fromhex('22d88386'),bytes.fromhex('2200820e')))
 # Continue native lookup for IDs below $232. Additional IDs point to
@@ -21,6 +25,45 @@ LOOKUP=bytes.fromhex('c93202 b004 5cddc180 c94a02 9004 5cf9c180 8d3217 38 e93102
 # Run the original map checks first. Ask the engine for the active event
 # chapter, then run its additional condition list at $0E:8400 + chapter*512.
 DISPATCH=bytes.fromhex('22d88386 22578386 c90c00 9001 6b eb 0a 18 690084 a8 f40e0e ab ab 5cd88386')
+
+
+# For action triggers run an extra native condition list first. Its checks
+# latch a pending flag. Save slot 1 because interaction checks replace it.
+# Keep the chapter offset on the stack across the condition interpreter.
+ACTION_DISPATCH=bytes.fromhex(
+    '22d88386 22578386 c90c00 9001 6b eb 0a f40e0e ab ab '
+    '48 18 6900a0 a8 ada70e 48 22d88386 68 8da70e '
+    '68 18 690084 a8 5cd88386')
+
+
+def locations(rom,chapter,mode):
+    if mode in (SEIZE,CASTLE):
+        from event_commands import castle_context
+        return castle_context(rom,chapter)[0]
+    from villages import entries,VillageLocation
+    result={}
+    for index,e in enumerate(entries()):
+        if e['chapter']!=chapter or not e.get('location'):continue
+        try:site=VillageLocation(rom,index)
+        except ValueError:continue
+        result.setdefault(site.location['id'],f"{e['label']} {site.position}")
+    return result
+
+
+def action_bytes(r):
+    pending=r['pending']
+    mode=r['mode']
+    if mode==AREA:
+        check=pack('<BBH4BB',11,pending,r['unit'],*r['rect'],r['faction'])
+    elif mode==DEFEAT:
+        check=pack('<BBHH',15,pending,r['unit'],ANY)
+    elif mode in (VISIT,CASTLE):
+        check=pack('<BBHH',10 if mode==VISIT else 7,pending,r['unit'],r['location'])
+    else:
+        check=pack('<BBHH',2,pending,r['faction'],r['location'])
+    # The engine sets the condition's own flag on success, executes
+    # EC_NOP_00 and skips to END_EVENT_CHECK ($20 $6666).
+    return check+bytes([0,0x20,0x66,0x66])
 
 
 def checksum(block):
@@ -75,10 +118,15 @@ def records(block):
         pos=META+slot*64
         chapter,mode,value,phase,flag,enabled=block[pos:pos+6]
         name=bytes(block[pos+6:pos+64]).split(b'\0')[0].decode('utf8')
-        yield dict(chapter=chapter,mode=mode,value=value,phase=phase,flag=flag,enabled=enabled,name=name)
+        extra={}
+        if mode>=AREA:
+            pending,unit,location,faction,*rect=unpack_from('<BHBB4B',block,PARAMS+slot*16)
+            extra=dict(pending=pending,unit=unit,location=location,faction=faction,rect=tuple(rect))
+        yield dict(**extra,chapter=chapter,mode=mode,value=value,phase=phase,flag=flag,enabled=enabled,name=name)
 
 
 def rebuild(block):
+    actions=[bytearray() for _ in CHAPTERS]
     lists=[bytearray() for _ in CHAPTERS]
     for slot,r in enumerate(records(block)):
         pos=SPACE*(slot+1)
@@ -87,27 +135,60 @@ def rebuild(block):
         out=lists[r['chapter']]
         if mode==1:out.extend(bytes([0x21,r['value'],r['phase'],0,0,0]))
         if mode in (2,3):out.extend(bytes([0x27+mode,r['value']]))
+        if mode>=AREA:
+            actions[r['chapter']].extend(action_bytes(r))
+            out.extend([0x29,r['pending']])
         out.extend(pack('<BBH',0x30,r['flag'],FIRST+slot))
         if mode:out.extend(bytes([0x25 if mode==1 else 0x2e,0x66,0x66]))
+        if mode>=AREA:
+            # A busy engine leaves completion OFF. Retry on later map checks.
+            out.extend([0x29,r['flag'],0x28,r['pending'],0x2e,0x66,0x66])
+    code=ACTION_DISPATCH if any(actions) else DISPATCH
+    block[0x8200:0x8300]=code.ljust(256,b'\0')
     for i,out in enumerate(lists):
+        if len(out)>510 or len(actions[i])>510:raise ValueError('Chapter trigger list is full.')
+        at=0xa000+i*512
+        block[at:at+512]=actions[i].ljust(512,b'\xff')
         pos=0x8400+i*512
         block[pos:pos+512]=out.ljust(512,b'\xff')
     block[32:64]=checksum(block)
 
 
-def configure(rom,slot,chapter,mode,value,phase,flag,enabled,name):
+def configure(rom,slot,chapter,mode,value,phase,flag,enabled,name,*,pending=None,unit=ANY,location=0,faction=0,rect=(0,0,0,0)):
     block=block_for(rom,True)
     if slot is None:slot=block[15]
     if not 0<=slot<=block[15] or slot>=SLOTS:raise ValueError('All 24 custom event slots are in use.')
     if not name.strip() or len(name.strip().encode())>57 or '\0' in name:raise ValueError('Enter a name of 1–57 UTF-8 bytes.')
-    if not (0<=chapter<12 and 0<=mode<4 and 0<=flag<80 and 0<=phase<=6):
+    if not (0<=chapter<12 and 0<=mode<len(MODES) and 0<=flag<80 and 0<=phase<=6):
         raise ValueError('Choose valid chapter, phase and flag values.')
     if mode==1 and not 1<=value<=127:raise ValueError('Turn must be 1–127.')
     if mode in (2,3) and (not 0<=value<80 or value==flag):
         raise ValueError('Choose a condition flag different from the completion flag.')
+    claimed={flag}
+    if mode>=AREA:
+        for start,signature in (
+                (0x684ed,'b064e220cdbc0ec220d050b9000029ff00c9ff'),
+                (0x68681,'b901008dae0eb903008db00e20d49b9014ae6f05adbd0e22b48484ad6f058da70e8e6f053860'),
+                (0x68c37,'b90100c96666f003c880f5b9000029ff00c92000d0f2c8c8c860')):
+            at=rom.header+start
+            if rom.data[at:at+len(signature)//2]!=bytes.fromhex(signature):
+                raise ValueError('Unrecognized map interaction handler. Cannot install action triggers.')
+        if pending is None or not 0<=pending<80 or pending==flag:
+            raise ValueError('Select a separate unused pending flag.')
+        claimed.add(pending)
+        if mode in (VISIT,SEIZE,CASTLE) and location not in locations(rom,chapter,mode):
+            raise ValueError('Choose a verified location in this chapter.')
+        if not (1<=unit<=696 or (unit==ANY and mode!=DEFEAT)):
+            raise ValueError('Choose a specific character for a defeat trigger.')
+        if not (0<=faction<=6 or (mode==AREA and faction==255)):
+            raise ValueError('Choose a valid faction slot.')
+        if len(rect)!=4 or not (0<=rect[0]<=rect[2]<=63 and 0<=rect[1]<=rect[3]<=63):
+            raise ValueError('Enter inclusive corners from 0 to 63, top left first.')
+        at=PARAMS+slot*16
+        block[at:at+9]=pack('<BHBB4B',pending,unit,location,faction,*rect)
     for i,r in enumerate(records(block)):
-        if i!=slot and chapter==r['chapter'] and flag==r['flag']:
-            raise ValueError('Another custom event in this chapter uses this completion flag.')
+        if i!=slot and chapter==r['chapter'] and claimed.intersection((r['flag'],r.get('pending'))):
+            raise ValueError('Another custom event in this chapter reserves one of these flags.')
     pos=META+slot*64
     block[pos:pos+64]=bytes([chapter,mode,value,phase,flag,int(enabled)])+name.strip().encode().ljust(58,b'\0')
     block[15]=max(block[15],slot+1)
@@ -125,7 +206,13 @@ def describe(r,rom=None):
         return f'{flag} ({name})' if name else str(flag)
     s=MODES[r['mode']]
     if r['mode']==1:s=f"Turn {r['value']} · "+('Player phase' if not r['phase'] else f"Faction slot {r['phase']}")
-    if r['mode']>=2:s=f"Chapter flag {label(r['value'])} "+('ON' if r['mode']==2 else 'OFF')
+    if r['mode'] in (2,3):s=f"Chapter flag {label(r['value'])} "+('ON' if r['mode']==2 else 'OFF')
+    if r['mode']>=AREA:
+        if r['mode']==AREA:s+=f" {r['rect']}"
+        if r['mode'] in (SEIZE,VISIT,CASTLE):s+=f" #{r['location']}"
+        if r['mode']!=SEIZE and r['unit']!=ANY:s+=f" · Unit {r['unit']}"
+        if r['mode'] in (AREA,SEIZE):s+=' · '+('Any faction' if r['faction']==255 else f"Faction {r['faction']}")
+        s+=f" · Pending {label(r['pending'])}"
     return f"{s} · Completion flag {label(r['flag'])}" + ('' if r['enabled'] else ' · Disabled')
 
 

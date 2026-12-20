@@ -96,7 +96,9 @@ def scan(rom):
                 raw=bytes(rom.data[at:at+p['length']])
                 suffix='' if r['enabled'] and raw[:2]!=b'\xff\xff' else ' (inactive)'
                 uses[key,r['flag']].append(('Check + set',title+' · completion'+suffix,eid,None))
-                if r['mode']>=2:
+                if 'pending' in r:
+                    uses[key,r['pending']].append(('Pending',title+' · '+e['source']+suffix,eid,None))
+                if r['mode'] in (2,3):
                     uses[key,r['value']].append(('Check',title+(' · ON' if r['mode']==2 else ' · OFF')+suffix,eid,None))
             else:
                 at=TABLE+rom.header+eid*3
