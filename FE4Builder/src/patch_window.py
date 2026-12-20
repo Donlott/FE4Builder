@@ -2,12 +2,14 @@
 import tkinter as tk
 from tkinter import ttk,messagebox
 import growth_patch
+import arena_growth
 import promotion_patch
 import weapon_skills
 
 
 def save_patch(app,remove=False,patch_name='growth'):
     module,title,details={
+        'arena_growth':(arena_growth,'Fix Arena Growth Bug',['Protect level-up growth calculations from interrupt interference.']),
         'growth':(growth_patch,'Display growth rates',['Y toggles effective growth percentages on the normal player unit status screen.']),
         'promotion':(promotion_patch,'Negative promotion stats',['Clamp signed personal + class stats to 0 through 30 before applying normal equipment bonuses.']),
         'weapon_skills':(weapon_skills,'Additional weapon skills',['Equipped weapons can grant Adept, Charge/Accost, Vantage, Luna and Sol. Luna/Sol retain native sword eligibility.'])
@@ -121,7 +123,44 @@ def open_patch_window(app):
     skill_install=ttk.Button(skill_buttons,text='Install: Additional weapon skills',command=change_skills);skill_install.pack(side='left')
     skill_remove=ttk.Button(skill_buttons,text='Remove patch',command=lambda:change_skills(True));skill_remove.pack(side='left',padx=8)
     ttk.Button(skill_buttons,text='Close',command=window.destroy).pack(side='right')
-    window.bind('<FocusIn>',lambda event:(refresh(),refresh_promotion(),refresh_skills()))
+    arena=ttk.Frame(tabs,padding=22)
+    tabs.add(arena,text='Arena growth')
+    ttk.Label(arena,text='Fix Arena Growth Bug',font=('Segoe UI',15,'bold')).pack(anchor='w')
+    ttk.Label(arena,text=(
+        'Protects level-up calculations when a screen refresh interrupts the game. '
+        'This timing issue is most noticeable in the arena. Personal growths, holy blood bonuses '
+        'and stat caps keep their configured values.\n\n'
+        'Works independently of Display growth rates. Supports Project Naga beta 7 (8 MiB), '
+        'with or without a copier header. Uses 38 bytes at $86:FFA0 and two hooks. '
+        'Writes to the open ROM with automatic backup and undo history.\n\n'
+        'Based on FE4 Arena Growth Fix v1.0 by chucheemeng-creator (MIT).'),
+        wraplength=510,justify='left').pack(anchor='w',pady=14)
+    arena_status=tk.StringVar()
+    ttk.Label(arena,textvariable=arena_status,wraplength=510).pack(anchor='w',pady=8)
+    actions=ttk.Frame(arena);actions.pack(fill='x')
+    def refresh_arena():
+        try:
+            active=arena_growth.installed(app.rom)
+        except ValueError as error:
+            arena_status.set(str(error))
+            arena_install.configure(state='disabled')
+            arena_remove.configure(state='disabled')
+            return
+        arena_status.set('Installed' if active else 'Not installed · Compatible ROM layout')
+        arena_install.configure(state='disabled' if active else 'normal')
+        arena_remove.configure(state='normal' if active else 'disabled')
+    def change_arena(removing=False):
+        if not app.settle():return
+        try:save_patch(app,removing,patch_name='arena_growth')
+        except Exception as error:messagebox.showerror('Patch not saved',str(error),parent=window)
+        refresh_arena()
+    arena_install=ttk.Button(actions,text='Install: Fix Arena Growth Bug',command=change_arena)
+    arena_install.pack(side='left')
+    arena_remove=ttk.Button(actions,text='Remove patch',command=lambda:change_arena(True))
+    arena_remove.pack(side='left',padx=8)
+    ttk.Button(actions,text='Close',command=window.destroy).pack(side='right')
+    window.bind('<FocusIn>',lambda event:(refresh(),refresh_promotion(),refresh_skills(),refresh_arena()))
+    refresh_arena()
     refresh()
     refresh_promotion()
     refresh_skills()

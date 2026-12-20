@@ -1,5 +1,13 @@
 # FE4Builder character editor
 
+## Fix Arena Growth Bug
+
+Open **Patches → Arena growth** to install or remove the [arena growth fix by chucheemeng-creator](https://github.com/chucheemeng-creator/fe4-arena-growth-fix). The MIT license is included in `src/arena_growth.py`. This optional fix protects the level-up calculation from interrupt interference. It works independently of Display growth rates. It does not change configured growths or recover missed gains from earlier levels.
+
+The installer checks the Project Naga beta 7 growth routine, translated helper code and 38-byte storage area. It uses the normal backup and undo system. Restart the emulator with the edited ROM before playing.
+
+In Snes9x a controlled interrupt test on the translated routine produced 173 incorrect Major Forseti Speed bonuses in 2,557 unpatched calls and none in 2,475 patched calls. This deliberately stresses scratch memory and is not a gameplay failure rate. A separate Chapter 1 arena test used Sigurd at 99 XP against Gazzak. Both versions awarded all eight gains in 32 paired replays with test growths set to 100%. Those fights verified compatibility but did not reproduce the original bug.
+
 Browse the [Event command reference](docs/event-commands.md) by function to find editable fields, usage examples and warnings. Regenerate it with `python scripts/build_command_reference.py` from this directory after changing the catalogue or editor help.
 
 ## Rearranging and expanding event commands
