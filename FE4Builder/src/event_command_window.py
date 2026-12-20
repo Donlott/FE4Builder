@@ -19,7 +19,7 @@ class EventCommandWindow(tk.Toplevel):
         ttk.Label(top,text='Event Editor',style='Title.TLabel').pack(side='left')
         ttk.Button(top,text='Write to ROM',style='Primary.TButton',command=self.save).pack(side='right')
         ttk.Button(top,text='Save & Launch (F5)',command=self.launch).pack(side='right',padx=8)
-        ttk.Label(self,text='Event list sizes show reference blocks. Only verified layouts show live sizes. Route edits create private copies.',padding=(12,0)).pack(anchor='w')
+        ttk.Label(self,text='Insert or duplicate to grow a section. Overflow stages a private copy for this event ID. Review the new address before writing.',padding=(12,0)).pack(anchor='w')
         body=ttk.Panedwindow(self,orient='horizontal');body.pack(fill='both',expand=True,padx=12,pady=8)
         left=ttk.Frame(body,padding=(0,0,6,0));body.add(left,weight=1)
         ttk.Label(left,text='Chapter',font='TkHeadingFont').pack(anchor='w')
@@ -130,7 +130,18 @@ class EventCommandWindow(tk.Toplevel):
         self.list.xview_moveto(0)
         for i in self.visible:
             e=catalogue()['entries'][i];count=sum(c['editable'] for c in e['commands'])
-            self.list.insert('end',f"{e['id']:03X} · {e['profile']['length']} B · {e['label']} ({count} editable)")
+            from event_storage import FIRST,END,TABLE,read
+            at=TABLE+self.rom.header+3*e['id']
+            start=int.from_bytes(self.rom.data[at:at+3],'little')
+            size=f"{e['profile']['length']} B"
+            if FIRST<=start<END:
+                try:
+                    from event_structure import decode
+                    live,raw=read(self.rom,e,start)
+                    count=sum(c['editable'] for c in decode(live,raw))
+                    size=f'{len(raw)} B · Relocated'
+                except ValueError:size='Unverified'
+            self.list.insert('end',f"{e['id']:03X} · {size} · {e['label']} ({count} editable)")
         if self.current in self.visible:
             row=self.visible.index(self.current)
             self.list.selection_set(row);self.list.see(row)
@@ -228,7 +239,7 @@ class EventCommandWindow(tk.Toplevel):
         self.render_commands(next(iter(self.drafts),0))
         if not self.model.commands:
             self.status.set('Read-only layout: '+self.model.entry.get('unsupported','No decoded commands.'));self.tabs.select(self.reference_text.master);return
-        self.status.set('Delete commands to free bytes in the same section. Insert adds before the selection. Fixed commands separate sections.')
+        self.status.set('Insert adds before the selection. Fixed commands separate sections. Overflow stages relocation without expanding the ROM.')
 
     def row_changed(self,index):
         base=self.structure.base
@@ -264,7 +275,9 @@ class EventCommandWindow(tk.Toplevel):
             messagebox.showinfo('Command edit unavailable',str(error),parent=self)
             return
         self.render_commands(selected)
-        if self.structure.waits:
+        if self.structure.base.profile['start']!=self.model.profile['start']:
+            self.status.set('Relocation pending. The original event stays intact. Write to ROM updates only the selected event pointer.')
+        elif self.structure.waits:
             self.status.set(f'{self.structure.waits} B left before fixed commands. Fill this space or saving will add Yield commands, which may delay the scene.')
         else:
             self.status.set('Staged command changes. Review parameters before writing. Reload script discards the draft.')
@@ -282,7 +295,7 @@ class EventCommandWindow(tk.Toplevel):
         self.clear_parameter_fields()
         if self._parameter_reset is not None:
             self.after_cancel(self._parameter_reset);self._parameter_reset=None
-        c=self.model.commands[index];self.dialogue_button.config(state='normal' if c['opcode'] in (0x0c,0x14) and not c.get('shared_scene') else 'disabled');self.ai_button.config(state='normal' if c['opcode']==0x24 else 'disabled')
+        c=self.model.commands[index];self.dialogue_button.config(state='normal' if c['opcode'] in (0x0c,0x14) and not c.get('shared_scene') and 'growth' not in self.model.entry else 'disabled');self.ai_button.config(state='normal' if c['opcode']==0x24 else 'disabled')
         category=self.categories[schema(c)]
         self.command_label.configure(image=self.badges[category])
         self.command_heading.set(f'  {category} · {index+1} · '+c['name'].replace('_',' ').title())
@@ -291,7 +304,7 @@ class EventCommandWindow(tk.Toplevel):
             if button.instate(['disabled']):button.pack_forget()
             else:button.pack(side='right',padx=4)
         self.help.set(HELP.get(schema(c),'Read-only command. Use the linked dialogue, reinforcement, conversation or objective editor where supported.'))
-        if c.get('shared_scene'):
+        if c.get('shared_scene') or ('growth' in self.model.entry and c['opcode'] in (12,20)):
             self.help.set('Inserted dialogue references an existing non-private scene. Choose the scene with Find dialogue.\n'+self.help.get())
         if not c['editable']:
             raw=self.model.snapshot[c['offset']:c['offset']+c['size']]
@@ -731,7 +744,7 @@ class EventCommandWindow(tk.Toplevel):
     def open_dialogue(self):
         if self.model is None or self.command is None:return
         node=self.model.commands[self.command]
-        if node.get('shared_scene'):return
+        if node.get('shared_scene') or 'growth' in self.model.entry:return
         if not self.settle():return
         # Discard also restores the loaded pointer before opening its text.
         self.load(self.current)
@@ -801,6 +814,14 @@ class EventCommandWindow(tk.Toplevel):
                     except ValueError:raise ValueError(f'Command {i+1}: {field[0]} needs a decimal number or 0x hexadecimal value.')
             if self.structure.dirty:
                 warning='Write the new command order? Changes affect all callers of this block. Test the sequence in game.'
+                old=self.structure.base.profile['start']
+                new=self.model.profile['start']
+                if old!=new:
+                    warning=(f"Relocate event ${self.model.entry['id']:03X} from PC ${old:06X} to ${new:06X}?\n"
+                             f"{len(self.structure.base.snapshot)} → {len(self.model.snapshot)} bytes. ROM size stays unchanged.\n\n"
+                             "Only this event ID will point to the new copy. Other IDs retain the old data. "
+                             "Linked tools that require the original layout may become read-only or still show the original records. "
+                             "Use the Event Editor for the relocated commands. Test playback and skipping in game.")
                 if self.structure.waits:
                     warning+=f'\n\n{self.structure.waits} bytes cannot fit a safe jump. Each will become a Yield and may add one frame or affect input timing. Cancel to fill that space yourself.'
                 if not messagebox.askyesno('Write event structure',warning,parent=self):return False
@@ -808,7 +829,7 @@ class EventCommandWindow(tk.Toplevel):
             if details:self.rom.save_original('Event commands: '+self.model.entry['label'],details)
         except (ValueError,OSError,OverflowError) as error:
             self.rom.data[:]=before;messagebox.showerror('Cannot save event commands',str(error),parent=self);return False
-        self.app.refresh_after_history();self.load(self.current);self.status.set('Saved to the original ROM with automatic backup and undo history.');return True
+        self.app.refresh_after_history();self.populate();self.load(self.current);self.status.set('Saved to the original ROM with automatic backup and undo history.');return True
     def reload(self):
         if self.pending() and not messagebox.askyesno('Reload script','Discard the current command draft?',parent=self):return
         self.load(self.current)
@@ -816,7 +837,7 @@ class EventCommandWindow(tk.Toplevel):
         if not self.settle():return
         try:self.rom.redo() if redo else self.rom.undo()
         except (ValueError,OSError) as error:messagebox.showerror('History unavailable',str(error),parent=self);return
-        self.app.refresh_after_history();self.load(self.current)
+        self.app.refresh_after_history();self.populate();self.load(self.current)
     def launch(self):return self.app.save_and_launch(save_callback=self.save,parent=self)
     def open_linked(self,kind):
         if self.current is None or not self.settle():return
@@ -851,6 +872,9 @@ def event_size_summary(model):
     entries=catalogue()['entries']
     shared=[f"${e['id']:03X}" for e in entries if e['profile']['start']==start and e['id']!=model.entry['id']]
     adjacent=any(e['profile']['start']==start+total for e in entries)
+    if 'growth' in model.entry:
+        lines.append('Private event block · Overflow uses new ROM space.')
+        return '\n'.join(lines)
     lines.append('In-place growth: 0 B · Another event follows immediately.' if adjacent else
                  'In-place growth unknown · No verified free space follows this block.')
     if shared:

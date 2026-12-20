@@ -1,4 +1,4 @@
-"""Fixed-address event assembly. Never use gaps or embedded data as capacity."""
+"""Event assembly with protected anchors and optional private storage."""
 from copy import copy
 from functools import lru_cache
 
@@ -167,7 +167,12 @@ class ScriptDraft:
                     raise ValueError('Invalid insert template.')
                 row=(c,data,None)
             if len(row[1])>free:
-                raise ValueError(f'Needs {len(row[1])} bytes. Only {free} bytes are free in this section. Delete a command here first.')
+                from event_storage import grow
+                delta=len(row[1])-free
+                grow(self,limit,delta)
+                limit+=delta
+                rows=[(c,m.snapshot[c['offset']:c['offset']+c['size']],drafts.get(k))
+                      for k,c in enumerate(m.commands)]
             rows.insert(index,row)
             j+=1
         elif action=='delete':
@@ -217,7 +222,14 @@ class ScriptDraft:
         rom=copy(base.rom)
         rom.data=bytearray(base.rom.data)
         start=base.profile['start']+rom.header
-        rom.data[start:start+len(base.snapshot)]=self.model.snapshot
+        if 'growth' in self.model.entry:
+            from event_storage import allocate,store
+            if self.model.profile['start']!=base.profile['start']:
+                if allocate(rom,len(self.model.snapshot),len(self.model.entry['growth']))!=self.model.profile['start']:
+                    raise ValueError('Event storage changed. Reload before saving.')
+            store(rom,self.model.entry,self.model.snapshot)
+        else:
+            rom.data[start:start+len(base.snapshot)]=self.model.snapshot
         live=EventCommands(rom,base.index)
         positions={c['offset']:i for i,c in enumerate(live.commands)}
         mapped={}
@@ -232,4 +244,4 @@ class ScriptDraft:
         if rom.data==base.rom.data:
             raise ValueError('The padding restores the original bytes. Fill the gap with another command or reload to discard the draft.')
         base.rom.data[:]=rom.data
-        return ['Rearranged commands within the original event block.']+details
+        return [f"Event ${base.entry['id']:03X} · PC ${base.profile['start']:06X} → ${self.model.profile['start']:06X} · {len(self.model.snapshot)} bytes"]+details

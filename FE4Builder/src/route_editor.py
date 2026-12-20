@@ -63,6 +63,7 @@ class RouteDraft:
     def __init__(self,rom,event,command):
         self.rom=rom;self.event=event;self.command=command;self.snapshot=bytes(rom.data)
         model=EventCommands(rom,event);c=model.commands[command]
+        self.event_entry=model.entry
         if c['opcode']!=self.opcode:raise ValueError('Choose a matching '+self.route_name+' route command.')
         self.address=model.profile['start']+c['offset']+self.pointer_offset+rom.header
         self.pointer=int.from_bytes(rom.data[self.address:self.address+3],'little')
@@ -94,5 +95,7 @@ class RouteDraft:
         block[16:20]=(used+len(payload)).to_bytes(4,'little');block[20:52]=hashlib.sha256(block[:20]+block[52:]).digest()
         data=bytearray(self.rom.data);data[base:base+SIZE]=block;data[self.address:self.address+3]=pointer.to_bytes(3,'little')
         details=[f'Private {self.route_name} route ${self.pointer:06X} -> ${pointer:06X}; only selected event command changed.']
+        from event_storage import reseal
+        reseal(data,self.rom.header,self.event_entry)
         self.rom.data[:]=data
         return details

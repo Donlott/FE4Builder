@@ -184,14 +184,16 @@ def availability(model, pair, name):
     for i, event in enumerate(ec.catalogue()['entries']):
         if event['chapter'] != chapter:
             continue
-        script = None
-        for j, command in enumerate(event['commands']):
+        try:
+            script = ec.EventCommands(rom, i)
+        except ValueError:
+            incomplete = True
+            continue
+        for j, command in enumerate(script.commands):
             kind = ec.schema(command)
             if kind not in kinds:
                 continue
             try:
-                if script is None:
-                    script = ec.EventCommands(rom, i)
                 v = script.values(j)
             except ValueError:
                 incomplete = True

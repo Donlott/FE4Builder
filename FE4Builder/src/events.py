@@ -18,6 +18,13 @@ def inspect(rom,entry,trigger=False):
         pointer=int.from_bytes(rom.data[at:at+3],'little')
         start=pc_address(pointer)
     at=start+rom.header;size=entry['length']
+    if not trigger:
+        from event_storage import FIRST,END,read
+        if FIRST<=start<END:
+            from event_commands import catalogue as commands
+            original=next(e for e in commands()['entries'] if e['id']==entry['id'])
+            _,raw=read(rom,original,start)
+            size=len(raw)
     if at<rom.header or at+size>len(rom.data):raise ValueError('Event data is outside this ROM.')
     raw=bytes(rom.data[at:at+size])
     matches=start==entry['start'] and hashlib.sha256(raw).hexdigest()==entry['hash']

@@ -97,7 +97,8 @@ class CommandPicker(tk.Toplevel):
                     self.choice=example
                     note=f"{self.free-c['size']} B remaining after insertion."
                 else:
-                    note=f"Free {c['size']-self.free} more B in this section first."
+                    self.choice=example
+                    note=f"Needs {c['size']-self.free} extra B. Relocation required on save."
             except ValueError as error:
                 note=str(error)
         self.note.set(note)

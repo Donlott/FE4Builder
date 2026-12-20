@@ -629,10 +629,15 @@ class EventCommands:
     def __init__(self,rom,index):
         self.rom=rom;self.index=index;self.entry=catalogue()['entries'][index];self.profile=self.entry['profile']
         at=0xfe8bf+self.entry['id']*3+rom.header;self.pointer=bytes(rom.data[at:at+3])
-        if len(self.pointer)!=3 or pc_address(int.from_bytes(self.pointer,'little'))!=self.profile['start']:
-            raise ValueError('This event has moved. Editing requires its verified original location.')
         from event_structure import decode as decode_script
-        self.snapshot=checked(rom,self.profile)
+        if len(self.pointer)!=3:raise ValueError('Missing event pointer.')
+        start=pc_address(int.from_bytes(self.pointer,'little'))
+        if start==self.profile['start']:
+            self.snapshot=checked(rom,self.profile)
+        else:
+            from event_storage import read
+            self.entry,self.snapshot=read(rom,self.entry,start)
+            self.profile=self.entry['profile']
         self.commands=decode_script(self.entry,self.snapshot)
         self.father_match_snapshot=None
         if any(schema(c)=='asm_father_match' for c in self.commands):
@@ -1121,7 +1126,8 @@ class EventCommands:
                     raise ValueError(f'{label}: choose a listed option.')
                 if command['opcode'] in (0x0c,0x14) and field_index==0 and value!=old and value not in {o['pointer'] for o in self.dialogues()}:
                     raise ValueError('Dialogue scene: choose a supported scene from Find dialogue.')
-                if command.get('shared_scene') and field_index==0:
+                if field_index==0 and (command.get('shared_scene') or
+                        ('growth' in self.entry and command['opcode'] in (12,20) and value!=old)):
                     from scripted_battle import private
                     if private(value):raise ValueError('Choose a non-private dialogue for this inserted command.')
                 if value!=old and audio_kind(command) and value not in audio_options(command):
@@ -1140,6 +1146,9 @@ class EventCommands:
                     details.append(f'Command {index+1}: {label} {old} → {value}')
         # Validate the entire draft before touching memory; only write the selected operands.
         for address,data in edits.items():self.rom.data[address:address+len(data)]=data
+        if edits and 'growth' in self.entry:
+            from event_storage import reseal
+            reseal(self.rom.data,self.rom.header,self.entry)
         return details
 
 

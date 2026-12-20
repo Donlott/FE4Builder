@@ -15,7 +15,7 @@ class StructureTests(unittest.TestCase):
     def test_limits_and_protected_commands(self):
         m=EventCommands(self.rom,0)
         s=ScriptDraft(m)
-        with self.assertRaises(ValueError):s.edit(0,'duplicate',{})
+        with self.assertRaises(ValueError):ScriptDraft(EventCommands(self.rom,18)).edit(0,'duplicate',{})
         with self.assertRaises(ValueError):s.edit(len(m.commands)-1,'delete',{})
         with self.assertRaises(ValueError):s.edit(0,'up',{})
         with self.assertRaises(ValueError):s.edit(9,'delete',{})

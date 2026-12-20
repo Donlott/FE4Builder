@@ -2,14 +2,19 @@
 
 Browse the [Event command reference](docs/event-commands.md) by function to find editable fields, usage examples and warnings. Regenerate it with `python scripts/build_command_reference.py` from this directory after changing the catalogue or editor help.
 
-## Rearranging event commands
+## Rearranging and expanding event commands
 
 Open **Maps & Events → Event Editor**. Select a command and check the free bytes next to **Move down**. Each section ends at a fixed command such as a branch, jump destination, linked record or script terminator. Embedded data and neighboring sections keep their original addresses.
 
 1. **Delete** a command to reclaim its bytes. **Move up** and **Move down** reorder commands within a section.
 2. **Insert** opens a searchable list grouped by function. It adds a command before the selection, using example values from the open ROM. **Duplicate** copies the selected command and its staged fields immediately after it.
 3. Review the parameters, especially chapter numbers, characters and dialogue. Inserted dialogue can reference an existing non-private scene. Native routines and other commands with special layout requirements are excluded from the picker.
-4. **Write to ROM** saves the draft without growing the event. Unused space before a movable End Event remains reusable. Before a fixed boundary, the editor skips gaps of at least three bytes with a same-bank jump where possible. Those bytes remain available after reopening. If a safe jump cannot fit, the editor asks before filling the gap with Yield commands. Each can add one frame and change input timing. Fill the section yourself to avoid the delay.
+4. If the selected section overflows, the editor stages a private copy. **Write to ROM** asks you to confirm the old and new addresses and byte counts. Only the selected event ID is redirected. The original bytes and other event IDs remain in place. The editor adjusts local jumps and keeps the ROM file size unchanged.
+5. Unused space before a movable End Event remains reusable. Before a fixed boundary, the editor skips gaps of at least three bytes with a same-bank jump where possible. Those bytes remain available after reopening. If a safe jump cannot fit, the editor asks before filling the gap with Yield commands. Each can add one frame and change input timing. Fill the section yourself to avoid the delay.
+
+Relocation supports verified layouts in the 8 MiB Project Naga ROM. It uses blank banks or the blank tail of recognized event storage at PC $490000–$4EFFFF. Each allocation stays inside one bank. Further overflow allocates a fresh block and leaves the older copy intact. The editor checks for existing event pointers and occupied bytes. Custom patches that reserve blank space cannot be detected reliably.
+
+Village Rewards manages its own scripts. The Prologue abduction scene has a bank-local battle pointer and stays in its original block. Linked tools that rely on original offsets can become read-only or continue to show the original data. Use Event Editor for the relocated copy and choose existing dialogue through Find dialogue.
 
 **Reload script** discards pending edits. **Undo ROM** and **Redo ROM** work after saving. Test both normal playback and skipping in the emulator. A sequence that fits can still depend on a missing unit, flag or earlier command.
 
