@@ -1,6 +1,44 @@
 """Event assembly with protected anchors and optional private storage."""
 from copy import copy
 from functools import lru_cache
+from event_branch_targets import TARGETS
+
+BRANCHES={2:'Jump',3:'If true',4:'If false'}
+
+
+def branch_row(op):
+    return dict(opcode=op,name={2:'GO_TO',3:'JUMP_IF_TRUE',4:'JUMP_IF_FALSE'}[op],
+                size=3,editable=False,condition=None,inserted_branch=True)
+
+
+def branch_targets(commands,raw,start):
+    positions={c['offset']:i for i,c in enumerate(commands)}
+    links={}
+    for i,c in enumerate(commands):
+        if c['opcode'] not in BRANCHES:continue
+        at=c['offset']+1
+        offset=int.from_bytes(raw[at:at+2],'little')-(start&65535)
+        if offset not in positions or positions[offset]==i:
+            raise ValueError('Jump must land on another command in this event.')
+        links[i]=positions[offset]
+    return links
+
+
+def point(raw,commands,start,index,target):
+    word=(start&65535)+commands[target]['offset']
+    if not 0<=word<65536 or word in (0xfefe,0xffff):
+        raise ValueError('Destination crosses a bank or conflicts with an event marker.')
+    pos=commands[index]['offset']+1
+    raw[pos:pos+2]=word.to_bytes(2,'little')
+
+
+def original_targets(entry):
+    offsets=TARGETS.get(entry['id'],())
+    if 'custom' in entry:return {}
+    growth=entry.get('growth',{})
+    jumps=[c['offset'] for c in entry['commands'] if c['opcode'] in BRANCHES]
+    return dict(zip(jumps,(v+sum(n for k,n in growth.items() if k<=v) for v in offsets),strict=True))
+
 
 # Commands with inline operands only. Original references used by other
 # editors, script branches, engine routines and linked records stay put.
@@ -50,8 +88,7 @@ def sections(entry, raw):
     if 'custom' in entry:
         yield 0,entry['profile']['length']-2,entry['commands'][0],[],True
         return
-    targets={int.from_bytes(raw[c['offset']+1:c['offset']+3],'little')-(start&65535)
-             for c in entry['commands'] if c['opcode'] in (2,3,4)}
+    targets=set(original_targets(entry).values())
     run=[]
     for c in entry['commands']:
         at=c['offset']
@@ -68,6 +105,10 @@ def sections(entry, raw):
 def decode(entry,raw,normalized=None):
     """Validate new instructions and restore only original opcode bytes for hashing."""
     result=[]
+    start=entry['profile']['start']
+    if normalized is not None:
+        for at,dest in original_targets(entry).items():
+            normalized[at+1:at+3]=((start&65535)+dest).to_bytes(2,'little')
     for first,limit,anchor,original,end in sections(entry,raw):
         if normalized is not None:
             for c in original:
@@ -82,7 +123,7 @@ def decode(entry,raw,normalized=None):
             if not end and raw[pos]==2 and raw[pos:limit]==fill_gap(entry,pos,limit):
                 break
             head=raw[pos:pos+(2 if raw[pos]==74 else 1)]
-            c=templates().get(head)
+            c=branch_row(raw[pos]) if raw[pos] in BRANCHES else templates().get(head)
             if not c or pos+c['size']>limit:
                 raise ValueError('Invalid command or protected event boundary.')
             if c['opcode'] in (8,75,76) and (raw[pos+1]>11 or raw[pos+2]>79):
@@ -101,6 +142,7 @@ def decode(entry,raw,normalized=None):
                 raise ValueError('Missing event terminator or invalid padding.')
             anchor=dict(anchor,offset=pos)
         result.append(anchor)
+    branch_targets(result,raw,start)
     return result
 
 
@@ -152,10 +194,58 @@ class ScriptDraft:
             i=j+1
         raise ValueError('Select a command in this event.')
 
+    def links(self):
+        m=self.model
+        return branch_targets(m.commands,m.snapshot,m.profile['start'])
+
+    def redirect(self,index,target):
+        m=self.model
+        if index not in self.links() or not index<target<len(m.commands):
+            raise ValueError('Choose a later command to avoid a loop.')
+        raw=bytearray(m.snapshot)
+        point(raw,m.commands,m.profile['start'],index,target)
+        self.check_layout(raw,m.commands)
+        m.snapshot=bytes(raw)
+        self.dirty=m.snapshot!=self.base.snapshot
+
+    def check_layout(self,raw,commands):
+        parsed=decode(self.model.entry,bytes(raw))
+        visible={(c['offset'],c['opcode']) for c in parsed}
+        if any((c['offset'],c['opcode']) not in visible for c in commands if c['opcode'] in BRANCHES):
+            raise ValueError('This jump would be indistinguishable from automatic padding. Choose a destination farther ahead.')
+
+    def insert_branch(self,index,op,target,drafts,after=None):
+        if op not in BRANCHES or not index<=target<len(self.model.commands):
+            raise ValueError('Choose a destination at or after the selected row.')
+        trial=copy(self)
+        trial.model=copy(self.model)
+        if after is not None:
+            if op!=4 or not index<target<after<len(self.model.commands):
+                raise ValueError('Choose a nonempty true block, then an Else block, then the continuation.')
+            _,drafts=trial.insert_branch(target,2,after,drafts)
+            target+=1
+        result=trial.edit(index,'insert',drafts,(branch_row(op),bytes([op,0,0]),target))
+        self.model.__dict__.update(trial.model.__dict__)
+        trial.model=self.model
+        self.__dict__.update(trial.__dict__)
+        return result
+
     def edit(self,index,action,drafts,template=None):
+        # Only publish a layout after relocation and all incoming links validate.
+        trial=copy(self)
+        trial.model=copy(self.model)
+        result=trial._edit(index,action,drafts,template)
+        self.model.__dict__.update(trial.model.__dict__)
+        trial.model=self.model
+        self.__dict__.update(trial.__dict__)
+        return result
+
+    def _edit(self,index,action,drafts,template=None):
         from event_commands import schema
         i,j,first,limit,end,free=self.bounds(index)
         m=self.model
+        links=self.links()
+        order=list(range(len(m.commands)))
         rows=[(c,m.snapshot[c['offset']:c['offset']+c['size']],drafts.get(k))
               for k,c in enumerate(m.commands)]
         if action!='insert' and index==j:
@@ -163,10 +253,12 @@ class ScriptDraft:
         if action in ('insert','duplicate'):
             if action=='duplicate':
                 row=rows[index]
+                new_target=links.get(index)
                 index+=1
             else:
                 c,data,_=template
-                if schema(c) not in INLINE | NEW_ONLY or len(data)!=c['size'] or not data.startswith(prefix(c)):
+                new_target=template[2] if c['opcode'] in BRANCHES else None
+                if schema(c) not in INLINE | NEW_ONLY | set(BRANCHES) or len(data)!=c['size'] or not data.startswith(prefix(c)):
                     raise ValueError('Invalid insert template.')
                 row=(c,data,None)
             if len(row[1])>free:
@@ -178,15 +270,21 @@ class ScriptDraft:
                 limit+=delta
                 rows=[(c,m.snapshot[c['offset']:c['offset']+c['size']],drafts.get(k))
                       for k,c in enumerate(m.commands)]
+            order.insert(index,-1)
+            if new_target is not None:links[-1]=new_target
             rows.insert(index,row)
             j+=1
         elif action=='delete':
+            if index in links.values():
+                raise ValueError('Another command jumps here. Redirect that branch before deleting its destination.')
+            order.pop(index)
             rows.pop(index)
             j-=1
         elif action in ('up','down'):
             dest=index+(-1 if action=='up' else 1)
             if not i<=dest<j:
                 raise ValueError('Cannot move across a protected boundary.')
+            order[index],order[dest]=order[dest],order[index]
             rows[index],rows[dest]=rows[dest],rows[index]
             index=dest
         else:
@@ -204,8 +302,16 @@ class ScriptDraft:
             rows[j]=(dict(c,offset=pos),data,values)
         else:
             raw[pos:limit]=fill_gap(m.entry,pos,limit)
-        m.snapshot=bytes(raw)
         m.commands=[row[0] for row in rows]
+        positions={old:k for k,old in enumerate(order)}
+        for old,target in links.items():
+            if old not in positions:continue
+            src,dst=positions[old],positions[target]
+            if src>=dst and old<target:
+                raise ValueError('Moving across this branch would create a backward jump.')
+            point(raw,m.commands,m.profile['start'],src,dst)
+        if links:self.check_layout(raw,m.commands)
+        m.snapshot=bytes(raw)
         self.dirty=m.snapshot!=self.base.snapshot or m.commands!=self.base.commands
         self.waits=0
         previous=0

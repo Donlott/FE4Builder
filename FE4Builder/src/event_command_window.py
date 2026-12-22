@@ -299,8 +299,8 @@ class EventCommandWindow(tk.Toplevel):
         self.size_info.set(event_size_summary(self.model))
         for i,c in enumerate(self.model.commands):
             changed=self.row_changed(i)
-            state='Pending' if changed else 'Editable' if c['editable'] else 'Read-only'
-            tags=('pending',) if changed else () if c['editable'] else ('readonly',)
+            state='Pending' if changed else 'Editable' if c['editable'] or c['opcode'] in (2,3,4) else 'Read-only'
+            tags=('pending',) if changed else () if c['editable'] or c['opcode'] in (2,3,4) else ('readonly',)
             self.commands.insert('','end',iid=str(i),image=self.badges[self.categories[schema(c)]],tags=tags,
                                  values=(state,f'{self.model.profile["start"]+c["offset"]:06X}',self.model.describe(i),c['size']))
         if self.model.commands:
@@ -349,6 +349,20 @@ class EventCommandWindow(tk.Toplevel):
         self.help.set(HELP.get(schema(c),'Read-only command. Use the linked dialogue, reinforcement, conversation or objective editor where supported.'))
         if c.get('shared_scene') or ('growth' in self.model.entry and c['opcode'] in (12,20)):
             self.help.set('Inserted dialogue references an existing non-private scene. Choose the scene with Find dialogue.\n'+self.help.get())
+        if c['opcode'] in (2,3,4):
+            from event_picker import BranchPicker
+            target=self.structure.links()[index]
+            self.fields.pack(fill='x',before=self.help_label)
+            ttk.Label(self.fields,text=self.model.describe(index),wraplength=320).grid(row=0,column=0,columnspan=2,sticky='w')
+            def follow():
+                self.commands.selection_set(str(target))
+                self.commands.see(str(target))
+                self.select_command()
+            ttk.Button(self.fields,text='Change destination...',command=lambda:BranchPicker(self,c['opcode'],redirect=True)).grid(row=1,column=0,pady=4)
+            ttk.Button(self.fields,text='Go to row',command=follow).grid(row=1,column=1,padx=4)
+            self.raw.set('')
+            self._parameter_reset=self.after_idle(self.reset_parameter_view)
+            return
         if not c['editable']:
             raw=self.model.snapshot[c['offset']:c['offset']+c['size']]
             self.raw.set('Loaded command bytes (read-only):\n'+hex_dump(raw,self.model.profile['start']+c['offset']))

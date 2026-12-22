@@ -1,12 +1,12 @@
 # Event command reference
 
-FE4Builder recognizes **140 command types** across 557 scripts (12,128 command occurrences). 83 types have editing controls. The rest are read-only.
+FE4Builder recognizes **140 command types** across 557 scripts (12,128 command occurrences). 86 types have editing controls. The rest are read-only.
 
 Find a task below or search by command name, opcode or event label. Each entry gives one example you can open in Maps & Events → Event Editor. Counts refer to script entries, regardless of how often they run in game.
 
 Function | Types | Editable | Read-only
 ---|---:|---:|---:
-[Script flow and timing](#script-flow-and-timing) | 7 | 1 | 6
+[Script flow and timing](#script-flow-and-timing) | 7 | 4 | 3
 [Flags and chapter progress](#flags-and-chapter-progress) | 7 | 6 | 1
 [Camera and screen transitions](#camera-and-screen-transitions) | 8 | 7 | 1
 [Music and sound](#music-and-sound) | 6 | 4 | 2
@@ -51,25 +51,25 @@ Read-only, no parameters. This marker is passed over during normal playback. Whe
 
 `$02` · 93 uses · Example **Prologue Opening**
 
-**Read-only**
+**Editable** — destination command in the same event
 
-Read-only. Continue at the destination regardless of the previous test result. This skips or repeats part of a script; it is not an Else command and does not return automatically. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP; native opcode 02.
+Jump to the chosen command unconditionally. To skip an Else block, choose the first command after it. JUMP (02).
 
 ### Jump If False
 
 `$04` · 78 uses · Example **Chapter01Ending**
 
-**Read-only**
+**Editable** — destination command in the same event
 
-Read-only. Continue at the destination if the stored test result is False; otherwise continue with the next command. Use a preceding check such as Check Chapter Flag. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP_FALSE; native opcode 04.
+If false, jump to the chosen command. Otherwise continue with the next row. For If / Else, target the first Else command and use Jump after the true block to skip the Else block. JUMP_FALSE (04).
 
 ### Jump If True
 
 `$03` · 84 uses · Example **Prologue Sigurd Arvis Talk**
 
-**Read-only**
+**Editable** — destination command in the same event
 
-Read-only. Continue at the destination if the stored test result is True; otherwise continue with the next command. Use a preceding check such as Check Chapter Flag. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP_TRUE; native opcode 03.
+If true, jump to the chosen command. Otherwise continue with the next row. Use a check immediately before this branch. JUMP_TRUE (03).
 
 ### Pause
 

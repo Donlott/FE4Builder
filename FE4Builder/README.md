@@ -44,6 +44,18 @@ The engine sets the completion flag when the event starts. Clearing it allows th
 
 This experimental feature supports 24 scripts across all chapters, each up to 1,024 bytes including End Event. Empty scripts remain inactive. The first creation installs two event engine hooks and reserves blank bank $4E on compatible 8 MiB Project Naga ROMs. File size stays unchanged. Existing chapter condition tables are preserved. Undo the creation to revert installation before making further edits.
 
+## Conditional branches
+
+Build the commands in execution order before adding branches. For example, to show different dialogue depending on a chapter flag, first insert **Check Chapter Flag**, the dialogue for ON, the dialogue for OFF, and **End Event**.
+
+1. Select the ON dialogue and choose **Insert → If / Else**.
+2. Set **Else starts at** to the OFF dialogue and **Continue after Else at** to End Event.
+3. Review the two inserted rows. **Jump If False** skips to the OFF dialogue. **Go To** skips over that dialogue after the ON path. Both paths reach End Event.
+
+For a single branch, insert **If true**, **If false** or **Jump**. Conditional jumps read the last test result. Put a check immediately before them. Jump always takes its destination. Use **Change destination** to redirect a branch or **Go to row** to inspect the target. New destinations must be later commands in the same event. Original backward jumps are preserved until redirected.
+
+Destinations follow their commands during reordering and relocation. Redirect incoming branches before deleting a targeted command. Original branch rows and original destination boundaries retain their structural protections.
+
 ## Rearranging and expanding event commands
 
 Open **Maps & Events → Event Editor**. Select a command and check the free bytes next to **Move down**. Each section ends at a fixed command such as a branch, jump destination, linked record or script terminator. Embedded data and neighboring sections keep their original addresses.

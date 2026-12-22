@@ -538,9 +538,9 @@ HELP.update({
     'remove_unit':'Undeploy the selected character and delete their loaded unit record from RAM. This is stronger than Undeploy Unit, which retains that record. If the character is not loaded, nothing happens. This command does not itself set a death or story flag, and it does not animate a departure. Keep subsequent unit references and separate temporary-sprite movement aligned. Native instruction: 4A 65 followed by the two-byte character ID.',
     0x22:'Animate a temporary character map sprite toward destination coordinates. This is visual only: it does not deploy a character or move their gameplay unit. Explicit coordinates uses the stored start/destination. Event Slot 1 replaces START X/Y; Event Slot 2 replaces DESTINATION X/Y. Fill the selected slot first; invalid slot coordinates skip movement. Combined legacy mode uses Slot 1 first and is preserve-only. Ignored stored coordinates (including 255) can remain unchanged. New explicit coordinates must be 0-63; supported speeds are 1-5. Sprite color is visual. Disappear offscreen controls the temporary sprite. The unknown high flag is preserved. Match sprite preparation and later movement waits. Native opcode: 22.',
     0x08:'Check whether the selected chapter-local event flag is ON and store True or False for a later Jump If True / Jump If False. This reads the flag without changing it. Parameters: chapter ID and flag ID (0-79). Select the chapter in which this event runs: if that chapter is unavailable, the native handler leaves the previous test result unchanged rather than returning False. Another test can overwrite the result before a jump uses it. Example: the Prologue Sigurd/Arvis conversation checks whether Azelle died to select its dialogue. Original command: TEST_FLAG_IN_CHAPTER_SET; native opcode 08.',
-    0x02:'Read-only. Continue at the destination regardless of the previous test result. This skips or repeats part of a script; it is not an Else command and does not return automatically. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP; native opcode 02.',
-    0x03:'Read-only. Continue at the destination if the stored test result is True; otherwise continue with the next command. Use a preceding check such as Check Chapter Flag. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP_TRUE; native opcode 03.',
-    0x04:'Read-only. Continue at the destination if the stored test result is False; otherwise continue with the next command. Use a preceding check such as Check Chapter Flag. Its one parameter is a two-byte destination address in the event bank, which must point to the start of a command. Original command: JUMP_FALSE; native opcode 04.'})
+    0x02:'Jump to the chosen command unconditionally. To skip an Else block, choose the first command after it. JUMP (02).',
+    0x03:'If true, jump to the chosen command. Otherwise continue with the next row. Use a check immediately before this branch. JUMP_TRUE (03).',
+    0x04:'If false, jump to the chosen command. Otherwise continue with the next row. For If / Else, target the first Else command and use Jump after the true block to skip the Else block. JUMP_FALSE (04).'})
 
 HELP['scripted_battle'] = (
     'Queue a scripted battle at the selected tile. The original scene has Gandolf attack Midir at Yngvi. '
@@ -879,6 +879,11 @@ class EventCommands:
     def _describe(self,index):
         command=self.commands[index];fields=FIELDS.get(schema(command),[])
         values=self.values(index)
+        if command['opcode'] in (2,3,4):
+            from event_structure import branch_targets
+            dest=branch_targets(self.commands,self.snapshot,self.profile['start'])[index]
+            label=self.commands[dest]['name'].replace('_',' ').title()
+            return f"{command['name'].replace('_',' ').title()} → #{dest+1} {label}"
         if schema(command) in SCRIPTED_ACTIONS.values():
             names=undeploy_options(self.rom)
             actor,x,y=values[:3]

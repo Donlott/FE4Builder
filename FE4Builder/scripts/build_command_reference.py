@@ -8,6 +8,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 from event_commands import FIELDS, HELP, catalogue, schema
 
 from event_categories import command_groups
+from event_structure import BRANCHES
 
 NAMES = {2:'Go To', 7:'Check Permanent Flag', 8:'Check Chapter Flag',
          35:'Load Unit Group', 40:'Load Unit Group (Silent)', 43:'Continue from Map Sprite Halt',
@@ -42,11 +43,11 @@ def build():
     lines = ['# Event command reference', '',
              f"FE4Builder recognizes **{len(keys)} command types** across {len(entries)} scripts "
              f"({sum(map(len, uses.values())):,} command occurrences). "
-             f"{len(set(keys) & FIELDS.keys())} types have editing controls. The rest are read-only.", '',
+             f"{len(set(keys) & (FIELDS.keys() | BRANCHES.keys()))} types have editing controls. The rest are read-only.", '',
              'Find a task below or search by command name, opcode or event label. Each entry gives one example you can open in Maps & Events → Event Editor. Counts refer to script entries, regardless of how often they run in game.', '',
              'Function | Types | Editable | Read-only', '---|---:|---:|---:']
     for group, members in groups.items():
-        n = sum(k in FIELDS for k in members)
+        n = sum(k in FIELDS or k in BRANCHES for k in members)
         lines.append(f"[{group}](#{group.lower().replace(' ', '-')}) | {len(members)} | {n} | {len(members)-n}")
     lines += ['', '## Reading the entries', '',
               'Each Run ASM routine and Run Event Condition operation has its own entry. Set Scripted Action has two variants. Editable fields are the controls exposed by the editor. Other operands can remain locked. Read-only commands can still use parameters or depend on earlier commands.', '',
@@ -69,7 +70,9 @@ def build():
             count = len(rows)
             lines += ['### '+title(key,c), '',
                       f"`{code}` · {count} {'use' if count==1 else 'uses'} · Example **{event['label']}**", '']
-            if key in FIELDS:
+            if key in BRANCHES:
+                lines += ['**Editable** — destination command in the same event', '']
+            elif key in FIELDS:
                 fields = ', '.join(f[0] for f in FIELDS[key])
                 if key == 'asm_belhalla_meteors':
                     fields = 'caster positions and directions, wave centres and individual impact tiles'
