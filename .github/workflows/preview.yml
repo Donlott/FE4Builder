@@ -1,0 +1,43 @@
+name: Publish FE4Builder preview
+on:
+  push:
+    tags: ['v*-preview']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version and test extracted packages
+        run: |
+          python3 -c 'import os,sys; sys.path.insert(0,"FE4Builder/scripts"); import build_release as b; assert "v"+b.VERSION == os.environ["GITHUB_REF_NAME"]'
+          sudo apt-get update
+          sudo apt-get install -y python3-tk xvfb xauth
+          xvfb-run -a python3 FE4Builder/scripts/run_tests.py test_release.py
+      - run: python3 FE4Builder/scripts/build_release.py --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview
+          path: dist
+      - name: Publish tested archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "FE4Builder $GITHUB_REF_NAME" \
+            --notes 'Download the Windows ZIP or Linux tar.gz under Assets. Extract the entire archive and read START_HERE.md. Requires Python 3.10+ with Tkinter. Windows users can run Launcher.cmd. Linux users can run ./Launcher. Supply your own ROM and test on a backup copy. This preview includes custom events, map triggers, named flags and If/Else branching.' \
+            FE4Builder-*.zip FE4Builder-*.tar.gz SHA256SUMS.txt

@@ -3,7 +3,7 @@ import argparse,hashlib,io,json,tarfile,zipfile
 from pathlib import Path
 
 B=Path(__file__).resolve().parents[1]
-VERSION='0.1.0-preview'
+VERSION='0.8.0-preview'
 DATA=('ai','backgrounds','army_groups','audio','conversations','dialogue','event_commands','events','flag_symbols','intro_assets','logo_layouts','menu_text','menu_text_hints','objectives','reinforcements','villages')
 
 WINDOWS=r'''@echo off
@@ -55,7 +55,7 @@ def instructions(platform):
 ''')
     return f'''# FE4Builder {VERSION} — {platform}
 
-A portable source release of the FE4 ROM editor. Python is required; this package is not a standalone executable. No pip packages are needed. This preview was packaged on 2026-10-22.
+A portable source release of the FE4 ROM editor. Python is required; this package is not a standalone executable. No pip packages are needed.
 
 ## Start
 
@@ -72,7 +72,7 @@ Windows includes a 64-bit Snes9x core for built-in music/SFX previews. Linux sup
 
 Write to ROM overwrites the opened ROM using the editor's automatic backups and history. Keep your original ROM separately. Launching the app creates preferences and caches under FE4Builder/data; backups/history are stored alongside the ROM. Extract into a writable folder, not Program Files or /usr. Move the whole extracted directory together; keep Nightmare Modules beside FE4Builder. Your own ROM may live elsewhere.
 
-This is a preview: event command editing currently supports verified Prologue scripts, and the AI Viewer is read-only. See FE4Builder/README.md for feature-specific limits and instructions.
+This preview includes the all-chapter Event Editor, custom triggers, flag names and conditional branches. See FE4Builder/docs/event-commands.md for the command reference. See FE4Builder/README.md for feature-specific limits and instructions.
 
 ## Package contents
 
@@ -99,6 +99,7 @@ def payload(platform):
     add(B/'README.md','FE4Builder/README.md')
     add(B/'docs/menu-text-research.md','FE4Builder/docs/menu-text-research.md')
     add(B/'docs/promotion-stats-research.md','FE4Builder/docs/promotion-stats-research.md')
+    add(B/'docs/event-commands.md','FE4Builder/docs/event-commands.md')
     add(B/'docs/icon-editor.md','FE4Builder/docs/icon-editor.md')
     add(B/'docs/item-expansion.md','FE4Builder/docs/item-expansion.md')
     add(B/'docs/bonus-profiles.md','FE4Builder/docs/bonus-profiles.md')

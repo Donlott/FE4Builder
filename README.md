@@ -6,6 +6,12 @@ A Python/Tkinter editor for Fire Emblem: Genealogy of the Holy War ROMs, inspire
 
 Edit characters, classes, equipment, armies, portraits, maps, dialogue and selected event commands. Includes backups and undo history, linked editors, an AI viewer, and external emulator launching. This is an early preview with feature-specific ROM compatibility checks.
 
+## Download the testing preview
+
+[Windows ZIP](https://github.com/Donlott/FE4Builder/releases/download/v0.8.0-preview/FE4Builder-0.8.0-preview-Windows.zip) · [Linux tar.gz](https://github.com/Donlott/FE4Builder/releases/download/v0.8.0-preview/FE4Builder-0.8.0-preview-Linux.tar.gz) · [Release notes and checksums](https://github.com/Donlott/FE4Builder/releases/tag/v0.8.0-preview)
+
+Install Python 3.10 or newer with Tkinter. Extract the entire package and run `Launcher.cmd` on Windows or `./Launcher` on Linux. See `START_HERE.md` for setup. Bring your own ROM and test on a copy. **Write to ROM** overwrites the selected file.
+
 ## Run from source
 
 Requires Python 3.10+ and Tkinter. No pip dependencies are needed.
